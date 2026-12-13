@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-sand-100 text-graphite-900 antialiased dark:bg-graphite-950 dark:text-sand-100;
+  }
+}
+
+.card-industrial {
+  @apply rounded-2xl border border-sand-300/90 bg-white/95 p-4 shadow-sm dark:border-graphite-800 dark:bg-graphite-900/95;
+}
