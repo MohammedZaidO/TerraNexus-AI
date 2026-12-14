@@ -16,3 +16,7 @@ frontend/playwright-report/
 .env.local
 backend/.env
 frontend/.env.local
+
+# PlatformIO / Embedded Firmware
+**/.pio/
+**/include/secrets.h
