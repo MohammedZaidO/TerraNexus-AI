@@ -257,7 +257,10 @@ ParsedCommand parseCommandJson(const std::string& json_payload) {
     cmd.angular          = params["angular"] | 0.0f;
     cmd.speed_limit      = params["speed_limit"] | (params["max_speed"] | DEFAULT_SPEED_LIMIT);
     cmd.duration_seconds = params["duration_seconds"] | 0.0f;
-    cmd.volume_liters    = params["volume_liters"] | 0.0f;
+    if (cmd.duration_seconds <= 0.0f && params["duration_ms"].is<float>()) {
+        cmd.duration_seconds = params["duration_ms"].as<float>() / 1000.0f;
+    }
+    cmd.volume_liters    = params["max_volume_liters"] | (params["volume_liters"] | 0.0f);
     cmd.angle_deg        = params["angle_deg"] | 0.0f;
     if (params["channel"].is<const char*>()) {
         cmd.channel = params["channel"].as<const char*>();
