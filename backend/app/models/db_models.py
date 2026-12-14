@@ -58,15 +58,12 @@ class SensorCalibration(Base):
 
 class TelemetryRecord(Base):
     __tablename__ = "telemetry_records"
-    __table_args__ = (
-        UniqueConstraint("robot_id", "sequence_id", "operating_mode", name="uq_robot_seq_mode"),
-    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     schema_version = Column(String(16), nullable=False, default="1.0")
     robot_id = Column(String(64), nullable=False, index=True)
     timestamp = Column(DateTime(timezone=True), nullable=False, index=True)
-    sequence_id = Column(Integer, nullable=False)
+    sequence_id = Column(Integer, nullable=False, index=True)
     data_source = Column(String(32), nullable=False)
     operating_mode = Column(String(32), nullable=False)
     battery_voltage = Column(Float, nullable=True)
