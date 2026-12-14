@@ -5,6 +5,12 @@ import { apiFetch } from "@/lib/api";
 import { Lang, TRANSLATIONS, UiMode } from "@/lib/i18n";
 
 export type OperatingMode = "simulation" | "physical";
+export type UserRole = "viewer" | "operator";
+
+export interface AuthSessionUser {
+  username: string;
+  role: UserRole;
+}
 
 interface AppState {
   lang: Lang;
@@ -14,6 +20,10 @@ interface AppState {
   setUiMode: (m: UiMode) => void;
   theme: "light" | "dark";
   toggleTheme: () => void;
+  authReady: boolean;
+  user: AuthSessionUser | null;
+  login: (username: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
   operatingMode: OperatingMode;
   switchOperatingMode: (mode: OperatingMode) => Promise<void>;
   robotConnected: boolean;
@@ -32,11 +42,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [uiMode, setUiModeState] = useState<UiMode>("farmer");
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [authReady, setAuthReady] = useState<boolean>(false);
+  const [user, setUser] = useState<AuthSessionUser | null>(null);
   const [operatingMode, setOperatingMode] = useState<OperatingMode>("simulation");
   const [robotConnected, setRobotConnected] = useState<boolean>(true);
   const [emergencyStop, setEmergencyStop] = useState<boolean>(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
+
+  const checkSession = useCallback(async () => {
+    try {
+      const me = await apiFetch<any>("/api/auth/me");
+      if (me?.authenticated && me.username && me.role) {
+        setUser({ username: me.username, role: me.role });
+      } else {
+        setUser(null);
+      }
+    } catch {
+      setUser(null);
+    } finally {
+      setAuthReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  const login = async (username: string, password: string) => {
+    const res = await apiFetch<any>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    });
+    setUser({ username: res.username, role: res.role });
+    setNetworkError(null);
+  };
+
+  const logout = async () => {
+    await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    setUser(null);
+  };
 
   useEffect(() => {
     const savedLang = (localStorage.getItem("tn_lang") as Lang) || "en";
@@ -78,6 +123,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshGlobalStatus = useCallback(async () => {
+    if (!user) return;
     try {
       const data = await apiFetch<any>("/api/robot/status");
       setOperatingMode(data.operating_mode);
@@ -85,15 +131,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setEmergencyStop(Boolean(data.status?.emergency_stop));
       setNetworkError(null);
     } catch (e: any) {
+      if (String(e?.message || "").includes("Authentication required")) {
+        setUser(null);
+        return;
+      }
       setNetworkError(e?.message || "Connection lost");
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
+    if (!user) return;
     refreshGlobalStatus();
     const timer = setInterval(refreshGlobalStatus, 6000);
     return () => clearInterval(timer);
-  }, [refreshGlobalStatus]);
+  }, [user, refreshGlobalStatus]);
 
   const switchOperatingMode = async (mode: OperatingMode) => {
     const res = await apiFetch<any>("/api/robot/mode", {
@@ -137,6 +188,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setUiMode,
         theme,
         toggleTheme,
+        authReady,
+        user,
+        login,
+        logout,
         operatingMode,
         switchOperatingMode,
         robotConnected,

@@ -5,10 +5,20 @@ import json
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.core.auth import (
+    AuthUser,
+    auth_manager,
+    clear_session_cookie,
+    get_optional_user,
+    require_authenticated_user,
+    require_operator,
+    require_robot_device,
+    set_session_cookie,
+)
 from app.core.config import settings
 from app.core.database import get_db
 from app.engines.assistant import run_assistant_query
@@ -31,10 +41,14 @@ from app.models.db_models import (
 from app.schemas.protocol import CommandAction, CommandMessage, OperatingMode, TelemetryMessage
 
 
-router = APIRouter(prefix="/api")
+public_router = APIRouter(prefix="/api")
+device_router = APIRouter(prefix="/api", dependencies=[Depends(require_robot_device)])
+router = APIRouter(prefix="/api", dependencies=[Depends(require_authenticated_user)])
+operator_router = APIRouter(prefix="/api", dependencies=[Depends(require_operator)])
 
 
 MAX_UPLOAD_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB cap
+_active_actuator_test: dict[str, Any] = {"actuator": None, "expires_at": None}
 
 
 def _utcnow() -> datetime:
@@ -86,9 +100,77 @@ def _zone_latest_moisture(db: Session, zone: FarmZone) -> tuple[float | None, fl
     return None, None, "unavailable"
 
 
+# ---------- Authentication & Robot Pairing ----------
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class PairingVerifyRequest(BaseModel):
+    pairing_code: str = Field(..., min_length=6, max_length=6)
+    robot_id: str = Field(..., min_length=1, max_length=64)
+    firmware_version: str = Field(default="1.0.0-lab", max_length=64)
+
+
+@public_router.post("/auth/login")
+def login(req: LoginRequest, response: Response) -> dict[str, Any]:
+    user = auth_manager.verify_user_credentials(req.username.strip(), req.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+    token = auth_manager.issue_session_token(user)
+    set_session_cookie(response, token)
+    return {
+        "authenticated": True,
+        "username": user.username,
+        "role": user.role,
+        "access_token": token,
+        "token_type": "bearer",
+    }
+
+
+@public_router.post("/auth/logout")
+def logout(response: Response) -> dict[str, Any]:
+    clear_session_cookie(response)
+    return {"authenticated": False}
+
+
+@public_router.get("/auth/me")
+def auth_me(request: Request) -> dict[str, Any]:
+    user = get_optional_user(request)
+    if not user:
+        return {"authenticated": False, "username": None, "role": None}
+    return {"authenticated": True, "username": user.username, "role": user.role}
+
+
+@operator_router.post("/auth/pairing-code")
+def create_robot_pairing_code() -> dict[str, Any]:
+    """Generate a short-lived 6-digit pairing code for lab robot onboarding."""
+    return auth_manager.create_pairing_code(robot_manager.robot_id)
+
+
+@device_router.post("/robot/pairing/verify")
+def verify_robot_pairing(req: PairingVerifyRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Verify device token + single-use 6-digit pairing code during lab setup."""
+    if not auth_manager.consume_pairing_code(req.pairing_code, req.robot_id):
+        raise HTTPException(status_code=401, detail="Invalid or expired pairing code.")
+    robot_manager.physical.firmware_version = req.firmware_version
+    robot_manager.physical.connected = True
+    robot_manager.physical.last_seen_at = _utcnow()
+    robot_manager.record_event(
+        db=db,
+        severity="INFO",
+        event_type="ROBOT_PAIRED",
+        message_en=f"Physical robot {req.robot_id} paired (firmware {req.firmware_version}).",
+        message_ar=f"تم إقران الروبوت الفعلي {req.robot_id} بنجاح (البرنامج الثابت {req.firmware_version}).",
+        payload={"robot_id": req.robot_id, "firmware_version": req.firmware_version},
+    )
+    return {"paired": True, "robot_id": req.robot_id, "firmware_version": req.firmware_version}
+
+
 # ---------- Health & Dashboard ----------
 
-@router.get("/health")
+@public_router.get("/health")
 def health(db: Session = Depends(get_db)) -> dict[str, Any]:
     zone_count = db.query(FarmZone).count()
     status = robot_manager.active_adapter.get_status()
@@ -337,12 +419,12 @@ def robot_status() -> dict[str, Any]:
     }
 
 
-@router.post("/robot/mode")
+@operator_router.post("/robot/mode")
 def switch_robot_mode(req: ModeSwitchRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     return robot_manager.set_mode(req.operating_mode, db=db)
 
 
-@router.post("/robot/navigate")
+@operator_router.post("/robot/navigate")
 def navigate_robot_zone(req: NavigateRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     zone = db.get(FarmZone, req.zone_id)
     if not zone:
@@ -370,7 +452,7 @@ def navigate_robot_zone(req: NavigateRequest, db: Session = Depends(get_db)) -> 
     return {"navigated": True, "zone_id": zone.id, "telemetry": tel.model_dump(mode="json") if tel else None}
 
 
-@router.post("/robot/simulator/faults")
+@operator_router.post("/robot/simulator/faults")
 def configure_simulator_faults(req: FaultConfigRequest) -> dict[str, Any]:
     faults = robot_manager.simulator.set_faults(
         obstacle=req.obstacle,
@@ -432,19 +514,19 @@ def telemetry_history(
     ]
 
 
-@router.post("/robot/telemetry/ingest")
+@device_router.post("/robot/telemetry/ingest")
 def ingest_telemetry(telemetry: TelemetryMessage, db: Session = Depends(get_db)) -> dict[str, Any]:
     return robot_manager.ingest_telemetry(db, telemetry)
 
 
-@router.get("/robot/physical/commands/pending")
+@device_router.get("/robot/physical/commands/pending")
 def poll_physical_commands() -> dict[str, Any]:
     """Drain queued commands for HTTP-polling physical TerraScout X1 rovers."""
     commands = robot_manager.physical.pop_pending_commands()
     return {"robot_id": robot_manager.robot_id, "commands": commands}
 
 
-@router.post("/robot/physical/camera/ingest")
+@device_router.post("/robot/physical/camera/ingest")
 def ingest_physical_camera_frame(file: UploadFile = File(...)) -> dict[str, Any]:
     """Accept a JPEG frame from the physical ESP32-CAM or laptop gateway."""
     data = file.file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
@@ -456,7 +538,7 @@ def ingest_physical_camera_frame(file: UploadFile = File(...)) -> dict[str, Any]
     return {"accepted": True, "bytes": len(data)}
 
 
-@router.post("/robot/commands")
+@operator_router.post("/robot/commands")
 def send_robot_command(req: QuickCommandRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     now = _utcnow()
     cmd = CommandMessage(
@@ -475,7 +557,7 @@ def send_robot_command(req: QuickCommandRequest, db: Session = Depends(get_db)) 
     return ack.model_dump(mode="json")
 
 
-@router.post("/robot/commands/raw")
+@operator_router.post("/robot/commands/raw")
 def send_raw_protocol_command(cmd: CommandMessage, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Strict v1.0 CommandMessage endpoint for hardware/protocol contract testing."""
     ack = robot_manager.dispatch_command(db, cmd)
@@ -557,7 +639,7 @@ def get_calibration(db: Session = Depends(get_db)) -> dict[str, Any]:
     }
 
 
-@router.put("/soil/calibration")
+@operator_router.put("/soil/calibration")
 def update_calibration(req: CalibrationUpdateRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     if req.dry_raw <= req.wet_raw:
         raise HTTPException(status_code=422, detail="dry_raw must be greater than wet_raw for capacitive probes.")
@@ -585,7 +667,7 @@ def update_calibration(req: CalibrationUpdateRequest, db: Session = Depends(get_
     }
 
 
-@router.post("/soil/sample")
+@operator_router.post("/soil/sample")
 def collect_soil_sample(req: SoilSampleRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     now = _utcnow()
     cmd = CommandMessage(
@@ -895,7 +977,7 @@ def _store_plant_inspection(
     }
 
 
-@router.post("/plant-health/analyze")
+@operator_router.post("/plant-health/analyze")
 def analyze_uploaded_plant_image(
     file: UploadFile = File(...),
     zone_id: str = Form(default="zone-a"),
@@ -909,7 +991,7 @@ def analyze_uploaded_plant_image(
     return _store_plant_inspection(db, data, zone_id=zone_id, data_source="manual_upload")
 
 
-@router.post("/plant-health/capture")
+@operator_router.post("/plant-health/capture")
 def capture_and_analyze_plant(
     zone_id: str | None = Query(default=None),
     db: Session = Depends(get_db),
@@ -963,7 +1045,7 @@ def calculate_zone_irrigation(zone_id: str, db: Session = Depends(get_db)) -> di
     return plan
 
 
-@router.post("/irrigation/approve")
+@operator_router.post("/irrigation/approve")
 def approve_irrigation(req: IrrigationApproveRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     plan = calculate_zone_irrigation(req.zone_id, db)
     if not plan["safety_checks"]["sensor_valid"]:
@@ -1012,7 +1094,7 @@ def approve_irrigation(req: IrrigationApproveRequest, db: Session = Depends(get_
     return _serialize_approval(approval)
 
 
-@router.post("/irrigation/execute/{approval_id}")
+@operator_router.post("/irrigation/execute/{approval_id}")
 def execute_approved_irrigation(approval_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
     approval = (
         db.query(IrrigationApproval)
@@ -1155,7 +1237,7 @@ def list_treatment_missions(db: Session = Depends(get_db)) -> list[dict[str, Any
     ]
 
 
-@router.post("/treatments/missions")
+@operator_router.post("/treatments/missions")
 def create_treatment_mission(req: TreatmentMissionCreate, db: Session = Depends(get_db)) -> dict[str, Any]:
     mission = TreatmentMission(
         mission_id=f"TRT-{_utcnow().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4].upper()}",
@@ -1180,7 +1262,7 @@ def create_treatment_mission(req: TreatmentMissionCreate, db: Session = Depends(
     }
 
 
-@router.post("/treatments/missions/{mission_id}/approve-execute")
+@operator_router.post("/treatments/missions/{mission_id}/approve-execute")
 def approve_and_execute_treatment(
     mission_id: str,
     req: TreatmentApproveRequest,
@@ -1425,3 +1507,173 @@ def export_farm_report(
         media_type="application/json",
         headers={"Content-Disposition": "attachment; filename=terranexus-farm-report.json"},
     )
+
+
+# ---------- Hardware Integration Wizard ----------
+
+class HardwareActuatorTestRequest(BaseModel):
+    actuator: str = Field(..., pattern="^(motor|servo|pump|stop_all)$")
+    linear: float = Field(default=0.0, ge=-0.45, le=0.45)
+    angular: float = Field(default=0.0, ge=-0.45, le=0.45)
+    channel: str = Field(default="arm", pattern="^(arm|scoop|aux)$")
+    angle_deg: float = Field(default=90.0, ge=15.0, le=165.0)
+    duration_seconds: int = Field(default=3, ge=1, le=10)
+    max_volume_liters: float = Field(default=0.5, gt=0.0, le=2.0)
+
+
+@router.get("/hardware-setup/status")
+def hardware_setup_status(db: Session = Depends(get_db)) -> dict[str, Any]:
+    now = _utcnow()
+    active = _active_actuator_test["actuator"]
+    exp = _active_actuator_test["expires_at"]
+    if active and exp and exp <= now:
+        _active_actuator_test["actuator"] = None
+        _active_actuator_test["expires_at"] = None
+        active = None
+
+    status = robot_manager.active_adapter.get_status().model_dump(mode="json")
+    latest = (
+        db.query(TelemetryRecord)
+        .filter(TelemetryRecord.operating_mode == robot_manager.mode)
+        .order_by(TelemetryRecord.timestamp.desc())
+        .first()
+    )
+    cal = db.query(SensorCalibration).first()
+    return {
+        "operating_mode": robot_manager.mode,
+        "robot_status": status,
+        "active_actuator_interlock": active,
+        "camera_frame_available": (
+            robot_manager.mode == "simulation" or robot_manager.physical.latest_camera_jpeg is not None
+        ),
+        "latest_telemetry": {
+            "timestamp": latest.timestamp.isoformat() if latest else None,
+            "soil_moisture_raw": latest.soil_moisture_raw if latest else None,
+            "soil_moisture_percent": latest.soil_moisture_percent if latest else None,
+            "air_temperature_c": latest.air_temperature_c if latest else None,
+            "air_humidity_percent": latest.air_humidity_percent if latest else None,
+            "obstacle_distance_cm": latest.obstacle_distance_cm if latest else None,
+            "battery_percent": latest.battery_percent if latest else None,
+            "emergency_stop_active": latest.emergency_stop if latest else False,
+            "sensor_quality": latest.sensor_quality if latest else "UNAVAILABLE",
+        },
+        "calibration": {
+            "dry_raw": cal.dry_raw if cal else 3100.0,
+            "wet_raw": cal.wet_raw if cal else 1250.0,
+        },
+        "protocol_version": "1.0",
+        "mqtt_topics": {
+            "telemetry": f"{settings.mqtt_topic_prefix}/{robot_manager.robot_id}/telemetry",
+            "commands": f"{settings.mqtt_topic_prefix}/{robot_manager.robot_id}/commands",
+            "acks": f"{settings.mqtt_topic_prefix}/{robot_manager.robot_id}/acks",
+            "events": f"{settings.mqtt_topic_prefix}/{robot_manager.robot_id}/events",
+            "status": f"{settings.mqtt_topic_prefix}/{robot_manager.robot_id}/status",
+        },
+    }
+
+
+def _wizard_command(
+    action: CommandAction,
+    parameters: dict[str, Any],
+    approval_id: str | None = None,
+) -> CommandMessage:
+    now = _utcnow()
+    return CommandMessage(
+        command_id=f"wiz-{uuid.uuid4().hex[:10]}",
+        robot_id=robot_manager.robot_id,
+        action=action,
+        parameters=parameters,
+        issued_at=now,
+        expires_at=now + timedelta(seconds=settings.command_default_ttl_seconds),
+        approval_id=approval_id,
+    )
+
+
+@operator_router.post("/hardware-setup/actuator-test")
+def hardware_actuator_test(
+    req: HardwareActuatorTestRequest,
+    user: AuthUser = Depends(require_operator),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Single-actuator interlocked lab test endpoint; blocks simultaneous motor/servo/pump tests."""
+    now = _utcnow()
+    if req.actuator == "stop_all":
+        _active_actuator_test["actuator"] = None
+        _active_actuator_test["expires_at"] = None
+        stop_ack = robot_manager.dispatch_command(db, _wizard_command("STOP", {}))
+        pump_ack = robot_manager.dispatch_command(db, _wizard_command("PUMP_OFF", {}))
+        return {
+            "interlock_cleared": True,
+            "stop_ack": stop_ack.model_dump(mode="json"),
+            "pump_off_ack": pump_ack.model_dump(mode="json"),
+        }
+
+    active = _active_actuator_test["actuator"]
+    exp = _active_actuator_test["expires_at"]
+    if active and exp and exp > now and active != req.actuator:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Unsafe simultaneous actuator test blocked: stop active '{active}' test before testing '{req.actuator}'.",
+        )
+
+    lock_seconds = req.duration_seconds if req.actuator == "pump" else 4
+    _active_actuator_test["actuator"] = req.actuator
+    _active_actuator_test["expires_at"] = now + timedelta(seconds=lock_seconds)
+
+    if req.actuator == "motor":
+        ack = robot_manager.dispatch_command(
+            db,
+            _wizard_command(
+                "MOVE",
+                {"linear": req.linear, "angular": req.angular, "timed_demo": True, "duration_ms": 1200},
+            ),
+        )
+        return {"actuator": "motor", "interlock_seconds": lock_seconds, "ack": ack.model_dump(mode="json")}
+
+    if req.actuator == "servo":
+        ack = robot_manager.dispatch_command(
+            db,
+            _wizard_command("SET_SERVO", {"channel": req.channel, "angle_deg": req.angle_deg}),
+        )
+        return {"actuator": "servo", "interlock_seconds": lock_seconds, "ack": ack.model_dump(mode="json")}
+
+    # Bounded plain-water pump test (<= 10 s, <= 2.0 L) with recorded approval
+    if robot_manager.mode == "simulation":
+        robot_manager.poll_telemetry(db)
+    approval = IrrigationApproval(
+        approval_id=f"lab-test-{uuid.uuid4().hex[:8]}",
+        zone_id="zone-a",
+        robot_id=robot_manager.robot_id,
+        status="APPROVED",
+        recommended_volume_l=req.max_volume_liters,
+        approved_volume_l=req.max_volume_liters,
+        estimated_duration_s=req.duration_seconds,
+        calculation_json=json.dumps({"source": "hardware_wizard_bounded_plain_water_test"}),
+        approved_by=f"{user.username} (Hardware Wizard)",
+        approved_at=now,
+        expires_at=now + timedelta(minutes=2),
+    )
+    db.add(approval)
+    db.commit()
+    ack = robot_manager.dispatch_command(
+        db,
+        _wizard_command(
+            "PUMP_ON",
+            {
+                "duration_seconds": req.duration_seconds,
+                "max_volume_liters": req.max_volume_liters,
+                "volume_liters": req.max_volume_liters,
+                "agent_type": "plain_water_only",
+            },
+            approval_id=approval.approval_id,
+        ),
+    )
+    approval.status = "COMPLETED" if ack.status in ("COMPLETED", "ACCEPTED") else "REJECTED"
+    approval.completed_at = _utcnow()
+    db.commit()
+    return {
+        "actuator": "pump",
+        "approval_id": approval.approval_id,
+        "interlock_seconds": lock_seconds,
+        "ack": ack.model_dump(mode="json"),
+    }

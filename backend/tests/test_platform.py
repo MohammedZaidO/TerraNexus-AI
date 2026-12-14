@@ -4,8 +4,16 @@ import os
 from pathlib import Path
 import tempfile
 
-# Isolate tests onto a dedicated SQLite DB so running pytest never wipes farm data
+# Isolate tests onto a dedicated SQLite DB & deterministic test credentials
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.gettempdir()) / 'terranexus_pytest.db'}"
+os.environ["AUTH_SECRET_KEY"] = "pytest-hmac-secret-key-not-for-production"
+os.environ["OPERATOR_USERNAME"] = "operator"
+os.environ["OPERATOR_PASSWORD"] = "pytest-operator-pass"
+os.environ["VIEWER_USERNAME"] = "viewer"
+os.environ["VIEWER_PASSWORD"] = "pytest-viewer-pass"
+os.environ["ROBOT_DEVICE_TOKEN"] = "pytest-robot-device-token"
+
+DEVICE_HEADERS = {"X-TerraScout-Device-Token": "pytest-robot-device-token"}
 
 import cv2
 import jsonschema
@@ -45,8 +53,24 @@ def reset_state():
 
 
 @pytest.fixture
+def anon_client():
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def viewer_client():
+    with TestClient(app) as c:
+        r = c.post("/api/auth/login", json={"username": "viewer", "password": "pytest-viewer-pass"})
+        assert r.status_code == 200
+        yield c
+
+
+@pytest.fixture
 def client():
     with TestClient(app) as c:
+        r = c.post("/api/auth/login", json={"username": "operator", "password": "pytest-operator-pass"})
+        assert r.status_code == 200
         yield c
 
 
@@ -122,12 +146,12 @@ def test_duplicate_and_delayed_telemetry_handling(client):
         "emergency_stop": False,
         "sensor_quality": "GOOD",
     }
-    first = client.post("/api/robot/telemetry/ingest", json=frame).json()
+    first = client.post("/api/robot/telemetry/ingest", json=frame, headers=DEVICE_HEADERS).json()
     assert first["accepted"] is True
     assert first["is_stale"] is False
 
     # Duplicate sequence_id rejected
-    dup = client.post("/api/robot/telemetry/ingest", json=frame).json()
+    dup = client.post("/api/robot/telemetry/ingest", json=frame, headers=DEVICE_HEADERS).json()
     assert dup["accepted"] is False
     assert dup["reason"] == "DUPLICATE_TELEMETRY"
 
@@ -135,7 +159,7 @@ def test_duplicate_and_delayed_telemetry_handling(client):
     delayed = dict(frame)
     delayed["sequence_id"] = 9002
     delayed["timestamp"] = (now - timedelta(seconds=90)).isoformat()
-    res_delayed = client.post("/api/robot/telemetry/ingest", json=delayed).json()
+    res_delayed = client.post("/api/robot/telemetry/ingest", json=delayed, headers=DEVICE_HEADERS).json()
     assert res_delayed["accepted"] is True
     assert res_delayed["is_stale"] is True
     assert res_delayed["sensor_quality"] == "STALE"
@@ -326,3 +350,82 @@ def test_bilingual_assistant_and_crop_suitability_and_plain_water_treatment(clie
     assert trt["agent_type"] == "plain_water_only"
     done = client.post(f"/api/treatments/missions/{trt['mission_id']}/approve-execute", json={"approved_by": "Farmer"}).json()
     assert done["status"] == "COMPLETED"
+
+
+def test_auth_unauthenticated_rejected(anon_client):
+    assert anon_client.get("/api/health").status_code == 200
+    assert anon_client.get("/api/dashboard/summary").status_code == 401
+    assert anon_client.get("/api/robot/camera/snapshot").status_code == 401
+    assert anon_client.post("/api/robot/commands", json={"action": "STOP", "parameters": {}}).status_code == 401
+
+    # WebSocket must close with 1008 when unauthenticated
+    with pytest.raises(Exception):
+        with anon_client.websocket_connect("/ws/telemetry"):
+            pass
+
+
+def test_viewer_role_read_only(viewer_client):
+    assert viewer_client.get("/api/dashboard/summary").status_code == 200
+    assert viewer_client.get("/api/robot/camera/snapshot").status_code == 200
+    assert viewer_client.get("/api/hardware-setup/status").status_code == 200
+
+    # Read-only viewer cannot send actuator commands, switch modes, approve irrigation, or run wizard tests
+    assert viewer_client.post("/api/robot/commands", json={"action": "STOP", "parameters": {}}).status_code == 403
+    assert viewer_client.post("/api/robot/mode", json={"mode": "physical"}).status_code == 403
+    assert viewer_client.post("/api/hardware-setup/actuator-test", json={"actuator": "motor", "linear": 0.2}).status_code == 403
+
+    # Authenticated viewer CAN connect to /ws/telemetry via HttpOnly cookie
+    with viewer_client.websocket_connect("/ws/telemetry") as ws:
+        msg = ws.receive_json()
+        assert msg["operating_mode"] == "simulation"
+        assert "telemetry" in msg
+
+
+def test_robot_device_token_isolation_and_pairing(client, anon_client):
+    # Operator session cannot call device-only endpoints without X-TerraScout-Device-Token
+    assert client.get("/api/robot/physical/commands/pending").status_code == 401
+
+    # Valid device token works on device-only endpoints, but NOT on operator endpoints
+    assert anon_client.get("/api/robot/physical/commands/pending", headers=DEVICE_HEADERS).status_code == 200
+    assert anon_client.post("/api/robot/commands", json={"action": "STOP", "parameters": {}}, headers=DEVICE_HEADERS).status_code == 401
+
+    # 6-digit single-use pairing code flow
+    pair = client.post("/api/auth/pairing-code").json()
+    assert len(pair["pairing_code"]) == 6
+    verify = anon_client.post(
+        "/api/robot/pairing/verify",
+        json={"pairing_code": pair["pairing_code"], "robot_id": "terrascout-x1", "firmware_version": "1.0.0-lab"},
+        headers=DEVICE_HEADERS,
+    )
+    assert verify.status_code == 200
+    assert verify.json()["paired"] is True
+    # Replay of same single-use pairing code rejected
+    replay = anon_client.post(
+        "/api/robot/pairing/verify",
+        json={"pairing_code": pair["pairing_code"], "robot_id": "terrascout-x1"},
+        headers=DEVICE_HEADERS,
+    )
+    assert replay.status_code == 401
+
+
+def test_hardware_wizard_single_actuator_interlock(client):
+    # Start a motor test
+    m = client.post("/api/hardware-setup/actuator-test", json={"actuator": "motor", "linear": 0.25, "angular": 0.0})
+    assert m.status_code == 200
+    assert m.json()["actuator"] == "motor"
+
+    # Simultaneous servo or pump test MUST be blocked (409 Conflict)
+    s_blocked = client.post("/api/hardware-setup/actuator-test", json={"actuator": "servo", "channel": "arm", "angle_deg": 90})
+    assert s_blocked.status_code == 409
+    p_blocked = client.post("/api/hardware-setup/actuator-test", json={"actuator": "pump", "duration_seconds": 3, "max_volume_liters": 0.5})
+    assert p_blocked.status_code == 409
+
+    # Stop all clears the interlock
+    clr = client.post("/api/hardware-setup/actuator-test", json={"actuator": "stop_all"})
+    assert clr.status_code == 200
+    assert clr.json()["interlock_cleared"] is True
+
+    # Bounded plain-water pump test now succeeds
+    p_ok = client.post("/api/hardware-setup/actuator-test", json={"actuator": "pump", "duration_seconds": 3, "max_volume_liters": 0.5})
+    assert p_ok.status_code == 200
+    assert p_ok.json()["ack"]["status"] == "COMPLETED"

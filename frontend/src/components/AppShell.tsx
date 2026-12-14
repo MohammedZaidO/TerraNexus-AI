@@ -11,6 +11,7 @@ import {
   FlaskConical,
   HelpCircle,
   Leaf,
+  LogOut,
   Map,
   Menu,
   Moon,
@@ -23,14 +24,17 @@ import {
   TrendingUp,
   Wifi,
   WifiOff,
+  Wrench,
   X,
 } from "lucide-react";
 import { useApp } from "./AppContext";
+import { AuthGate } from "./AuthGate";
 import { OnboardingModal } from "./OnboardingModal";
 
 const NAV_ITEMS = [
   { href: "/", key: "navCommand", icon: Compass },
   { href: "/robot", key: "navRobot", icon: Bot },
+  { href: "/hardware-setup", key: "navHardware", icon: Wrench },
   { href: "/soil", key: "navSoil", icon: FlaskConical },
   { href: "/twin", key: "navTwin", icon: Map },
   { href: "/plant-health", key: "navPlant", icon: Leaf },
@@ -51,6 +55,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setUiMode,
     theme,
     toggleTheme,
+    user,
+    logout,
     operatingMode,
     switchOperatingMode,
     robotConnected,
@@ -335,7 +341,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-6">
+          {user && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand-300 bg-sand-50 px-3 py-1.5 text-xs dark:border-graphite-800 dark:bg-graphite-900">
+              <div className="flex items-center gap-2">
+                <span
+                  data-testid="auth-role-badge"
+                  className={`rounded-md px-2 py-0.5 font-bold ${
+                    user.role === "operator"
+                      ? "bg-forest-800 text-sand-50"
+                      : "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+                  }`}
+                >
+                  {user.username} • {user.role === "operator" ? t("operatorRole") : t("viewerRole")}
+                </span>
+                {user.role === "viewer" && (
+                  <span className="text-graphite-700 dark:text-sand-300">{t("readOnlyBanner")}</span>
+                )}
+              </div>
+              <button
+                type="button"
+                data-testid="logout-btn"
+                onClick={logout}
+                className="inline-flex items-center gap-1 rounded-lg border border-sand-300 px-2 py-1 font-semibold hover:bg-sand-200 dark:border-graphite-700 dark:hover:bg-graphite-800"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                {t("signOut")}
+              </button>
+            </div>
+          )}
+          <AuthGate>{children}</AuthGate>
+        </main>
       </div>
     </div>
   );
