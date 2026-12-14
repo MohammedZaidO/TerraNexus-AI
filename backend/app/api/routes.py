@@ -1237,7 +1237,9 @@ def approve_and_execute_treatment(
     )
     servo_ack = robot_manager.dispatch_command(db, servo_cmd)
 
-    if servo_ack.status in ("COMPLETED", "ACCEPTED"):
+    if servo_ack.status == "COMPLETED":
+        if robot_manager.mode == "simulation":
+            robot_manager.poll_telemetry(db)
         pump_cmd = CommandMessage(
             command_id=f"cmd-{uuid.uuid4().hex[:16]}",
             robot_id=robot_manager.robot_id,
@@ -1248,6 +1250,7 @@ def approve_and_execute_treatment(
                 "zone_id": mission.zone_id,
                 "duration_seconds": duration_seconds,
                 "volume_liters": volume_liters,
+                "max_volume_liters": volume_liters,
                 "target_x_m": mission.target_x_m,
                 "target_y_m": mission.target_y_m,
                 "agent_type": "plain_water_only",
