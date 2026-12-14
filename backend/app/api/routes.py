@@ -1621,11 +1621,29 @@ def hardware_actuator_test(
     _active_actuator_test["expires_at"] = now + timedelta(seconds=lock_seconds)
 
     if req.actuator == "motor":
+        if req.linear < 0:
+            direction = "reverse"
+        elif req.linear > 0:
+            direction = "forward"
+        elif req.angular < 0:
+            direction = "left"
+        elif req.angular > 0:
+            direction = "right"
+        else:
+            direction = "forward"
+        speed = max(abs(req.linear), abs(req.angular), 0.1)
         ack = robot_manager.dispatch_command(
             db,
             _wizard_command(
                 "MOVE",
-                {"linear": req.linear, "angular": req.angular, "timed_demo": True, "duration_ms": 1200},
+                {
+                    "direction": direction,
+                    "speed": speed,
+                    "linear": req.linear,
+                    "angular": req.angular,
+                    "timed_demo": True,
+                    "duration_ms": 1200,
+                },
             ),
         )
         return {"actuator": "motor", "interlock_seconds": lock_seconds, "ack": ack.model_dump(mode="json")}
