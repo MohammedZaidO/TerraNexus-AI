@@ -19,6 +19,8 @@ async def lifespan(_app: FastAPI):
             robot_manager.poll_telemetry(db)
         finally:
             db.close()
+    elif robot_manager.mode == "physical" and not robot_manager.physical.mqtt_connected:
+        robot_manager.physical.try_connect_mqtt()
     yield
 
 
