@@ -34,6 +34,9 @@ from app.schemas.protocol import CommandAction, CommandMessage, OperatingMode, T
 router = APIRouter(prefix="/api")
 
 
+MAX_UPLOAD_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB cap
+
+
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -422,6 +425,25 @@ def telemetry_history(
 @router.post("/robot/telemetry/ingest")
 def ingest_telemetry(telemetry: TelemetryMessage, db: Session = Depends(get_db)) -> dict[str, Any]:
     return robot_manager.ingest_telemetry(db, telemetry)
+
+
+@router.get("/robot/physical/commands/pending")
+def poll_physical_commands() -> dict[str, Any]:
+    """Drain queued commands for HTTP-polling physical TerraScout X1 rovers."""
+    commands = robot_manager.physical.pop_pending_commands()
+    return {"robot_id": robot_manager.robot_id, "commands": commands}
+
+
+@router.post("/robot/physical/camera/ingest")
+def ingest_physical_camera_frame(file: UploadFile = File(...)) -> dict[str, Any]:
+    """Accept a JPEG frame from the physical ESP32-CAM or laptop gateway."""
+    data = file.file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded camera frame is empty.")
+    if len(data) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded camera frame exceeds 10 MB limit.")
+    robot_manager.physical.ingest_camera_frame(data)
+    return {"accepted": True, "bytes": len(data)}
 
 
 @router.post("/robot/commands")

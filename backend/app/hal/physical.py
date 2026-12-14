@@ -28,6 +28,7 @@ class PhysicalRobotAdapter(RobotAdapter):
         self.mqtt_connected: bool = False
         self._mqtt_client: Any = None
         self.route_history: list[dict[str, Any]] = []
+        self.pending_http_commands: list[dict[str, Any]] = []
 
     def try_connect_mqtt(self) -> bool:
         try:
@@ -64,6 +65,18 @@ class PhysicalRobotAdapter(RobotAdapter):
 
     def mark_disconnected(self) -> None:
         self.connected = False
+
+    def ingest_camera_frame(self, frame_jpeg: bytes) -> None:
+        if not frame_jpeg:
+            raise ValueError("Camera frame cannot be empty.")
+        self.last_camera_frame = frame_jpeg
+        self.last_seen_at = _utcnow()
+        self.connected = True
+
+    def pop_pending_commands(self) -> list[dict[str, Any]]:
+        queued = list(self.pending_http_commands)
+        self.pending_http_commands.clear()
+        return queued
 
     def get_status(self) -> StatusMessage:
         # Consider physical robot disconnected if no telemetry within 45s
@@ -120,6 +133,8 @@ class PhysicalRobotAdapter(RobotAdapter):
                 result={"topic": topic, "retain": False},
             )
 
+        self.pending_http_commands.append(cmd.model_dump(mode="json"))
+        self.pending_http_commands = self.pending_http_commands[-50:]
         return AckMessage(
             command_id=cmd.command_id,
             robot_id=self.robot_id,
@@ -127,7 +142,7 @@ class PhysicalRobotAdapter(RobotAdapter):
             timestamp=now,
             message=f"Command {cmd.action} queued for physical HTTP polling client.",
             error_code=None,
-            result={"transport": "http_queue"},
+            result={"transport": "http_queue", "queue_depth": len(self.pending_http_commands)},
         )
 
     def get_diagnostics(self) -> dict[str, Any]:

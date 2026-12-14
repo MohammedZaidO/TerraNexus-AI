@@ -61,6 +61,8 @@ class RobotManager:
             raise ValueError("Mode must be 'simulation' or 'physical'.")
         prev = self.mode
         self.mode = new_mode
+        if new_mode == "physical" and not self.physical.mqtt_connected:
+            self.physical.try_connect_mqtt()
         if db is not None and prev != new_mode:
             self.record_event(
                 db=db,
