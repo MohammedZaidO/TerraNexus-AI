@@ -48,23 +48,33 @@ def _zone_latest_moisture(db: Session, zone: FarmZone) -> tuple[float | None, fl
         .filter(
             SoilSample.zone_id == zone.id,
             SoilSample.operating_mode == robot_manager.mode,
+            SoilSample.moisture_calibrated.isnot(None),
         )
         .order_by(SoilSample.timestamp.desc())
         .first()
     )
-    if latest_sample and latest_sample.moisture_calibrated is not None:
-        return latest_sample.moisture_calibrated, latest_sample.ec_ms_cm, latest_sample.data_source
-
     latest_tel = (
         db.query(TelemetryRecord)
         .filter(
             TelemetryRecord.zone_id == zone.id,
             TelemetryRecord.operating_mode == robot_manager.mode,
+            TelemetryRecord.soil_moisture_percent.isnot(None),
         )
         .order_by(TelemetryRecord.timestamp.desc())
         .first()
     )
-    if latest_tel and latest_tel.soil_moisture_percent is not None:
+
+    if latest_sample and latest_tel:
+        sample_ts = latest_sample.timestamp.replace(tzinfo=timezone.utc) if latest_sample.timestamp.tzinfo is None else latest_sample.timestamp
+        tel_ts = latest_tel.timestamp.replace(tzinfo=timezone.utc) if latest_tel.timestamp.tzinfo is None else latest_tel.timestamp
+        if tel_ts >= sample_ts:
+            return latest_tel.soil_moisture_percent, latest_tel.ec_ms_cm, latest_tel.data_source
+        return latest_sample.moisture_calibrated, latest_sample.ec_ms_cm, latest_sample.data_source
+
+    if latest_sample:
+        return latest_sample.moisture_calibrated, latest_sample.ec_ms_cm, latest_sample.data_source
+
+    if latest_tel:
         return latest_tel.soil_moisture_percent, latest_tel.ec_ms_cm, latest_tel.data_source
 
     if robot_manager.mode == "simulation":
