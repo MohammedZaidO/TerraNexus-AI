@@ -73,9 +73,7 @@ class AuthManager:
         self._viewer_password = env_vw
         self._robot_device_token = env_dev
 
-        if generated and not (
-            os.environ.get("OPERATOR_PASSWORD") and os.environ.get("ROBOT_DEVICE_TOKEN")
-        ):
+        if generated:
             try:
                 content = (
                     "# Auto-generated local laboratory credentials (gitignored, chmod 600)\n"
