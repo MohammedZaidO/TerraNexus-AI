@@ -73,20 +73,28 @@ class AuthManager:
         self._viewer_password = env_vw
         self._robot_device_token = env_dev
 
-        if generated and not (
-            os.environ.get("OPERATOR_PASSWORD") and os.environ.get("ROBOT_DEVICE_TOKEN")
-        ):
+        if generated:
             try:
-                content = (
-                    "# Auto-generated local laboratory credentials (gitignored, chmod 600)\n"
-                    f"AUTH_SECRET_KEY={self._secret_key}\n"
-                    f"OPERATOR_USERNAME={settings.operator_username}\n"
-                    f"OPERATOR_PASSWORD={self._operator_password}\n"
-                    f"VIEWER_USERNAME={settings.viewer_username}\n"
-                    f"VIEWER_PASSWORD={self._viewer_password}\n"
-                    f"ROBOT_DEVICE_TOKEN={self._robot_device_token}\n"
+                lines = [
+                    "# Auto-generated local laboratory credentials (gitignored, chmod 600)\n",
+                    f"OPERATOR_USERNAME={settings.operator_username}\n",
+                    f"VIEWER_USERNAME={settings.viewer_username}\n",
+                ]
+                if not (os.environ.get("AUTH_SECRET_KEY") or settings.auth_secret_key):
+                    lines.append(f"AUTH_SECRET_KEY={self._secret_key}\n")
+                if not (os.environ.get("OPERATOR_PASSWORD") or settings.operator_password):
+                    lines.append(f"OPERATOR_PASSWORD={self._operator_password}\n")
+                if not (os.environ.get("VIEWER_PASSWORD") or settings.viewer_password):
+                    lines.append(f"VIEWER_PASSWORD={self._viewer_password}\n")
+                if not (os.environ.get("ROBOT_DEVICE_TOKEN") or settings.robot_device_token):
+                    lines.append(f"ROBOT_DEVICE_TOKEN={self._robot_device_token}\n")
+                fd = os.open(
+                    self._bootstrap_path,
+                    os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+                    0o600,
                 )
-                self._bootstrap_path.write_text(content, encoding="utf-8")
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    fh.writelines(lines)
                 os.chmod(self._bootstrap_path, 0o600)
             except OSError:
                 pass

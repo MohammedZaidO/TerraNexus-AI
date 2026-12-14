@@ -30,24 +30,26 @@ export default function HardwareSetupPage() {
   const [servoAngle, setServoAngle] = useState<number>(90);
   const [dryRaw, setDryRaw] = useState<number>(3100);
   const [wetRaw, setWetRaw] = useState<number>(1250);
+  const [calDirty, setCalDirty] = useState<boolean>(false);
   const [pumpSeconds, setPumpSeconds] = useState<number>(3);
   const [pumpLiters, setPumpLiters] = useState<number>(0.5);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
 
-  const loadStatus = useCallback(async () => {
+  const loadStatus = useCallback(async (forceCalSync = false) => {
     try {
       const data = await apiFetch<any>("/api/hardware-setup/status");
       setStatus(data);
-      if (data?.calibration) {
+      if ((forceCalSync || !calDirty) && data?.calibration) {
         setDryRaw(data.calibration.dry_raw);
         setWetRaw(data.calibration.wet_raw);
+        if (forceCalSync) setCalDirty(false);
       }
     } catch (e: any) {
       setError(e?.message || "Failed to load hardware status");
     }
-  }, []);
+  }, [calDirty]);
 
   useEffect(() => {
     loadStatus();
@@ -114,12 +116,14 @@ export default function HardwareSetupPage() {
     );
 
   const saveCalibration = () =>
-    runAction("Save Moisture Calibration", () =>
-      apiFetch("/api/soil/calibration", {
+    runAction("Save Moisture Calibration", async () => {
+      const res = await apiFetch("/api/soil/calibration", {
         method: "PUT",
         body: JSON.stringify({ dry_raw: Number(dryRaw), wet_raw: Number(wetRaw) }),
-      })
-    );
+      });
+      setCalDirty(false);
+      return res;
+    });
 
   const activeLock = status?.active_actuator_interlock;
   const tel = status?.latest_telemetry || {};
@@ -153,7 +157,7 @@ export default function HardwareSetupPage() {
           </button>
           <button
             type="button"
-            onClick={loadStatus}
+            onClick={() => loadStatus(false)}
             className="inline-flex items-center gap-1 rounded-xl border border-sand-300 px-3 py-2 text-xs font-semibold dark:border-graphite-700"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -394,7 +398,10 @@ export default function HardwareSetupPage() {
               <input
                 type="number"
                 value={dryRaw}
-                onChange={(e) => setDryRaw(Number(e.target.value))}
+                onChange={(e) => {
+                  setDryRaw(Number(e.target.value));
+                  setCalDirty(true);
+                }}
                 className="mt-1 w-full rounded-lg border border-sand-300 bg-sand-50 px-2.5 py-1.5 font-mono text-xs dark:border-graphite-700 dark:bg-graphite-950"
               />
             </label>
@@ -403,7 +410,10 @@ export default function HardwareSetupPage() {
               <input
                 type="number"
                 value={wetRaw}
-                onChange={(e) => setWetRaw(Number(e.target.value))}
+                onChange={(e) => {
+                  setWetRaw(Number(e.target.value));
+                  setCalDirty(true);
+                }}
                 className="mt-1 w-full rounded-lg border border-sand-300 bg-sand-50 px-2.5 py-1.5 font-mono text-xs dark:border-graphite-700 dark:bg-graphite-950"
               />
             </label>

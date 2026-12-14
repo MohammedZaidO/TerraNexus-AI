@@ -10,6 +10,14 @@ services:
       - MQTT_BROKER_PORT=${MQTT_BROKER_PORT:-1883}
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_MODEL=${LLM_MODEL:-llama3.1:8b}
+      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-}
+      - AUTH_TOKEN_TTL_HOURS=${AUTH_TOKEN_TTL_HOURS:-12}
+      - OPERATOR_USERNAME=${OPERATOR_USERNAME:-operator}
+      - OPERATOR_PASSWORD=${OPERATOR_PASSWORD:-}
+      - VIEWER_USERNAME=${VIEWER_USERNAME:-viewer}
+      - VIEWER_PASSWORD=${VIEWER_PASSWORD:-}
+      - ROBOT_DEVICE_TOKEN=${ROBOT_DEVICE_TOKEN:-}
+      - ESP32_CAM_LOCAL_TOKEN=${ESP32_CAM_LOCAL_TOKEN:-}
     volumes:
       - ./contracts:/app/contracts:ro
       - terranexus_data:/app/data
