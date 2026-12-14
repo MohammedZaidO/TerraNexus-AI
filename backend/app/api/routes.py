@@ -1538,7 +1538,12 @@ def hardware_setup_status(db: Session = Depends(get_db)) -> dict[str, Any]:
         .order_by(TelemetryRecord.timestamp.desc())
         .first()
     )
-    cal = db.query(SensorCalibration).order_by(SensorCalibration.id.desc()).first()
+    cal = (
+        db.query(SensorCalibration)
+        .filter(SensorCalibration.robot_id == robot_manager.robot_id)
+        .order_by(SensorCalibration.id.desc())
+        .first()
+    )
     return {
         "operating_mode": robot_manager.mode,
         "robot_status": status,
