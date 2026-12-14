@@ -157,7 +157,7 @@ export default function HardwareSetupPage() {
           </button>
           <button
             type="button"
-            onClick={() => loadStatus(true)}
+            onClick={() => loadStatus(false)}
             className="inline-flex items-center gap-1 rounded-xl border border-sand-300 px-3 py-2 text-xs font-semibold dark:border-graphite-700"
           >
             <RefreshCw className="h-3.5 w-3.5" />
