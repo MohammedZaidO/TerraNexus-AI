@@ -349,6 +349,33 @@ void test_pump_timeout() {
     TEST_ASSERT_FALSE(rig.ctrl->isPumpActive());
 }
 
+// 11. Unsynced clock fail-safe: physical actuator commands refused, safety stops still allowed
+void test_unsynced_clock_blocks_actuators() {
+    TestRig rig;
+    rig.clock.epoch = 0; // Simulate offline LAN with no NTP / RTC sync
+
+    auto move_ack = rig.ctrl->handleCommandJson(
+        rig.makeCmd("clk-move-1", "MOVE", "{\"direction\":\"forward\",\"speed\":0.4}"));
+    TEST_ASSERT_EQUAL_STRING("REJECTED", move_ack.status.c_str());
+    TEST_ASSERT_TRUE(move_ack.error_code.has_value());
+    TEST_ASSERT_EQUAL_STRING("CLOCK_UNSYNCED", move_ack.error_code->c_str());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, rig.motors.leftSpeed());
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, rig.motors.rightSpeed());
+
+    auto pump_ack = rig.ctrl->handleCommandJson(
+        rig.makeCmd("clk-pump-1", "PUMP_ON", "{\"duration_seconds\":5,\"max_volume_liters\":1.0}", 15, "apr-clk"));
+    TEST_ASSERT_EQUAL_STRING("REJECTED", pump_ack.status.c_str());
+    TEST_ASSERT_FALSE(rig.pump.isOn());
+
+    // Read-only sensor refresh and safety E-stop must still work without clock sync
+    auto read_ack = rig.ctrl->handleCommandJson(rig.makeCmd("clk-read-1", "READ_SENSORS"));
+    TEST_ASSERT_EQUAL_STRING("COMPLETED", read_ack.status.c_str());
+
+    auto estop_ack = rig.ctrl->handleCommandJson(rig.makeCmd("clk-estop-1", "EMERGENCY_STOP"));
+    TEST_ASSERT_EQUAL_STRING("COMPLETED", estop_ack.status.c_str());
+    TEST_ASSERT_TRUE(rig.ctrl->isEmergencyStopLatched());
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_safe_reboot_defaults);
@@ -361,5 +388,6 @@ int main(int, char**) {
     RUN_TEST(test_network_disconnection);
     RUN_TEST(test_emergency_stop);
     RUN_TEST(test_pump_timeout);
+    RUN_TEST(test_unsynced_clock_blocks_actuators);
     return UNITY_END();
 }

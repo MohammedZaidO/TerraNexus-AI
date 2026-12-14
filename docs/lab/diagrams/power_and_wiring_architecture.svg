@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="960" height="560" fill="#f8fafc"/>
+  <text x="480" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#14532d">TerraScout X1 — Reference Power, Star-Ground &amp; Safety Wiring Architecture</text>
+  <text x="480" y="54" text-anchor="middle" font-size="12" fill="#475569">NEVER power motors, servos, or pump from ESP32 pins. Always share a single Star Common GND.</text>
+
+  <!-- Battery & Fuse -->
+  <rect x="30" y="85" width="160" height="90" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="110" y="114" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">12V / 3S LiPo</text>
+  <text x="110" y="134" text-anchor="middle" font-size="12" fill="#92400e">Main Battery</text>
+  <text x="110" y="156" text-anchor="middle" font-size="11" fill="#b45309">+ Main Fuse (10A)</text>
+
+  <!-- Physical E-Stop -->
+  <rect x="240" y="85" width="175" height="90" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="327" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">PHYSICAL E-STOP</text>
+  <text x="327" y="132" text-anchor="middle" font-size="11" fill="#991b1b">Latching NC Mushroom</text>
+  <text x="327" y="150" text-anchor="middle" font-size="11" fill="#7f1d1d">GPIO32 (INPUT_PULLUP)</text>
+  <text x="327" y="166" text-anchor="middle" font-size="10" fill="#7f1d1d">Independent of Wi-Fi / Auth</text>
+
+  <!-- Buck 1 Logic -->
+  <rect x="470" y="75" width="190" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="565" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Buck #1: 5V 3A Logic</text>
+  <text x="565" y="122" text-anchor="middle" font-size="11" fill="#1e3a8a">ESP32 DevKit (5V VIN)</text>
+  <text x="565" y="140" text-anchor="middle" font-size="11" fill="#1e3a8a">ESP32-CAM (5V + GND)</text>
+
+  <!-- Buck 2 Servo BEC -->
+  <rect x="470" y="175" width="190" height="85" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="565" y="202" text-anchor="middle" font-size="13" font-weight="bold" fill="#3730a3">Buck #2: 5–6V 3A BEC</text>
+  <text x="565" y="222" text-anchor="middle" font-size="11" fill="#312e81">Arm Servo (GPIO25)</text>
+  <text x="565" y="240" text-anchor="middle" font-size="11" fill="#312e81">Scoop Servo (GPIO26)</text>
+  <text x="565" y="255" text-anchor="middle" font-size="10" fill="#4338ca">+ 470–1000 uF Decoupling Cap</text>
+
+  <!-- Motor Driver -->
+  <rect x="470" y="280" width="190" height="85" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="565" y="306" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">Motor Driver (VM = 12V)</text>
+  <text x="565" y="324" text-anchor="middle" font-size="11" fill="#14532d">Profile A: TB6612FNG</text>
+  <text x="565" y="342" text-anchor="middle" font-size="11" fill="#14532d">Profile B: L298N</text>
+  <text x="565" y="357" text-anchor="middle" font-size="10" fill="#166534">Left/Right DC Geared Motors</text>
+
+  <!-- Pump MOSFET -->
+  <rect x="470" y="385" width="190" height="85" rx="10" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+  <text x="565" y="410" text-anchor="middle" font-size="13" font-weight="bold" fill="#155e75">Plain-Water Pump</text>
+  <text x="565" y="428" text-anchor="middle" font-size="11" fill="#164e63">Logic N-MOSFET (GPIO15)</text>
+  <text x="565" y="446" text-anchor="middle" font-size="11" fill="#164e63">+ Flyback Diode (1N5819)</text>
+  <text x="565" y="461" text-anchor="middle" font-size="10" fill="#0e7490">Max 300s / 150L (Wizard 10s)</text>
+
+  <!-- ESP32 & Sensors Column -->
+  <rect x="720" y="75" width="210" height="395" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text x="825" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">ESP32 DevKit + Sensors</text>
+  <rect x="738" y="118" width="174" height="58" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="825" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Capacitive Moisture</text>
+  <text x="825" y="156" text-anchor="middle" font-size="11" fill="#334155">3.3V + ADC1 GPIO34</text>
+  <text x="825" y="170" text-anchor="middle" font-size="10" fill="#dc2626">(Never use ADC2 w/ Wi-Fi)</text>
+
+  <rect x="738" y="188" width="174" height="58" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="825" y="208" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Env Sensor</text>
+  <text x="825" y="226" text-anchor="middle" font-size="11" fill="#334155">A: DHT22 (GPIO4 + 10k)</text>
+  <text x="825" y="240" text-anchor="middle" font-size="11" fill="#334155">B: BME280 (I2C 21/22)</text>
+
+  <rect x="738" y="258" width="174" height="64" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="825" y="278" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">HC-SR04 Ultrasonic</text>
+  <text x="825" y="296" text-anchor="middle" font-size="11" fill="#334155">TRIG=GPIO5, ECHO=GPIO35</text>
+  <text x="825" y="312" text-anchor="middle" font-size="10" fill="#dc2626">1k / 2k Voltage Divider!</text>
+
+  <rect x="738" y="334" width="174" height="54" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="825" y="354" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">ESP32-CAM (OV2640)</text>
+  <text x="825" y="372" text-anchor="middle" font-size="11" fill="#334155">5V Buck #1 | Wi-Fi HTTP</text>
+
+  <rect x="738" y="400" width="174" height="54" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="825" y="420" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Optional Probes</text>
+  <text x="825" y="438" text-anchor="middle" font-size="10" fill="#475569">Battery ADC36 | GPS 16/17</text>
+
+  <!-- Star GND Bus -->
+  <rect x="30" y="495" width="900" height="40" rx="8" fill="#1e293b"/>
+  <text x="480" y="520" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">STAR COMMON GROUND (GND) — Battery (-), Buck #1, Buck #2, ESP32, ESP32-CAM, Motor Driver, Pump MOSFET</text>
+
+  <!-- Connecting Lines -->
+  <line x1="190" y1="130" x2="240" y2="130" stroke="#dc2626" stroke-width="3"/>
+  <line x1="415" y1="115" x2="470" y2="115" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="415" y1="145" x2="440" y2="145" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="440" y1="145" x2="440" y2="425" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="440" y1="215" x2="470" y2="215" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="440" y1="322" x2="470" y2="322" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="440" y1="425" x2="470" y2="425" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="660" y1="115" x2="720" y2="115" stroke="#2563eb" stroke-width="2"/>
+  <line x1="660" y1="215" x2="720" y2="215" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="660" y1="322" x2="720" y2="322" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="660" y1="425" x2="720" y2="425" stroke="#0891b2" stroke-width="2" stroke-dasharray="5,3"/>
+</svg>

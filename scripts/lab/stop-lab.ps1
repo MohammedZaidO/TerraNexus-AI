@@ -12,6 +12,7 @@ foreach ($name in @("backend","frontend","camera_relay","mosquitto")) {
     if (Test-Path $pf) {
         $procId = Get-Content $pf | Select-Object -First 1
         if ($procId) {
+            cmd.exe /c "taskkill /PID $procId /T /F" 2>$null | Out-Null
             Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
             Write-Host "[OK] Stopped $name (PID $procId)" -ForegroundColor Green
         }

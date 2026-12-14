@@ -52,7 +52,13 @@ $BackendDir = Join-Path $RepoRoot "backend"
 $VenvPy = Join-Path $BackendDir ".venv\Scripts\python.exe"
 if (-not (Test-Path $VenvPy)) {
     Write-Host "[INFO] Creating Python virtual environment and installing backend dependencies..." -ForegroundColor Cyan
-    python -m venv (Join-Path $BackendDir ".venv")
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        python -m venv (Join-Path $BackendDir ".venv")
+    } elseif (Get-Command py -ErrorAction SilentlyContinue) {
+        py -3 -m venv (Join-Path $BackendDir ".venv")
+    } else {
+        throw "Python 3 not found in PATH. Install Python 3.10+ from python.org."
+    }
     & $VenvPy -m pip install -r (Join-Path $BackendDir "requirements.txt")
 }
 
@@ -79,10 +85,48 @@ Write-Host "[INFO] Starting Next.js frontend on http://0.0.0.0:3000 ..." -Foregr
 $fe = Start-Process -FilePath "cmd.exe" -ArgumentList "/c","npm run start -- -H 0.0.0.0 -p 3000" -WorkingDirectory $FrontendDir -PassThru -WindowStyle Minimized
 $fe.Id | Out-File (Join-Path $PidDir "frontend.pid")
 
-# 5. Optional ESP32-CAM local snapshot relay
+# 5. Health Checks (retry up to 15s for cold startup on Windows 11)
+$beReady = $false
+for ($i = 0; $i -lt 15; $i++) {
+    try {
+        $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/health" -TimeoutSec 2
+        Write-Host "[PASS] Backend healthy: $($health.app) v$($health.version) | Mode: $($health.operating_mode)" -ForegroundColor Green
+        $beReady = $true
+        break
+    } catch {
+        Start-Sleep -Seconds 1
+    }
+}
+if (-not $beReady) {
+    Write-Host "[FAIL] Backend health check failed on port 8000." -ForegroundColor Red
+}
+
+$feReady = $false
+for ($i = 0; $i -lt 15; $i++) {
+    try {
+        $feResp = Invoke-WebRequest -Uri "http://127.0.0.1:3000" -TimeoutSec 2 -UseBasicParsing
+        Write-Host "[PASS] Frontend healthy: HTTP $($feResp.StatusCode)" -ForegroundColor Green
+        $feReady = $true
+        break
+    } catch {
+        Start-Sleep -Seconds 1
+    }
+}
+if (-not $feReady) {
+    Write-Host "[FAIL] Frontend health check failed on port 3000." -ForegroundColor Red
+}
+
+# 6. Optional ESP32-CAM local snapshot relay (reads auto-generated token if .env left it blank)
 if ($CamIp -ne "") {
     Write-Host "[INFO] Starting ESP32-CAM local snapshot relay from http://$CamIp/capture ..." -ForegroundColor Cyan
     $devToken = [Environment]::GetEnvironmentVariable("ROBOT_DEVICE_TOKEN", "Process")
+    if (-not $devToken) {
+        $secFile = Join-Path $BackendDir ".terranexus-lab-secrets.env"
+        if (Test-Path $secFile) {
+            $line = Get-Content $secFile | Where-Object { $_ -match '^ROBOT_DEVICE_TOKEN=(.+)$' } | Select-Object -First 1
+            if ($line -match '^ROBOT_DEVICE_TOKEN=(.+)$') { $devToken = $matches[1].Trim() }
+        }
+    }
     $relayScript = @"
 while (`$true) {
   try {
@@ -94,22 +138,6 @@ while (`$true) {
 "@
     $cam = Start-Process -FilePath "powershell.exe" -ArgumentList "-NoProfile","-Command",$relayScript -PassThru -WindowStyle Minimized
     $cam.Id | Out-File (Join-Path $PidDir "camera_relay.pid")
-}
-
-# 6. Health Checks
-Start-Sleep -Seconds 4
-try {
-    $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/health" -TimeoutSec 5
-    Write-Host "[PASS] Backend healthy: $($health.app) v$($health.version) | Mode: $($health.operating_mode)" -ForegroundColor Green
-} catch {
-    Write-Host "[FAIL] Backend health check failed on port 8000." -ForegroundColor Red
-}
-
-try {
-    $feResp = Invoke-WebRequest -Uri "http://127.0.0.1:3000" -TimeoutSec 5 -UseBasicParsing
-    Write-Host "[PASS] Frontend healthy: HTTP $($feResp.StatusCode)" -ForegroundColor Green
-} catch {
-    Write-Host "[FAIL] Frontend health check failed on port 3000." -ForegroundColor Red
 }
 
 $LanIp = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } | Select-Object -First 1).IPAddress

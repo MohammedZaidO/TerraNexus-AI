@@ -388,8 +388,18 @@ AckFrame RoverController::handleCommandJson(const std::string& json_payload) {
         return ack;
     }
 
-    // Expiration check (EMERGENCY_STOP, STOP, PUMP_OFF always bypass TTL for safety)
+    // Expiration & clock-sync fail-safe check
+    // EMERGENCY_STOP, STOP, PUMP_OFF always bypass TTL and clock-sync for safety.
     bool is_safety_stop = (cmd.action == "EMERGENCY_STOP" || cmd.action == "STOP" || cmd.action == "PUMP_OFF");
+    bool is_read_only   = (cmd.action == "READ_SENSORS" || cmd.action == "CAPTURE_IMAGE");
+    if (!is_safety_stop && !is_read_only && now_epoch <= 0) {
+        rememberCommand(cmd.command_id);
+        AckFrame ack{cmd.command_id, robot_id_, "REJECTED", now_iso,
+                     "Clock synchronization unavailable; physical actuator command refused for safety.",
+                     "CLOCK_UNSYNCED", std::nullopt};
+        publishAck(ack);
+        return ack;
+    }
     if (!is_safety_stop && now_epoch > 0 && now_epoch > cmd.expires_at_epoch) {
         rememberCommand(cmd.command_id);
         AckFrame ack{cmd.command_id, robot_id_, "EXPIRED", now_iso,
