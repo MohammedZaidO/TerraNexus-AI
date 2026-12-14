@@ -30,6 +30,7 @@ export default function HardwareSetupPage() {
   const [servoAngle, setServoAngle] = useState<number>(90);
   const [dryRaw, setDryRaw] = useState<number>(3100);
   const [wetRaw, setWetRaw] = useState<number>(1250);
+  const [calLoaded, setCalLoaded] = useState<boolean>(false);
   const [pumpSeconds, setPumpSeconds] = useState<number>(3);
   const [pumpLiters, setPumpLiters] = useState<number>(0.5);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -40,14 +41,15 @@ export default function HardwareSetupPage() {
     try {
       const data = await apiFetch<any>("/api/hardware-setup/status");
       setStatus(data);
-      if (data?.calibration) {
+      if (!calLoaded && data?.calibration) {
         setDryRaw(data.calibration.dry_raw);
         setWetRaw(data.calibration.wet_raw);
+        setCalLoaded(true);
       }
     } catch (e: any) {
       setError(e?.message || "Failed to load hardware status");
     }
-  }, []);
+  }, [calLoaded]);
 
   useEffect(() => {
     loadStatus();
