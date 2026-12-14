@@ -4,7 +4,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=${DATABASE_URL:-sqlite:///./terranexus.db}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/terranexus.db}
       - DEFAULT_OPERATING_MODE=${DEFAULT_OPERATING_MODE:-simulation}
       - MQTT_BROKER_HOST=${MQTT_BROKER_HOST:-mosquitto}
       - MQTT_BROKER_PORT=${MQTT_BROKER_PORT:-1883}
@@ -12,9 +12,13 @@ services:
       - LLM_MODEL=${LLM_MODEL:-llama3.1:8b}
     volumes:
       - ./contracts:/app/contracts:ro
+      - terranexus_data:/app/data
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        BACKEND_INTERNAL_URL: http://backend:8000
     ports:
       - "3000:3000"
     environment:
@@ -29,9 +33,9 @@ services:
     environment:
       - POSTGRES_DB=terranexus
       - POSTGRES_USER=terranexus
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-terranexus_dev_only}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
   mosquitto:
     image: eclipse-mosquitto:2
@@ -39,3 +43,6 @@ services:
     ports:
       - "1883:1883"
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+
+volumes:
+  terranexus_data:
