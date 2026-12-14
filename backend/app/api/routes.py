@@ -886,14 +886,16 @@ def _store_plant_inspection(
 
 
 @router.post("/plant-health/analyze")
-async def analyze_uploaded_plant_image(
+def analyze_uploaded_plant_image(
     file: UploadFile = File(...),
     zone_id: str = Form(default="zone-a"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    data = await file.read()
+    data = file.file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Uploaded image is empty.")
+    if len(data) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded image exceeds 10 MB limit.")
     return _store_plant_inspection(db, data, zone_id=zone_id, data_source="manual_upload")
 
 
