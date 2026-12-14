@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import router
+from app.api.routes import device_router, operator_router, public_router, router
+from app.core.auth import authenticate_websocket
 from app.core.config import settings
 from app.core.database import SessionLocal, init_db
 from app.hal.manager import robot_manager
@@ -40,11 +41,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(public_router)
+app.include_router(device_router)
 app.include_router(router)
+app.include_router(operator_router)
 
 
 @app.websocket("/ws/telemetry")
 async def websocket_telemetry(websocket: WebSocket):
+    user = authenticate_websocket(websocket)
+    if not user:
+        await websocket.close(code=1008, reason="Authentication required")
+        return
     await websocket.accept()
     try:
         while True:

@@ -32,6 +32,16 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None
     llm_model: str = "llama3.1:8b"
 
+    # Authentication & device security (configure via environment variables; never commit real secrets)
+    auth_secret_key: str = ""
+    auth_token_ttl_hours: int = 12
+    operator_username: str = "operator"
+    operator_password: str = ""
+    viewer_username: str = "viewer"
+    viewer_password: str = ""
+    robot_device_token: str = ""
+    esp32_cam_local_token: str = ""
+
     # CORS
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 

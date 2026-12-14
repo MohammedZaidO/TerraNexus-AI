@@ -16,6 +16,8 @@ frontend/playwright-report/
 .env.local
 backend/.env
 frontend/.env.local
+.terranexus-lab-secrets.env
+backend/.terranexus-lab-secrets.env
 
 # PlatformIO / Embedded Firmware
 **/.pio/
