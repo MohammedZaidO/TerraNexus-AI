@@ -1192,10 +1192,31 @@ def approve_and_execute_treatment(
     if robot_manager.active_adapter.get_status().emergency_stop:
         raise HTTPException(status_code=409, detail="Blocked by active emergency stop interlock.")
 
-    # Use SET_SERVO + bounded plain-water pulse through safety gateway
+    # Use SET_SERVO (aim nozzle at target) + bounded plain-water PUMP_ON through safety gateway
     now = _utcnow()
     mission.approval_id = f"TRT-APR-{uuid.uuid4().hex[:8].upper()}"
     mission.approved_by = req.approved_by
+
+    zone = db.query(FarmZone).filter(FarmZone.id == mission.zone_id).first()
+    flow_lpm = zone.pump_flow_lpm if zone and zone.pump_flow_lpm > 0 else 18.0
+    volume_liters = round(mission.water_volume_ml / 1000.0, 3)
+    duration_seconds = max(1.0, min(float(settings.max_pump_runtime_seconds), round((volume_liters / flow_lpm) * 60.0, 1)))
+
+    # Register bounded plain-water approval so RobotManager safety gateway enforces freshness/limits
+    pump_approval = IrrigationApproval(
+        approval_id=mission.approval_id,
+        zone_id=mission.zone_id,
+        recommended_liters=volume_liters,
+        approved_liters=volume_liters,
+        duration_seconds=duration_seconds,
+        status="APPROVED",
+        approved_by=req.approved_by,
+        approved_at=now,
+        expires_at=now + timedelta(minutes=5),
+        assumptions_json=json.dumps({"agent_type": "plain_water_only", "mission_id": mission.mission_id}),
+    )
+    db.add(pump_approval)
+    db.commit()
 
     servo_cmd = CommandMessage(
         command_id=f"cmd-{uuid.uuid4().hex[:16]}",
@@ -1203,13 +1224,47 @@ def approve_and_execute_treatment(
         issued_at=now,
         expires_at=now + timedelta(seconds=15),
         action="SET_SERVO",
-        parameters={"channel": "nozzle", "angle_deg": 45.0, "agent_type": "plain_water_only"},
+        parameters={
+            "channel": "nozzle",
+            "angle_deg": 45.0,
+            "target_x_m": mission.target_x_m,
+            "target_y_m": mission.target_y_m,
+            "water_volume_ml": mission.water_volume_ml,
+            "agent_type": "plain_water_only",
+        },
         approval_id=mission.approval_id,
     )
-    ack = robot_manager.dispatch_command(db, servo_cmd)
+    servo_ack = robot_manager.dispatch_command(db, servo_cmd)
+
+    if servo_ack.status in ("COMPLETED", "ACCEPTED"):
+        pump_cmd = CommandMessage(
+            command_id=f"cmd-{uuid.uuid4().hex[:16]}",
+            robot_id=robot_manager.robot_id,
+            issued_at=now,
+            expires_at=now + timedelta(seconds=15),
+            action="PUMP_ON",
+            parameters={
+                "zone_id": mission.zone_id,
+                "duration_seconds": duration_seconds,
+                "volume_liters": volume_liters,
+                "target_x_m": mission.target_x_m,
+                "target_y_m": mission.target_y_m,
+                "agent_type": "plain_water_only",
+            },
+            approval_id=mission.approval_id,
+        )
+        ack = robot_manager.dispatch_command(db, pump_cmd)
+    else:
+        ack = servo_ack
+
     if ack.status == "COMPLETED":
         mission.status = "COMPLETED"
         mission.completed_at = _utcnow()
+        pump_approval.status = "EXECUTED"
+        pump_approval.executed_at = _utcnow()
+        pump_approval.measured_liters = volume_liters
+    elif ack.status == "ACCEPTED":
+        mission.status = "EXECUTING"
     else:
         mission.status = "FAILED"
     db.commit()
