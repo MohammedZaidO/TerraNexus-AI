@@ -1206,14 +1206,15 @@ def approve_and_execute_treatment(
     pump_approval = IrrigationApproval(
         approval_id=mission.approval_id,
         zone_id=mission.zone_id,
-        recommended_liters=volume_liters,
-        approved_liters=volume_liters,
-        duration_seconds=duration_seconds,
+        robot_id=robot_manager.robot_id,
+        recommended_volume_l=volume_liters,
+        approved_volume_l=volume_liters,
+        estimated_duration_s=int(round(duration_seconds)),
         status="APPROVED",
         approved_by=req.approved_by,
         approved_at=now,
         expires_at=now + timedelta(minutes=5),
-        assumptions_json=json.dumps({"agent_type": "plain_water_only", "mission_id": mission.mission_id}),
+        calculation_json=json.dumps({"agent_type": "plain_water_only", "mission_id": mission.mission_id}),
     )
     db.add(pump_approval)
     db.commit()
@@ -1260,11 +1261,14 @@ def approve_and_execute_treatment(
     if ack.status == "COMPLETED":
         mission.status = "COMPLETED"
         mission.completed_at = _utcnow()
-        pump_approval.status = "EXECUTED"
-        pump_approval.executed_at = _utcnow()
-        pump_approval.measured_liters = volume_liters
+        pump_approval.status = "COMPLETED"
+        pump_approval.completed_at = _utcnow()
+        pump_approval.measured_volume_l = volume_liters
+        pump_approval.executed_command_id = ack.command_id
     elif ack.status == "ACCEPTED":
         mission.status = "EXECUTING"
+        pump_approval.status = "EXECUTING"
+        pump_approval.executed_command_id = ack.command_id
     else:
         mission.status = "FAILED"
     db.commit()
