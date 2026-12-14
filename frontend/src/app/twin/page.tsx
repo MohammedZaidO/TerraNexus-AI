@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { MapPin, Navigation } from "lucide-react";
 import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { PlantTwinPanel } from "@/components/PlantTwinPanel";
 
 export default function DigitalTwinPage() {
   const { lang, t, operatingMode } = useApp();
@@ -42,6 +43,7 @@ export default function DigitalTwinPage() {
 
   return (
     <div className="space-y-5">
+      <PlantTwinPanel />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-forest-900 dark:text-sand-50">

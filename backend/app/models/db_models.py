@@ -216,3 +216,49 @@ class MissionEvent(Base):
     message_ar = Column(Text, nullable=False)
     payload_json = Column(Text, nullable=False, default="{}")
     timestamp = Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+
+
+class UnoSensorReading(Base):
+    """Real Arduino Uno USB serial sensor readings (strictly isolated from simulated telemetry)."""
+    __tablename__ = "uno_readings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    device_id = Column(String(64), nullable=False, index=True)
+    zone_id = Column(String(32), nullable=False, index=True)
+    plant_id = Column(String(32), nullable=True, index=True)
+    schema_version = Column(String(24), nullable=False, default="2.0-uno")
+    sequence_id = Column(Integer, nullable=False, index=True)
+    uptime_ms = Column(Integer, nullable=True)
+    timestamp = Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+    data_source = Column(String(32), nullable=False, default="real_hardware_uno_usb")
+    soil_moisture_raw = Column(Integer, nullable=True)
+    soil_moisture_percent = Column(Float, nullable=True)
+    air_temperature_c = Column(Float, nullable=True)
+    air_humidity_percent = Column(Float, nullable=True)
+    air_vpd_kpa = Column(Float, nullable=True)
+    light_raw = Column(Integer, nullable=True)
+    water_level_raw = Column(Integer, nullable=True)
+    sensor_quality = Column(String(24), nullable=False, default="OK")
+
+
+class PlantEntity(Base):
+    """Plant-level digital twin registry with explicit manual vs measured location provenance."""
+    __tablename__ = "plant_entities"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    plant_id = Column(String(32), unique=True, nullable=False, index=True)
+    label_en = Column(String(128), nullable=False)
+    label_ar = Column(String(128), nullable=False)
+    crop_type = Column(String(48), nullable=False, default="tomato")
+    growth_stage = Column(String(32), nullable=False, default="fruiting")
+    zone_id = Column(String(32), nullable=False, index=True)
+    sensor_device_id = Column(String(64), nullable=True)
+    location_source = Column(String(32), nullable=False, default="manual_prototype_assignment")
+    row_index = Column(Integer, nullable=False, default=1)
+    col_index = Column(Integer, nullable=False, default=1)
+    last_disease_class = Column(String(64), nullable=True)
+    last_disease_confidence = Column(Float, nullable=True)
+    last_multimodal_status = Column(String(64), nullable=True)
+    last_inspection_at = Column(DateTime(timezone=True), nullable=True)
+    notes = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)

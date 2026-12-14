@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { UnoHardwarePanel } from "@/components/UnoHardwarePanel";
 
 export default function HardwareSetupPage() {
   const { lang, user, operatingMode, emergencyStop, triggerEstop, resetEstop, t } = useApp();
@@ -130,6 +131,7 @@ export default function HardwareSetupPage() {
 
   return (
     <div className="space-y-5">
+      <UnoHardwarePanel />
       {/* Header + Global Safety Interlock Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sand-300 bg-sand-50 p-4 dark:border-graphite-800 dark:bg-graphite-900">
         <div>

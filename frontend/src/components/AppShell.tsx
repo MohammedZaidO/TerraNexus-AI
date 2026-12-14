@@ -33,15 +33,16 @@ import { OnboardingModal } from "./OnboardingModal";
 
 const NAV_ITEMS = [
   { href: "/", key: "navCommand", icon: Compass },
-  { href: "/robot", key: "navRobot", icon: Bot },
-  { href: "/hardware-setup", key: "navHardware", icon: Wrench },
+  { href: "/plant-health", key: "navPlant", icon: Leaf },
   { href: "/soil", key: "navSoil", icon: FlaskConical },
   { href: "/twin", key: "navTwin", icon: Map },
-  { href: "/plant-health", key: "navPlant", icon: Leaf },
   { href: "/irrigation", key: "navIrrigation", icon: Droplets },
-  { href: "/crops", key: "navCrops", icon: Sprout },
-  { href: "/treatments", key: "navTreatments", icon: ShieldAlert },
   { href: "/assistant", key: "navAssistant", icon: Sparkles },
+  { href: "/research", key: "navResearch", icon: Activity },
+  { href: "/hardware-setup", key: "navHardware", icon: Wrench },
+  { href: "/crops", key: "navCrops", icon: Sprout },
+  { href: "/robot", key: "navRobot", icon: Bot },
+  { href: "/treatments", key: "navTreatments", icon: ShieldAlert },
   { href: "/analytics", key: "navAnalytics", icon: TrendingUp },
 ];
 

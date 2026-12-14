@@ -1,0 +1,243 @@
+{
+  "model_version": "terranexus-tomato-mobilenetv2-onnx-v1.0",
+  "architecture": "MobileNetV2 (dual-output ONNX: logits + 1280x7x7 conv feature map for CAM/Grad-CAM)",
+  "source_repo": "neghani/plantvillage-mobilenetv2",
+  "license": "Apache-2.0",
+  "onnx_size_mb": 8.8,
+  "evaluated_at_utc": "2026-12-14T11:45:48.683891+00:00",
+  "hardware_target": "CPU-only (ONNX Runtime CPUExecutionProvider)",
+  "evaluations": {
+    "plantvillage_tomato_heldout": {
+      "dataset": "BrandonFors/Plant-Diseases-PlantVillage-Dataset (split=test, tomato classes)",
+      "status": "completed",
+      "num_samples": 200,
+      "duplicates_removed_dhash": 0,
+      "accuracy": 0.99,
+      "macro_f1": 0.99,
+      "macro_precision": 0.9905,
+      "macro_recall": 0.99,
+      "latency_ms_p50": 2.04,
+      "latency_ms_p95": 4.02,
+      "classes": [
+        "Bacterial_spot",
+        "Early_blight",
+        "Late_blight",
+        "Leaf_Mold",
+        "Septoria_leaf_spot",
+        "Spider_mites Two-spotted_spider_mite",
+        "Target_Spot",
+        "Tomato_Yellow_Leaf_Curl_Virus",
+        "Tomato_mosaic_virus",
+        "healthy"
+      ],
+      "per_class": [
+        {
+          "class": "Bacterial_spot",
+          "precision": 1.0,
+          "recall": 0.95,
+          "f1": 0.9744,
+          "support": 20
+        },
+        {
+          "class": "Early_blight",
+          "precision": 0.9524,
+          "recall": 1.0,
+          "f1": 0.9756,
+          "support": 20
+        },
+        {
+          "class": "Late_blight",
+          "precision": 1.0,
+          "recall": 0.95,
+          "f1": 0.9744,
+          "support": 20
+        },
+        {
+          "class": "Leaf_Mold",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        {
+          "class": "Septoria_leaf_spot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        {
+          "class": "Spider_mites Two-spotted_spider_mite",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        {
+          "class": "Target_Spot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        {
+          "class": "Tomato_Yellow_Leaf_Curl_Virus",
+          "precision": 0.9524,
+          "recall": 1.0,
+          "f1": 0.9756,
+          "support": 20
+        },
+        {
+          "class": "Tomato_mosaic_virus",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        {
+          "class": "healthy",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        }
+      ],
+      "confusion_matrix": [
+        [
+          19,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          19,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ]
+    },
+    "plantdoc_field_tomato": {
+      "dataset": "Project-AgML/plant_doc_classification (independent field split=test, tomato classes)",
+      "status": "completed",
+      "num_samples": 120,
+      "accuracy": 0.6833,
+      "macro_f1": 0.1453,
+      "latency_ms_p50": 2.21,
+      "domain_shift_note": "Independent in-the-wild field dataset (PlantDoc) has cluttered backgrounds and variable lighting; lower accuracy vs PlantVillage transparently quantifies lab-to-field domain shift."
+    }
+  },
+  "known_limitations": [
+    "PlantVillage images are captured against controlled lab backgrounds; accuracy drops on cluttered real-field backgrounds (see PlantDoc evaluation).",
+    "Visual leaf classification produces suspected disease probabilities, never definitive pathological diagnoses.",
+    "Predictions with confidence < 55% or normalized entropy > 0.72 are rejected as uncertain for manual inspection."
+  ]
+}
