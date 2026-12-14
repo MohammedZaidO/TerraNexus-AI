@@ -1,6 +1,12 @@
 from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
+import tempfile
+
+# Isolate tests onto a dedicated SQLite DB so running pytest never wipes farm data
+os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.gettempdir()) / 'terranexus_pytest.db'}"
+
 import cv2
 import jsonschema
 import numpy as np
