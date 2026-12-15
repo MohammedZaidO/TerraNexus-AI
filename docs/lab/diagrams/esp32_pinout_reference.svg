@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="880" height="500" fill="#f8fafc"/>
+  <text x="440" y="34" text-anchor="middle" font-size="19" font-weight="bold" fill="#14532d">ESP32 DevKit (WROOM-32) — TerraScout X1 Pinout Reference</text>
+  <text x="440" y="54" text-anchor="middle" font-size="12" fill="#475569">Matches firmware/terrascout-x1/include/hardware_profiles.h (Profile A: TB6612FNG + DHT22 | Profile B: L298N + BME280)</text>
+
+  <!-- Center ESP32 Module -->
+  <rect x="335" y="80" width="210" height="390" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+  <rect x="375" y="96" width="130" height="80" rx="6" fill="#475569" stroke="#94a3b8"/>
+  <text x="440" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#f8fafc">ESP-WROOM-32</text>
+  <text x="440" y="152" text-anchor="middle" font-size="11" fill="#cbd5e1">Wi-Fi 2.4 GHz</text>
+  <text x="440" y="454" text-anchor="middle" font-size="12" font-weight="bold" fill="#94a3b8">USB (CP2102 / CH340)</text>
+
+  <!-- Left Pins (ADC1 / Inputs / Servos) -->
+  <g font-size="12">
+    <rect x="30" y="95" width="275" height="30" rx="5" fill="#fef3c7" stroke="#d97706"/>
+    <text x="42" y="115" fill="#92400e"><tspan font-weight="bold">GPIO36 (ADC1)</tspan> — Battery Divider (optional)</text>
+    <line x1="305" y1="110" x2="335" y2="110" stroke="#d97706" stroke-width="2"/>
+
+    <rect x="30" y="135" width="275" height="30" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="42" y="155" fill="#991b1b"><tspan font-weight="bold">GPIO35 (IN)</tspan> — HC-SR04 ECHO (1k/2k div!)</text>
+    <line x1="305" y1="150" x2="335" y2="150" stroke="#dc2626" stroke-width="2"/>
+
+    <rect x="30" y="175" width="275" height="30" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="42" y="195" fill="#166534"><tspan font-weight="bold">GPIO34 (ADC1)</tspan> — Capacitive Soil Moisture</text>
+    <line x1="305" y1="190" x2="335" y2="190" stroke="#16a34a" stroke-width="2"/>
+
+    <rect x="30" y="215" width="275" height="30" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="42" y="235" fill="#991b1b"><tspan font-weight="bold">GPIO32 (NC)</tspan> — Physical E-STOP to GND</text>
+    <line x1="305" y1="230" x2="335" y2="230" stroke="#dc2626" stroke-width="2.5"/>
+
+    <rect x="30" y="255" width="275" height="30" rx="5" fill="#e0e7ff" stroke="#4f46e5"/>
+    <text x="42" y="275" fill="#3730a3"><tspan font-weight="bold">GPIO25 (PWM)</tspan> — Sampling Arm Servo</text>
+    <line x1="305" y1="270" x2="335" y2="270" stroke="#4f46e5" stroke-width="2"/>
+
+    <rect x="30" y="295" width="275" height="30" rx="5" fill="#e0e7ff" stroke="#4f46e5"/>
+    <text x="42" y="315" fill="#3730a3"><tspan font-weight="bold">GPIO26 (PWM)</tspan> — Soil Scoop Servo</text>
+    <line x1="305" y1="310" x2="335" y2="310" stroke="#4f46e5" stroke-width="2"/>
+
+    <rect x="30" y="335" width="275" height="30" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="42" y="355" fill="#166534"><tspan font-weight="bold">GPIO27/14/12</tspan> — Left Motor (IN1/IN2/PWM)</text>
+    <line x1="305" y1="350" x2="335" y2="350" stroke="#16a34a" stroke-width="2"/>
+
+    <rect x="30" y="375" width="275" height="30" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="42" y="395" fill="#166534"><tspan font-weight="bold">GPIO13</tspan> — TB6612 STBY (Profile B: -1)</text>
+    <line x1="305" y1="390" x2="335" y2="390" stroke="#16a34a" stroke-width="2"/>
+  </g>
+
+  <!-- Right Pins (I2C / Motors / Ultrasonic / Pump) -->
+  <g font-size="12">
+    <rect x="575" y="95" width="275" height="30" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="587" y="115" fill="#1e40af"><tspan font-weight="bold">GPIO22 / 21</tspan> — I2C SCL/SDA (BME280)</text>
+    <line x1="545" y1="110" x2="575" y2="110" stroke="#2563eb" stroke-width="2"/>
+
+    <rect x="575" y="135" width="275" height="30" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="587" y="155" fill="#166534"><tspan font-weight="bold">GPIO19/18/23</tspan> — Right Motor (IN1/IN2/PWM)</text>
+    <line x1="545" y1="150" x2="575" y2="150" stroke="#16a34a" stroke-width="2"/>
+
+    <rect x="575" y="175" width="275" height="30" rx="5" fill="#fef3c7" stroke="#d97706"/>
+    <text x="587" y="195" fill="#92400e"><tspan font-weight="bold">GPIO5 (OUT)</tspan> — HC-SR04 TRIG</text>
+    <line x1="545" y1="190" x2="575" y2="190" stroke="#d97706" stroke-width="2"/>
+
+    <rect x="575" y="215" width="275" height="30" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="587" y="235" fill="#1e40af"><tspan font-weight="bold">GPIO4 (DATA)</tspan> — DHT22 (+ 10k pull-up)</text>
+    <line x1="545" y1="230" x2="575" y2="230" stroke="#2563eb" stroke-width="2"/>
+
+    <rect x="575" y="255" width="275" height="30" rx="5" fill="#cffafe" stroke="#0891b2"/>
+    <text x="587" y="275" fill="#155e75"><tspan font-weight="bold">GPIO15 (OUT)</tspan> — Water Pump MOSFET Gate</text>
+    <line x1="545" y1="270" x2="575" y2="270" stroke="#0891b2" stroke-width="2"/>
+
+    <rect x="575" y="295" width="275" height="30" rx="5" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="587" y="315" fill="#334155"><tspan font-weight="bold">GPIO2 (OUT)</tspan> — Status LED (onboard blue)</text>
+    <line x1="545" y1="310" x2="575" y2="310" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="575" y="335" width="275" height="30" rx="5" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="587" y="355" fill="#334155"><tspan font-weight="bold">GPIO16 / 17</tspan> — UART2 GPS RX/TX (opt.)</text>
+    <line x1="545" y1="350" x2="575" y2="350" stroke="#64748b" stroke-width="2"/>
+  </g>
+</svg>

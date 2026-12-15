@@ -18,3 +18,7 @@ backend/.env
 frontend/.env.local
 .terranexus-lab-secrets.env
 backend/.terranexus-lab-secrets.env
+
+# PlatformIO / Embedded Firmware
+**/.pio/
+**/include/secrets.h
