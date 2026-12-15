@@ -1,14 +1,16 @@
-# TerraNexus AI 2.0 — Final Submission Evidence Hub (Development Branch)
+# TerraNexus AI 2.0 — Final Submission Evidence Hub
 
-> **Frozen Milestone 3 Baseline**: [`v1.0.0-milestone3`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v1.0.0-milestone3) (`ad62c41`) remains untouched on `main`.
+> **Official Live Public Demo (Vercel)**: [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/)
 > **Official Milestone 3 Demo Video**: [https://youtu.be/XFVKTUw3sGo](https://youtu.be/XFVKTUw3sGo)
+> **Frozen Milestone 3 Fallback**: [`v1.0.0-milestone3`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v1.0.0-milestone3) (`ad62c41`) remains preserved as a recoverable fallback.
 
 ## 1. Audited Field Tomato Computer Vision Benchmark (CPU-Only, Zero Paid GPU)
 
 Evaluated across **identical untouched deduplicated PlantDoc tomato field samples (`n=145`, 9 mapped classes)** after perceptual dHash audit removed `18` exact duplicate pairs and `5` near-duplicate pairs (`744` raw rows → `721` unique clusters → `469` train / `107` val / `145` untouched test). Original `tomato_mobilenetv2.onnx` (`8.8 MB`, Apache-2.0) is preserved untouched.
 
 - **Strict Train/Val Selection Protocol**: Hyperparameter `C=0.3`, temperature scaling (`T=0.663` / `T=0.659`), and winning model selection (**Candidate C**, `val Macro F1 = 0.3992` vs. Candidate D `0.3933` and Baseline `0.2157`) were determined **strictly on `train`/`val` only**. Rejection thresholds (`conf < 0.55` or `entropy > 0.72`) were fixed *a priori* from Milestone 3. The held-out test set (`n=145`) never influenced tuning or selection.
-- **Coverage & Selective Accuracy Disclosure**: Selective accuracy applies **only** to non-abstained predictions and is never presented as overall field accuracy. Both Candidate C (`41.38%` overall accuracy, `72.73%` selective accuracy at `30.34%` prediction coverage) and Candidate D (`42.07%` overall accuracy, `75.00%` selective accuracy at `30.34%` prediction coverage) abstain on `69.66%` of ambiguous field frames.
+- **Deployed Model Confirmation**: **Candidate C (`candidate_c_field_transfer`, `T=0.663`, `use_exg_2view=false`)** is the exact weight artifact deployed in both `backend/ml/models/field_adapted_head.npz` and `frontend/public/demo-data/field_adapted_head.json`. Candidate D is reported strictly as an unselected benchmark comparison.
+- **Coverage & Selective Accuracy Disclosure**: Selective accuracy applies **only** to non-abstained predictions and is never presented as overall field accuracy. Deployed Candidate C achieves **`41.38%` overall field accuracy, `72.73%` selective accuracy, and `30.34%` prediction coverage** (abstaining on `69.66%` of ambiguous field frames). Unselected Candidate D achieved `42.07%` overall accuracy, `75.00%` selective accuracy, and `30.34%` prediction coverage.
 
 | Candidate (Identical Fixed Test Set, `n=145`) | Overall Acc | Macro F1 | ECE (↓) | Coverage (↑) | Abstention | Selective Acc (on Covered) |
 |---|---:|---:|---:|---:|---:|---:|

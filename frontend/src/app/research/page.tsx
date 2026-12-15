@@ -255,9 +255,16 @@ export default function ResearchValidationPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.entries(data.ml_evaluation.field_cv_benchmark.candidates || {}).map(([k, c]: [string, any]) => (
-                      <tr key={k} className="border-b border-sand-200 dark:border-graphite-800">
-                        <td className="py-2 pr-3 font-semibold">{k.replace(/_/g, " ")}</td>
+                    {Object.entries(data.ml_evaluation.field_cv_benchmark.candidates || {}).map(([k, c]: [string, any]) => {
+                      const isDeployed = k.startsWith("candidate_c_");
+                      const isUnselectedD = k.startsWith("candidate_d_");
+                      return (
+                      <tr key={k} className={`border-b border-sand-200 dark:border-graphite-800 ${isDeployed ? "bg-emerald-50/70 dark:bg-emerald-950/30" : ""}`}>
+                        <td className="py-2 pr-3 font-semibold">
+                          {k.replace(/_/g, " ")}
+                          {isDeployed && <span className="ms-1.5 rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold text-white">DEPLOYED (Val-Selected)</span>}
+                          {isUnselectedD && <span className="ms-1.5 rounded bg-sand-200 px-1.5 py-0.5 text-[10px] font-semibold text-graphite-700 dark:bg-graphite-800 dark:text-sand-300">Unselected Comparison</span>}
+                        </td>
                         <td className="py-2 pr-3 font-mono">{(c.accuracy * 100).toFixed(2)}%</td>
                         <td className="py-2 pr-3 font-mono font-bold">{c.macro_f1.toFixed(4)}</td>
                         <td className="py-2 pr-3 font-mono">{c.ece.toFixed(4)}</td>
@@ -268,7 +275,8 @@ export default function ResearchValidationPage() {
                         </td>
                         <td className="py-2 font-mono">{c.latency_ms_p50 ?? c.cpu_latency_p50_ms} ms</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

@@ -6,11 +6,13 @@
 
 ---
 
-## Official Demonstration Video (Milestone 3)
+## Official Live Public Demo & Demonstration Video
 
+> **[Launch TerraNexus AI 2.0 Live Public Demo (Vercel)](https://terra-nexus-ai.vercel.app/)** — zero login, zero paid APIs, real browser ONNX WASM inference, client-side FAO-56 LP irrigation & recorded `COM6` evidence.
+>
 > **[Watch the TerraNexus AI Milestone 3 Demonstration on YouTube](https://youtu.be/XFVKTUw3sGo)**
 >
-> **Direct URL:** https://youtu.be/XFVKTUw3sGo
+> **Direct URLs:** https://terra-nexus-ai.vercel.app/ | https://youtu.be/XFVKTUw3sGo
 
 - **Repository 1080p MP4**: [`docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4`](docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4) (`1920x1080`, `30 fps`, H.264 + AAC, burned-in English subtitles)
 - **English Subtitles (`.srt`)**: [`docs/video/TerraNexus_AI_Demo_Subtitles.srt`](docs/video/TerraNexus_AI_Demo_Subtitles.srt)
@@ -64,13 +66,13 @@ Captured on the team leader's Windows 11 laptop with a physical Arduino Uno runn
 ### TerraNexus AI 2.0 Audited Field CV Benchmark (`n=145` Fixed Deduplicated PlantDoc Test Split)
 Perceptual dHash deduplication removed `18` exact + `5` near-duplicate pairs (`744` → `721` unique clusters: `469` train / `107` val / `145` untouched test). Hyperparameter `C`, temperature scaling, and candidate winner (`Candidate C`, val Macro F1 `0.3992` vs. `D` `0.3933`, `A` `0.2157`) were selected **strictly on train/validation data**; rejection thresholds (`confidence < 0.55` or `normalized_entropy > 0.72`) were fixed a priori from Milestone 3:
 
-| Model (`n=145` Fixed Untouched PlantDoc Test Set) | Overall Field Accuracy | Macro F1 | ECE (↓) | Prediction Coverage | Selective Accuracy (Accepted Only) |
-|---|---:|---:|---:|---:|---:|
-| **A. Preserved Baseline MobileNetV2 ONNX** | `36.55%` | `0.2713` | `0.4100` | `77.24%` | `34.82%` |
-| **C. Field Transfer Head + Temp (Val-Selected)** | `41.38%` | `0.3432` | `0.1198` | `30.34%` | `72.73%` |
-| **D. 2-View (Full+ExG) Transfer + Temp** | **`42.07%`** | **`0.3536`** | **`0.1197`** | **`30.34%`** | **`75.00%`** |
+| Model (`n=145` Fixed Untouched PlantDoc Test Set) | Status | Overall Field Accuracy | Macro F1 | ECE (↓) | Prediction Coverage | Selective Accuracy (Accepted Only) |
+|---|---|---:|---:|---:|---:|---:|
+| **A. Preserved Baseline MobileNetV2 ONNX** | Baseline | `36.55%` | `0.2713` | `0.4100` | `77.24%` | `34.82%` |
+| **C. Field Transfer Head + Temp (`T=0.663`)** | **Deployed (Val-Selected)** | **`41.38%`** | **`0.3432`** | **`0.1198`** | **`30.34%`** | **`72.73%`** |
+| **D. 2-View (Full+ExG) Transfer + Temp (`T=0.659`)** | Unselected Comparison | `42.07%` | `0.3536` | `0.1197` | `30.34%` | `75.00%` |
 
-*Transparency note*: Predictions are **suspected screening classifications**, not definitive agronomic diagnoses. **Always report `42.07%` overall field accuracy, `75.00%` selective accuracy (on accepted predictions only), and `30.34%` prediction coverage together** — never present selective accuracy as overall accuracy. See [`docs/TERRANEXUS_2_0_EVIDENCE_HUB.md`](docs/TERRANEXUS_2_0_EVIDENCE_HUB.md) for the full audit.
+*Transparency note*: Predictions are **suspected screening classifications**, not definitive agronomic diagnoses. **Candidate C (`field_adapted_head.npz` / `field_adapted_head.json`, `T=0.663`, `use_exg_2view=false`) is the deployed production model** selected strictly on validation Macro F1 (`0.3992` vs. Candidate D `0.3933`); its held-out metrics are **`41.38%` overall field accuracy, `72.73%` selective accuracy (accepted predictions only), and `30.34%` prediction coverage**. Candidate D (`42.07%` overall / `75.00%` selective / `30.34%` coverage) is reported strictly as an unselected benchmark comparison and was never selected using the held-out test set. See [`docs/TERRANEXUS_2_0_EVIDENCE_HUB.md`](docs/TERRANEXUS_2_0_EVIDENCE_HUB.md) for the full audit.
 
 ---
 

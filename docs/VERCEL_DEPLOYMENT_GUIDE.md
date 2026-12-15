@@ -1,5 +1,7 @@
 # TerraNexus AI 2.0 — Vercel-Only Public Demonstration Deployment Guide
 
+> **Official Live Production URL**: [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/)
+
 This guide explains how to deploy the **zero-cost public demonstration** of TerraNexus AI 2.0 using **Vercel only** (no Render, no paid backend, no paid GPU, and **zero impact** on the full local Windows USB `COM6` hardware deployment).
 
 ## 1. Exact Vercel Project Import Settings
