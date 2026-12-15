@@ -2,7 +2,8 @@
 
 **Team:** The Elites | **Track:** Environment | **Event:** Tatweer Hackathon Edition 2 (Al Dhafra, UAE)  
 **Tagline:** *Every drop matters. Every plant understood.*  
-**Submission Branch:** `devin/1797248500-terranode-uno-ml-pivot` ([PR #5](https://github.com/MohammedZaidO/TerraNexus-AI/pull/5))
+**Official Demonstration Video:** [https://youtu.be/XFVKTUw3sGo](https://youtu.be/XFVKTUw3sGo)  
+**Branch / Release:** `main` (merged [PR #1](https://github.com/MohammedZaidO/TerraNexus-AI/pull/1), [PR #2](https://github.com/MohammedZaidO/TerraNexus-AI/pull/2), [PR #4](https://github.com/MohammedZaidO/TerraNexus-AI/pull/4), [PR #5](https://github.com/MohammedZaidO/TerraNexus-AI/pull/5)) — tagged `v1.0.0-milestone3`
 
 ---
 

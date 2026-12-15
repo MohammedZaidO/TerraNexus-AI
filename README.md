@@ -6,11 +6,11 @@
 
 ---
 
-## Demonstration Video
+## Official Demonstration Video (Milestone 3)
 
-> **[WATCH ON YOUTUBE — INSERT YOUTUBE URL HERE](https://youtu.be/YOUR_YOUTUBE_VIDEO_ID)**
+> **[Watch the TerraNexus AI Milestone 3 Demonstration on YouTube](https://youtu.be/XFVKTUw3sGo)**
 >
-> *Replace `https://youtu.be/YOUR_YOUTUBE_VIDEO_ID` above with the published YouTube link once upload finishes.*
+> **Direct URL:** https://youtu.be/XFVKTUw3sGo
 
 - **Repository 1080p MP4**: [`docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4`](docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4) (`1920x1080`, `30 fps`, H.264 + AAC, burned-in English subtitles)
 - **English Subtitles (`.srt`)**: [`docs/video/TerraNexus_AI_Demo_Subtitles.srt`](docs/video/TerraNexus_AI_Demo_Subtitles.srt)
@@ -98,7 +98,7 @@ cd frontend && npm run build
 
 ## Preserved Robotics Roadmap (December 19 Final Submission)
 
-All prior **TerraScout X1** mobile rover work — ESP32 / ESP32-CAM firmware (`firmware/`), parametric OpenSCAD CAD & printable STLs (`hardware/cad/`), native Kotlin/Compose BLE Android app (`android/`), shared Robot Protocol v1.0 (`contracts/robot-protocol-v1.json`), and the legacy Hardware Integration Wizard — is preserved intact under **`/robot` (TerraScout Robotics — Future)** for the December 19 final submission.
+All prior **TerraScout X1** mobile rover work — ESP32 / ESP32-CAM firmware (`firmware/`), parametric OpenSCAD CAD & printable STLs (`mechanical/`), native Kotlin/Compose BLE Android app (`android/`), shared Robot Protocol v1.0 (`contracts/robot-protocol-v1.json`), and the legacy Hardware Integration Wizard — is preserved intact under **`/robot` (TerraScout Robotics — Future)** for the December 19 final submission.
 
 ---
 
