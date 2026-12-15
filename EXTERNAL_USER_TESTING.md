@@ -1,14 +1,31 @@
-# TerraNexus AI — External User Testing Protocol & Feedback Template
+# TerraNexus AI — External User Testing & Qualitative Feedback
 
-**Status:** **PENDING REAL EXTERNAL TESTER SESSIONS**  
-*(Do not fabricate participants, quotes, ratings, or outcomes. Fill in only with genuine feedback from real external testers.)*
+**Status:** **QUALITATIVE PARTICIPANT FEEDBACK LOGGED (2 EXTERNAL PARTICIPANTS) — STRUCTURED TIMED TASK PROTOCOL PENDING**  
+*(All entries below reflect genuine participant feedback only. Unrecorded fields such as participant roles, task-by-task completion, testing durations, and quantitative usability ratings are intentionally omitted rather than invented.)*
 
 **Project:** TerraNexus AI (The Elites — Tatweer Hackathon Edition 2, Environment Track)  
-**Target Sample:** Minimum 2 external users (e.g., farmer/agronomy student, university peer, or mentor outside the core development team).
+**Target Sample:** Minimum 2 external users outside the core development team.
 
 ---
 
-## 1. Standard 5-Minute Testing Protocol
+## 1. Recorded Qualitative Participant Feedback (External Review)
+
+- **Participants:** **Abdullah** and **Ubaid** (external participants; formal roles/titles, individual task checklists, and exact session durations were not logged and are not fabricated).
+- **Feedback Type:** Qualitative demonstration feedback (non-experimental).
+- **Summary of Qualitative Feedback:**
+  - Appreciated the clean, well-organized user interface and overall presentation.
+  - Responded positively to the demonstrated platform functionality, automation capabilities, and potential operational efficiency.
+  - Shared the qualitative impression that automation could potentially reduce manual workload by more than half.
+  - Expressed informal willingness to support future development of the project through their networks.
+
+### Explicit Scientific & Reporting Boundaries
+1. **Perceived Workload Reduction Is Not a Measured Result:** The participants' impression that automation could reduce manual workload by more than half is a **qualitative perception only**, not a measured time-motion study or controlled farm experiment.
+2. **Model Performance Is Not 100% Accurate:** Participant satisfaction with demonstrated AI behavior must **not** be presented as `100%` accuracy. The audited held-out evaluation metrics remain unchanged: deployed validation-selected **Candidate C** achieves **`41.38%` overall field accuracy**, **`72.73%` selective accuracy** (accepted predictions only), and **`30.34%` prediction coverage** on the fixed deduplicated PlantDoc field test set (`n=145`), alongside `99.00%` on PlantVillage held-out (`n=200`).
+3. **No Commercial Commitment or Endorsement:** Informal willingness to help through personal networks does **not** constitute a formal commercial commitment, signed pilot agreement, funding pledge, or institutional endorsement.
+
+---
+
+## 2. Standard 5-Minute Structured Testing Protocol (Optional Future Quantitative Pass)
 
 1. **Setup:** Run TerraNexus AI locally (`http://localhost:3000`) with either live Arduino Uno USB telemetry (`COM6`) or **`RECORDED PHYSICAL HARDWARE SESSION — COM6`** replay mode.
 2. **Task 1 — Status & Sensor Reading:** Ask the tester to identify Zone B temperature, humidity, Air VPD, and whether soil moisture is calibrated.
@@ -19,7 +36,7 @@
 
 ---
 
-## 2. Tester #1 Record (Unfilled Template)
+## 3. Tester #1 Structured Record (Unfilled Template — Pending Timed Session)
 
 - **Participant Role / Background:** *(e.g., Agronomy student / Farm supervisor — no private PII)*
 - **Date & Duration:** `YYYY-MM-DD`, `__ min`
@@ -41,7 +58,7 @@
 
 ---
 
-## 3. Tester #2 Record (Unfilled Template)
+## 4. Tester #2 Structured Record (Unfilled Template — Pending Timed Session)
 
 - **Participant Role / Background:** *(e.g., University mentor / Engineering peer — no private PII)*
 - **Date & Duration:** `YYYY-MM-DD`, `__ min`
@@ -63,7 +80,7 @@
 
 ---
 
-## 4. Actionable Changes Logged From Real Feedback
+## 5. Actionable Changes Logged From Real Feedback
 
 | Issue Reported by Tester | Severity | Engineering Action Taken | Commit / Status |
 |---|---|---|---|
