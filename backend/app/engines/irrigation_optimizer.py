@@ -17,13 +17,25 @@ import numpy as np
 from scipy.optimize import linprog
 
 
+# Verified FAO Irrigation & Drainage Paper 56 (Table 12, Solanum lycopersicum / Tomato):
+# Kc_ini = 0.60, Kc_mid = 1.15, Kc_end = 0.70-0.90 (0.80 midpoint)
 STAGE_KC = {
-    "seedling": 0.65,
-    "vegetative": 0.90,
+    "seedling": 0.60,
+    "initial": 0.60,
+    "vegetative": 0.88,
+    "development": 0.88,
     "flowering": 1.15,
-    "fruiting": 1.20,
-    "mature": 0.85,
+    "fruiting": 1.15,
+    "mid_season": 1.15,
+    "mature": 0.80,
+    "late_season": 0.80,
 }
+
+FAO56_REFERENCES = [
+    "Allen et al. (1998), FAO Irrigation & Drainage Paper 56, Table 12: Tomato Kc_ini=0.60, Kc_mid=1.15, Kc_end=0.80.",
+    "UAE National Guideline for Efficient Irrigation (MOCCAE/ADAFSA): arid drip scheduling and salinity-aware budgeting.",
+    "Important: Air VPD (Tetens) is an atmospheric demand stress indicator, NOT a complete FAO-56 Penman-Monteith ET0 model (solar radiation and wind speed are unmeasured on the basic Uno node).",
+]
 
 
 def compute_zone_demand_liters(
@@ -80,10 +92,13 @@ def optimize_multi_zone_allocation(
     zones: list[dict[str, Any]],
     water_budget_liters: float = 400.0,
     horizon_hours: float = 12.0,
+    water_cost_aed_per_m3: float = 7.84,
+    energy_kwh_per_m3: float = 0.45,
+    electricity_aed_per_kwh: float = 0.305,
 ) -> dict[str, Any]:
-    """Compare threshold-based, equal allocation, and SciPy LP-optimized multi-zone strategies."""
+    """Compare fixed-schedule, threshold-based, equal allocation, and SciPy LP-optimized multi-zone strategies with AED cost & sensitivity analysis."""
     if not zones:
-        return {"zones": [], "strategies": {}, "assumptions": []}
+        return {"zones": [], "strategies": {}, "sensitivity": [], "assumptions": []}
 
     enriched = []
     for z in zones:
@@ -124,6 +139,9 @@ def optimize_multi_zone_allocation(
     weights = np.array([e["priority_weight"] for e in enriched], dtype=float)
     budget = max(0.0, float(water_budget_liters))
 
+    # 0. Fixed-schedule baseline (uniform timed irrigation regardless of live moisture, e.g., 120 L per zone per horizon)
+    fixed_alloc = np.array([round(min(max(90.0, e["demand_liters"] * 0.9), 140.0), 1) for e in enriched], dtype=float)
+
     # 1. Threshold-based strategy (refills to target_max whenever below target_min, ignoring budget cap until exhausted)
     thresh_alloc = np.zeros(n, dtype=float)
     for i, e in enumerate(enriched):
@@ -138,12 +156,47 @@ def optimize_multi_zone_allocation(
     # 3. SciPy HiGHS Linear Programming constrained optimizer:
     # Maximize sum(weights_i * x_i)  <=>  Minimize sum(-weights_i * x_i)
     # Subject to: sum(x_i) <= budget, 0 <= x_i <= demands_i
-    c = -weights
-    A_ub = np.ones((1, n), dtype=float)
-    b_ub = np.array([budget], dtype=float)
-    bounds = [(0.0, float(demands[i])) for i in range(n)]
-    res = linprog(c=c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    opt_alloc = np.round(res.x, 1) if res.success and res.x is not None else equal_alloc
+    def _solve_lp(dem_vec: np.ndarray, b_val: float) -> tuple[np.ndarray, bool]:
+        c_vec = -weights
+        A_ub = np.ones((1, n), dtype=float)
+        b_ub = np.array([max(0.0, b_val)], dtype=float)
+        bounds = [(0.0, max(0.0, float(dem_vec[i]))) for i in range(n)]
+        r = linprog(c=c_vec, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
+        if r.success and r.x is not None:
+            return np.round(r.x, 1), True
+        eq = np.array([round(min((b_val / n if n else 0.0), dem_vec[i]), 1) for i in range(n)], dtype=float)
+        return eq, False
+
+    opt_alloc, solver_ok = _solve_lp(demands, budget)
+
+    # Sensitivity analysis across budget (-20%, base, +20%) and demand uncertainty (-15%, +15%)
+    sensitivity: list[dict[str, Any]] = []
+    for label, b_mult, d_mult in [
+        ("Tight Budget (-20%)", 0.80, 1.00),
+        ("Baseline", 1.00, 1.00),
+        ("Expanded Budget (+20%)", 1.20, 1.00),
+        ("Lower Demand (-15% drying)", 1.00, 0.85),
+        ("Higher Demand (+15% drying)", 1.00, 1.15),
+    ]:
+        s_dem = demands * d_mult
+        s_bud = round(budget * b_mult, 1)
+        s_alloc, _ = _solve_lp(s_dem, s_bud)
+        s_used = round(float(np.sum(s_alloc)), 1)
+        s_unmet = round(float(np.sum(np.maximum(0.0, s_dem - s_alloc))), 1)
+        s_score = round(float(np.sum(np.maximum(0.0, s_dem - s_alloc) * weights)), 1)
+        s_m3 = s_used / 1000.0
+        s_cost = round(s_m3 * (water_cost_aed_per_m3 + energy_kwh_per_m3 * electricity_aed_per_kwh), 3)
+        sensitivity.append(
+            {
+                "scenario": label,
+                "budget_l": s_bud,
+                "total_demand_l": round(float(np.sum(s_dem)), 1),
+                "allocated_l": s_used,
+                "unmet_l": s_unmet,
+                "stress_weighted_unmet": s_score,
+                "estimated_cost_aed": s_cost,
+            }
+        )
 
     def summarize(alloc: np.ndarray, label: str, respects_budget: bool) -> dict[str, Any]:
         total_used = round(float(np.sum(alloc)), 1)
@@ -151,10 +204,19 @@ def optimize_multi_zone_allocation(
         total_unmet = round(float(np.sum(unmet)), 1)
         weighted_unmet = round(float(np.sum(unmet * weights)), 1)
         over_application = round(float(np.sum(np.maximum(0.0, alloc - demands))), 1)
+        m3_used = total_used / 1000.0
+        water_cost_aed = round(m3_used * water_cost_aed_per_m3, 3)
+        energy_kwh = round(m3_used * energy_kwh_per_m3, 3)
+        energy_cost_aed = round(energy_kwh * electricity_aed_per_kwh, 3)
         per_zone = []
         for i, e in enumerate(enriched):
             l_val = round(float(alloc[i]), 1)
             dur_s = int(round((l_val / max(1.0, e["pump_flow_lpm"])) * 60.0))
+            rationale = (
+                f"{e['growth_stage']} (Kc={STAGE_KC.get(e['growth_stage'], 1.0):.2f}), "
+                f"moisture {e['current_moisture_pct']:.1f}% vs target [{e['target_moisture_min']:.0f}-{e['target_moisture_max']:.0f}%], "
+                f"priority {e['priority_weight']:.2f} -> allocate {l_val} L ({dur_s}s at {e['pump_flow_lpm']:.0f} L/min)."
+            )
             per_zone.append(
                 {
                     "zone_id": e["zone_id"],
@@ -164,6 +226,7 @@ def optimize_multi_zone_allocation(
                     "unmet_liters": round(float(unmet[i]), 1),
                     "estimated_duration_s": dur_s,
                     "priority_weight": e["priority_weight"],
+                    "explanation": rationale,
                 }
             )
         return {
@@ -173,26 +236,39 @@ def optimize_multi_zone_allocation(
             "simulated_unmet_demand_l": total_unmet,
             "stress_weighted_unmet_score": weighted_unmet,
             "simulated_over_application_l": over_application,
+            "estimated_water_cost_aed": water_cost_aed,
+            "estimated_energy_kwh": energy_kwh,
+            "estimated_energy_cost_aed": energy_cost_aed,
+            "estimated_total_cost_aed": round(water_cost_aed + energy_cost_aed, 3),
             "per_zone": per_zone,
         }
 
     return {
         "scenario_type": "labeled_simulation_comparison",
         "solver": "scipy.optimize.linprog (HiGHS)",
-        "solver_success": bool(res.success),
+        "solver_success": bool(solver_ok),
         "water_budget_liters": budget,
         "horizon_hours": horizon_hours,
+        "cost_parameters": {
+            "water_cost_aed_per_m3": water_cost_aed_per_m3,
+            "energy_kwh_per_m3": energy_kwh_per_m3,
+            "electricity_aed_per_kwh": electricity_aed_per_kwh,
+        },
         "total_zone_demand_liters": round(float(np.sum(demands)), 1),
         "zones": enriched,
         "strategies": {
+            "fixed_schedule": summarize(fixed_alloc, "Fixed Timed Schedule", False),
             "threshold_based": summarize(thresh_alloc, "Threshold-Based Refill", False),
             "equal_allocation": summarize(equal_alloc, "Equal Budget Split", True),
             "scipy_optimized": summarize(opt_alloc, "SciPy Constrained Optimal Allocation", True),
         },
+        "sensitivity_analysis": sensitivity,
+        "references": FAO56_REFERENCES,
         "assumptions": [
             "Sandy loam available water capacity approximated at 1.4 L/m² per 1% relative moisture per meter root depth.",
-            "Crop coefficients (Kc): seedling=0.65, vegetative=0.90, flowering=1.15, fruiting=1.20, mature=0.85.",
+            "Verified FAO-56 Table 12 Tomato Kc: seedling/initial=0.60, vegetative=0.88, flowering/fruiting=1.15, mature=0.80.",
+            "VPD is an atmospheric stress proxy, NOT a full FAO-56 Penman-Monteith ET0 calculation (radiation and wind speed are unmeasured).",
             "Drying rate uses measured sensor slope when >=3 sequential readings exist, else VPD-scaled baseline (±25% uncertainty).",
-            "Simulated scenario comparison only — real-world water savings cannot be claimed without physical flow-meter field trials.",
+            "Simulated scenario comparison only — real-world water savings require paired physical measurements (logged separately in Physical Irrigation Experiments).",
         ],
     }

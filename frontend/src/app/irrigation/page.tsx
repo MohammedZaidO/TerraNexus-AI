@@ -5,6 +5,7 @@ import { CheckCircle2, Droplets, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
 import { SciPyIrrigationPanel } from "@/components/SciPyIrrigationPanel";
+import { IrrigationExperimentPanel } from "@/components/IrrigationExperimentPanel";
 
 export default function IrrigationPage() {
   const { lang, t, refreshGlobalStatus } = useApp();
@@ -196,6 +197,9 @@ export default function IrrigationPage() {
           </section>
         </div>
       )}
+
+      {/* Measured Physical Irrigation Experiments (strictly separate from simulation) */}
+      <IrrigationExperimentPanel />
 
       {/* Approval & Execution History */}
       <section className="card-industrial">

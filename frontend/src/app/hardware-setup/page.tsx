@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, Bot, CheckCircle2, Cpu, History, RefreshCw, ShieldCheck, Usb, WifiOff } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { UnoHardwarePanel } from "@/components/UnoHardwarePanel";
+import { CalibrationExperimentWizard } from "@/components/CalibrationExperimentWizard";
 import { apiFetch } from "@/lib/api";
 
 export default function HardwareSetupPage() {
@@ -171,6 +172,9 @@ export default function HardwareSetupPage() {
 
       {/* Working Core: Arduino Uno USB Serial Gateway, Soil Calibration & Raw Serial Diagnostics */}
       <UnoHardwarePanel />
+
+      {/* Guided Windows Physical Calibration & 30-60 Minute Reliability Experiment Wizard */}
+      <CalibrationExperimentWizard />
 
       {/* Clean Pointer to Preserved Future Robotics Module */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand-300 bg-sand-50 px-4 py-3 text-xs dark:border-graphite-800 dark:bg-graphite-900">

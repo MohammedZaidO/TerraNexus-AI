@@ -231,6 +231,48 @@ export default function ResearchValidationPage() {
             </div>
           )}
 
+          {/* Audited Field CV 4-Candidate Benchmark on Fixed Untouched PlantDoc Test Split */}
+          {data.ml_evaluation?.field_cv_benchmark && (
+            <div className="rounded-xl border border-sand-300 bg-white p-5 dark:border-graphite-700 dark:bg-graphite-900">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-forest-900 dark:text-sand-100">
+                Audited Field Tomato CV Benchmark (Fixed Untouched Deduplicated PlantDoc Test Split, n={data.ml_evaluation.field_cv_benchmark.dataset_audit?.split_counts?.test})
+              </h2>
+              <p className="mt-1 text-xs text-graphite-700 dark:text-sand-300">
+                All 4 candidates evaluated on identical untouched samples after perceptual dHash duplicate audit ({data.ml_evaluation.field_cv_benchmark.dataset_audit?.exact_duplicate_pairs} exact + {data.ml_evaluation.field_cv_benchmark.dataset_audit?.near_duplicate_pairs_hamming_le_6} near-duplicate pairs removed from 744 raw rows). Original MobileNetV2 ONNX preserved untouched.
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-sand-300 dark:border-graphite-700">
+                      <th className="py-2 pr-3">Candidate Model</th>
+                      <th className="py-2 pr-3">Accuracy</th>
+                      <th className="py-2 pr-3">Macro F1</th>
+                      <th className="py-2 pr-3">ECE (↓)</th>
+                      <th className="py-2 pr-3">Abstention</th>
+                      <th className="py-2 pr-3">Selective Acc (↑)</th>
+                      <th className="py-2">CPU p50</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(data.ml_evaluation.field_cv_benchmark.candidates || {}).map(([k, c]: [string, any]) => (
+                      <tr key={k} className="border-b border-sand-200 dark:border-graphite-800">
+                        <td className="py-2 pr-3 font-semibold">{k.replace(/_/g, " ")}</td>
+                        <td className="py-2 pr-3 font-mono">{(c.accuracy * 100).toFixed(2)}%</td>
+                        <td className="py-2 pr-3 font-mono font-bold">{c.macro_f1.toFixed(4)}</td>
+                        <td className="py-2 pr-3 font-mono">{c.ece.toFixed(4)}</td>
+                        <td className="py-2 pr-3 font-mono">{(c.abstention_rate * 100).toFixed(1)}%</td>
+                        <td className="py-2 pr-3 font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                          {c.selective_accuracy != null ? `${(c.selective_accuracy * 100).toFixed(2)}%` : "—"}
+                        </td>
+                        <td className="py-2 font-mono">{c.cpu_latency_p50_ms} ms</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {/* Known Limitations & Pending Experiments */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-amber-300 bg-amber-50/60 p-5 dark:border-amber-900 dark:bg-amber-950/30">
