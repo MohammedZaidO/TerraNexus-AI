@@ -12,8 +12,11 @@ export function getApiBase(): string {
 export function isVercelDemoMode(): boolean {
   if (IS_VERCEL_DEMO) return true;
   if (typeof window !== "undefined" && !API_BASE) {
-    const h = window.location.hostname;
-    if (h.endsWith(".vercel.app")) return true;
+    const h = window.location.hostname.toLowerCase();
+    // Strictly allow only the official public Vercel demo hosts (never localhost, LAN, or private backend-connected deployments).
+    if (h === "terra-nexus-ai.vercel.app" || (h.startsWith("terra-nexus-ai-") && h.endsWith(".vercel.app"))) {
+      return true;
+    }
   }
   return false;
 }
