@@ -1,5 +1,12 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
+// In-memory Bearer token fallback (never persisted to localStorage) so embedded HTTPS iframe previews work even when third-party cookies are blocked.
+let inMemoryAccessToken: string | null = null;
+
+export function setInMemoryAuthToken(token: string | null): void {
+  inMemoryAccessToken = token;
+}
+
 export async function apiFetch<T = any>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -7,6 +14,7 @@ export async function apiFetch<T = any>(path: string, init?: RequestInit): Promi
     cache: "no-store",
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(inMemoryAccessToken ? { Authorization: `Bearer ${inMemoryAccessToken}` } : {}),
       ...(init?.headers || {}),
     },
   });

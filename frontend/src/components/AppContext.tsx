@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setInMemoryAuthToken } from "@/lib/api";
 import { Lang, TRANSLATIONS, UiMode } from "@/lib/i18n";
 
 export type OperatingMode = "simulation" | "physical";
@@ -74,12 +74,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       method: "POST",
       body: JSON.stringify({ username, password }),
     });
+    if (res?.access_token) setInMemoryAuthToken(res.access_token);
     setUser({ username: res.username, role: res.role });
     setNetworkError(null);
   };
 
   const logout = async () => {
     await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    setInMemoryAuthToken(null);
     setUser(null);
   };
 
