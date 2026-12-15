@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { Plug, RefreshCw, Sliders, Terminal, Unplug, Usb } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useApp } from "@/components/AppContext";
 
 export function UnoHardwarePanel() {
+  const { refreshGlobalStatus } = useApp();
   const [ports, setPorts] = useState<any[]>([]);
   const [selectedPort, setSelectedPort] = useState("auto");
   const [zoneId, setZoneId] = useState("zone-b");
@@ -43,6 +45,7 @@ export function UnoHardwarePanel() {
       });
       setStatus(res);
       setMsg(`Connected to ${res.port} at 115200 baud.`);
+      refreshGlobalStatus();
     } catch (e: any) {
       setErr(e?.message || "Failed to connect COM port");
     }
@@ -54,6 +57,7 @@ export function UnoHardwarePanel() {
       const res = await apiFetch("/api/serial/disconnect", { method: "POST" });
       setStatus(res);
       setMsg("Disconnected USB serial port.");
+      refreshGlobalStatus();
     } catch (e: any) {
       setErr(e?.message || "Failed to disconnect");
     }
@@ -68,7 +72,8 @@ export function UnoHardwarePanel() {
         body: JSON.stringify({ dry_raw: Number(dryRaw), wet_raw: Number(wetRaw), send_to_uno: true }),
       });
       setMsg(`Two-point relative moisture calibration saved (DRY=${res.dry_raw}, WET=${res.wet_raw}).`);
-      refresh();
+      await refresh();
+      refreshGlobalStatus();
     } catch (e: any) {
       setErr(e?.message || "Calibration failed");
     }

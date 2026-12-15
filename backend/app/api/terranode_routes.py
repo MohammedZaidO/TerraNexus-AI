@@ -29,6 +29,7 @@ from app.models.db_models import (
     MissionEvent,
     PlantEntity,
     PlantInspection,
+    SensorCalibration,
     TelemetryRecord,
     UnoSensorReading,
 )
@@ -79,8 +80,23 @@ def get_serial_ports() -> dict[str, Any]:
 
 
 @terranode_router.get("/serial/status")
-def get_serial_status() -> dict[str, Any]:
-    return uno_gateway.get_status()
+def get_serial_status(db: Session = Depends(get_db)) -> dict[str, Any]:
+    st = uno_gateway.get_status()
+    if not st["calibration"]["calibrated"]:
+        cal = (
+            db.query(SensorCalibration)
+            .filter(SensorCalibration.robot_id == "terranode-uno-01")
+            .order_by(SensorCalibration.id.desc())
+            .first()
+        )
+        if cal and cal.dry_raw != cal.wet_raw:
+            uno_gateway.set_software_calibration(
+                dry_raw=int(cal.dry_raw),
+                wet_raw=int(cal.wet_raw),
+                send_to_uno=False,
+            )
+            st = uno_gateway.get_status()
+    return st
 
 
 @terranode_operator_router.post("/serial/connect")
@@ -102,13 +118,35 @@ def disconnect_serial() -> dict[str, Any]:
 
 
 @terranode_operator_router.post("/serial/calibrate")
-def calibrate_uno_moisture(req: SerialCalibrateRequest) -> dict[str, Any]:
+def calibrate_uno_moisture(req: SerialCalibrateRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     try:
-        return uno_gateway.set_software_calibration(
+        res = uno_gateway.set_software_calibration(
             dry_raw=req.dry_raw,
             wet_raw=req.wet_raw,
             send_to_uno=req.send_to_uno,
         )
+        db.add(
+            SensorCalibration(
+                robot_id="terranode-uno-01",
+                dry_raw=float(req.dry_raw),
+                wet_raw=float(req.wet_raw),
+                offset=0.0,
+                scale=1.0,
+                calibrated_by="TerraNode UNO Operator",
+            )
+        )
+        db.commit()
+        # Immediately recompute live percentage on latest_reading if present
+        with uno_gateway._lock:
+            latest = uno_gateway._state.latest_reading
+            if latest and isinstance(latest.get("soil_moisture_raw"), int):
+                raw = latest["soil_moisture_raw"]
+                pct = ((req.dry_raw - raw) / float(req.dry_raw - req.wet_raw)) * 100.0
+                latest["soil_moisture_percent"] = round(max(0.0, min(100.0, pct)), 1)
+                latest["soil_moisture_calibrated"] = True
+                if latest.get("sensor_quality") == "UNCALIBRATED":
+                    latest["sensor_quality"] = "OK"
+        return res
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

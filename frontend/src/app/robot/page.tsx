@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { TerraScoutLegacyWizard } from "@/components/TerraScoutLegacyWizard";
 
 export default function RobotControlPage() {
   const {
@@ -35,6 +36,7 @@ export default function RobotControlPage() {
   const [speed, setSpeed] = useState<number>(0.5);
   const [camTick, setCamTick] = useState<number>(Date.now());
   const [lastAck, setLastAck] = useState<any>(null);
+  const [showLegacyWizard, setShowLegacyWizard] = useState<boolean>(false);
   const driveTimer = useRef<NodeJS.Timeout | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -435,6 +437,38 @@ export default function RobotControlPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Preserved Legacy TerraScout X1 Hardware Integration Wizard */}
+      <section className="card-industrial space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-forest-900 dark:text-sand-50">
+              {lang === "ar"
+                ? "معالج عتاد TerraScout X1 (ESP32 / المحركات / السيرفو / المضخة / الكاميرا)"
+                : "TerraScout X1 Hardware Bring-Up Wizard (ESP32 / Motors / Servos / Pump / Camera)"}
+            </h2>
+            <p className="text-xs text-graphite-600 dark:text-sand-400">
+              {lang === "ar"
+                ? "محفوظ للاستخدام المستقبلي عند تجميع الروبوت المتحرك — غير مطلوب لنواة TerraNode UNO الثابتة."
+                : "Preserved for future mobile rover assembly — not required for the stationary TerraNode UNO working core."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowLegacyWizard((v) => !v)}
+            className="rounded-xl border border-sand-300 bg-sand-50 px-3 py-1.5 text-xs font-bold hover:bg-sand-200 dark:border-graphite-700 dark:bg-graphite-800"
+          >
+            {showLegacyWizard
+              ? lang === "ar"
+                ? "إخفاء المعالج"
+                : "Hide Rover Wizard"
+              : lang === "ar"
+              ? "فتح معالج عتاد TerraScout X1"
+              : "Open TerraScout X1 Wizard"}
+          </button>
+        </div>
+        {showLegacyWizard && <TerraScoutLegacyWizard />}
       </section>
     </div>
   );

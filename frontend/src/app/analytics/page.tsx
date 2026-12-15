@@ -52,8 +52,9 @@ export default function BusinessAnalyticsPage() {
             MEASURED
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-3 font-mono sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 font-mono sm:grid-cols-4 lg:grid-cols-7">
           {[
+            ["UNO Live Pkts", String(m.uno_hardware_readings_logged ?? 0)],
             ["Delivered Water", `${m.total_water_delivered_liters} L`],
             ["Expected Water", `${m.total_water_expected_liters} L`],
             ["Soil Samples", String(m.soil_samples_collected)],

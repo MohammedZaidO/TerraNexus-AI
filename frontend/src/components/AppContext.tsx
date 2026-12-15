@@ -27,6 +27,8 @@ interface AppState {
   operatingMode: OperatingMode;
   switchOperatingMode: (mode: OperatingMode) => Promise<void>;
   robotConnected: boolean;
+  unoStatus: any | null;
+  hardwareConnected: boolean;
   emergencyStop: boolean;
   triggerEstop: () => Promise<void>;
   resetEstop: () => Promise<void>;
@@ -46,6 +48,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthSessionUser | null>(null);
   const [operatingMode, setOperatingMode] = useState<OperatingMode>("simulation");
   const [robotConnected, setRobotConnected] = useState<boolean>(true);
+  const [unoStatus, setUnoStatus] = useState<any | null>(null);
   const [emergencyStop, setEmergencyStop] = useState<boolean>(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
@@ -127,9 +130,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshGlobalStatus = useCallback(async () => {
     if (!user) return;
     try {
-      const data = await apiFetch<any>("/api/robot/status");
+      const [data, uno] = await Promise.all([
+        apiFetch<any>("/api/robot/status"),
+        apiFetch<any>("/api/serial/status").catch(() => null),
+      ]);
       setOperatingMode(data.operating_mode);
       setRobotConnected(Boolean(data.status?.connected));
+      setUnoStatus(uno);
       setEmergencyStop(Boolean(data.status?.emergency_stop));
       setNetworkError(null);
     } catch (e: any) {
@@ -197,6 +204,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         operatingMode,
         switchOperatingMode,
         robotConnected,
+        unoStatus,
+        hardwareConnected: Boolean(unoStatus?.connected) || robotConnected,
         emergencyStop,
         triggerEstop,
         resetEstop,

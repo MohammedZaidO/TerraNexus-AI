@@ -22,6 +22,7 @@ import {
   Sprout,
   Sun,
   TrendingUp,
+  Usb,
   Wifi,
   WifiOff,
   Wrench,
@@ -61,6 +62,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     operatingMode,
     switchOperatingMode,
     robotConnected,
+    unoStatus,
+    hardwareConnected,
     emergencyStop,
     triggerEstop,
     resetEstop,
@@ -155,18 +158,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            {/* Connection Pill */}
+            {/* Global Hardware Connection Pill (Uno USB priority) */}
             <span
               data-testid="robot-connection-pill"
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                robotConnected
+                unoStatus?.connected
+                  ? unoStatus?.is_stale
+                    ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                    : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                  : robotConnected
                   ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
                   : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-300"
               }`}
             >
-              {robotConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+              {unoStatus?.connected ? (
+                <Usb className="h-3.5 w-3.5" />
+              ) : robotConnected ? (
+                <Wifi className="h-3.5 w-3.5" />
+              ) : (
+                <WifiOff className="h-3.5 w-3.5" />
+              )}
               <span className="hidden sm:inline">
-                {robotConnected ? t("connected") : t("offline")}
+                {unoStatus?.connected
+                  ? `UNO ${unoStatus.port}${unoStatus.is_stale ? " (Stale)" : " Live"}`
+                  : robotConnected
+                  ? operatingMode === "simulation"
+                    ? `${t("connected")} (Sim)`
+                    : t("connected")
+                  : t("offline")}
               </span>
             </span>
 
@@ -238,8 +257,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Physical Mode Isolation Notice */}
-        {operatingMode === "physical" && !robotConnected && (
+        {/* Physical Mode Isolation Notice (hidden when Arduino Uno USB is connected) */}
+        {operatingMode === "physical" && !hardwareConnected && (
           <div
             data-testid="physical-offline-banner"
             className="bg-amber-900/90 px-4 py-1.5 text-center text-xs font-medium text-amber-100"
@@ -275,10 +294,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-6 rounded-xl border border-sand-300 bg-white/80 p-3 text-xs dark:border-graphite-800 dark:bg-graphite-800/80">
             <div className="flex items-center gap-1.5 font-bold text-forest-800 dark:text-emerald-300">
               <Activity className="h-3.5 w-3.5" />
-              <span>Protocol v1.0</span>
+              <span>{unoStatus?.connected ? `TerraNode UNO • ${unoStatus.port}` : "TerraNode UNO / Protocol v1.0"}</span>
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-graphite-700 dark:text-sand-300">
-              {operatingMode === "simulation" ? t("simulatedBadge") : t("physicalBadge")}
+              {unoStatus?.connected
+                ? `Live Physical USB (${unoStatus.total_readings ?? 0} pkts, ${unoStatus.freshness_seconds ?? 0}s fresh)`
+                : operatingMode === "simulation"
+                ? t("simulatedBadge")
+                : t("physicalBadge")}
             </p>
             <p className="mt-1 font-mono text-[10px] text-graphite-700/80 dark:text-sand-400">
               The Elites • Al Dhafra UAE
