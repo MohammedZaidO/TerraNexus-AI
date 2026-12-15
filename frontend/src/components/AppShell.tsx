@@ -31,6 +31,7 @@ import {
 import { useApp } from "./AppContext";
 import { AuthGate } from "./AuthGate";
 import { OnboardingModal } from "./OnboardingModal";
+import { isVercelDemoMode } from "@/lib/api";
 
 const NAV_ITEMS = [
   { href: "/", key: "navCommand", icon: Compass },
@@ -258,6 +259,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {t("retryNow")}
             </button>
+          </div>
+        )}
+
+        {/* Public Vercel Demo Mode Banner */}
+        {isVercelDemoMode() && (
+          <div
+            data-testid="vercel-demo-banner"
+            className="border-b border-emerald-400 bg-emerald-800 px-4 py-1.5 text-center text-xs font-bold text-white"
+          >
+            PUBLIC VERCEL DEMO MODE • Recorded COM6 Physical Evidence + Live Browser ONNX &amp; FAO-56 Computation (Connect Local Windows Laptop for Live USB COM6)
           </div>
         )}
 

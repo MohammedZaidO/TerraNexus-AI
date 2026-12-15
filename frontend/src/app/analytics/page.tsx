@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { CommercialScalabilityPanel } from "@/components/CommercialScalabilityPanel";
 
 export default function BusinessAnalyticsPage() {
   const { lang, t } = useApp();
@@ -146,6 +147,8 @@ export default function BusinessAnalyticsPage() {
           </div>
         </div>
       </section>
+
+      <CommercialScalabilityPanel />
     </div>
   );
 }

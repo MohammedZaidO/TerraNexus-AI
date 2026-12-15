@@ -34,6 +34,10 @@ def fuse_multimodal_crop_health(
     plant_id: str | None = None,
     crop_type: str = "tomato",
     growth_stage: str = "fruiting",
+    soil_drying_rate_pct_per_hr: float | None = None,
+    sensor_quality: str | None = None,
+    potential_sensor_fault: bool = False,
+    recent_alert_count: int = 0,
 ) -> dict[str, Any]:
     vpd_kpa = compute_vpd_kpa(air_temperature_c, air_humidity_percent)
     supporting: list[str] = []
@@ -159,7 +163,36 @@ def fuse_multimodal_crop_health(
         rec_en = "No visual disease markers or acute abiotic stress detected. Continue routine monitoring."
         rec_ar = "لا توجد مؤشرات مرضية مرئية أو إجهاد بيئي حاد. استمر في المراقبة الدورية."
 
-    if len(missing) >= 3 or vis_uncertain or len(conflicts) >= 2:
+    if potential_sensor_fault or (sensor_quality and sensor_quality.upper() in ("DEGRADED", "FAULT")):
+        uncertainty_reasons.append(
+            f"Sensor quality warning ({sensor_quality or 'POTENTIAL_FAULT'}) — verify Arduino Uno wiring before acting on soil/air readings."
+        )
+    if soil_drying_rate_pct_per_hr is not None and soil_drying_rate_pct_per_hr > 1.2:
+        supporting.append(
+            f"Rapid root-zone drying detected ({soil_drying_rate_pct_per_hr:.2f}%/hr), increasing near-term water stress risk."
+        )
+
+    # Temporal risk tracking from recent inspection history & drying trend
+    if recent_alert_count >= 2 or (severity == "high" and (soil_drying_rate_pct_per_hr or 0) > 1.0):
+        temporal_risk_trend = "RISING"
+    elif recent_alert_count == 1 or severity == "medium":
+        temporal_risk_trend = "MONITOR"
+    elif severity == "low" and not vis_uncertain:
+        temporal_risk_trend = "STABLE"
+    else:
+        temporal_risk_trend = "INSUFFICIENT_HISTORY"
+
+    prioritized_actions: list[dict[str, Any]] = []
+    if potential_sensor_fault:
+        prioritized_actions.append({"priority": 1, "action": "Inspect soil probe & DHT wiring on Arduino Uno (potential fault flagged).", "requires_human_approval": True})
+    if severity == "high":
+        prioritized_actions.append({"priority": len(prioritized_actions) + 1, "action": rec_en, "requires_human_approval": True})
+    elif severity == "medium":
+        prioritized_actions.append({"priority": len(prioritized_actions) + 1, "action": rec_en, "requires_human_approval": True})
+    else:
+        prioritized_actions.append({"priority": len(prioritized_actions) + 1, "action": rec_en, "requires_human_approval": False})
+
+    if len(missing) >= 3 or vis_uncertain or len(conflicts) >= 2 or potential_sensor_fault:
         uncertainty_level = "high"
     elif len(missing) >= 1 or len(conflicts) == 1:
         uncertainty_level = "medium"
@@ -170,19 +203,40 @@ def fuse_multimodal_crop_health(
         "plant_id": plant_id,
         "crop_type": crop_type,
         "growth_stage": growth_stage,
+        "fusion_architecture": "rule_based_evidence_fusion_v2",
         "primary_assessment": primary_status,
         "severity": severity,
+        "temporal_risk_trend": temporal_risk_trend,
         "air_vpd_kpa": vpd_kpa,
         "uncertainty_level": uncertainty_level,
+        "measured_observations": {
+            "soil_moisture_raw": soil_moisture_raw,
+            "soil_moisture_percent": soil_moisture_percent,
+            "soil_drying_rate_pct_per_hr": soil_drying_rate_pct_per_hr,
+            "air_temperature_c": air_temperature_c,
+            "air_humidity_percent": air_humidity_percent,
+            "air_vpd_kpa": vpd_kpa,
+            "light_raw": light_raw,
+            "hours_since_irrigation": hours_since_irrigation,
+            "sensor_quality": sensor_quality,
+            "potential_sensor_fault": potential_sensor_fault,
+        },
+        "model_predictions": {
+            "predicted_class": pred_class or None,
+            "confidence": round(vis_conf, 4) if vision_result else None,
+            "uncertain_rejected": vis_uncertain if vision_result else None,
+            "model_version": (vision_result or {}).get("model_version"),
+        },
         "supporting_evidence": supporting,
         "conflicting_observations": conflicts,
         "missing_inputs": missing,
         "uncertainty_reasons": uncertainty_reasons,
+        "prioritized_actions": prioritized_actions,
         "recommendation_en": rec_en,
         "recommendation_ar": rec_ar,
         "provenance_disclosure": (
-            "Explainable multi-signal evidence-fusion engine combining independent CNN leaf inference with "
-            "measured environmental thresholds. Not a jointly trained multimodal neural network; suspected "
-            "classifications require human/agronomic verification and never prescribe chemical dosages."
+            "Explainable rule-based multi-signal evidence-fusion engine combining independent CNN leaf inference with "
+            "measured environmental thresholds and temporal history. Not a jointly trained or end-to-end multimodal neural network; "
+            "suspected classifications require human/agronomic verification and never prescribe chemical dosages."
         ),
     }

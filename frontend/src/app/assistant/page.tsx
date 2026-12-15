@@ -1,13 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mic, MicOff, Send, ShieldCheck, Sparkles, Volume2 } from "lucide-react";
+import { FileText, Mic, MicOff, Printer, Send, ShieldCheck, Sparkles, Volume2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
 
 interface ChatTurn {
   role: "user" | "assistant";
   content: string;
+  engine_mode?: string;
+  structured_card?: {
+    observed_evidence: string;
+    scientific_reasoning: string;
+    recommended_human_action: string;
+    confidence_and_uncertainty: string;
+    missing_measurements: string[];
+    agricultural_references: { id: string; title: string }[];
+  };
   tool_calls?: any[];
   sources?: any[];
   proposed_action?: any;
@@ -15,7 +24,7 @@ interface ChatTurn {
 }
 
 export default function AssistantPage() {
-  const { lang, t } = useApp();
+  const { lang, t, unoStatus } = useApp();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [busy, setBusy] = useState(false);
@@ -38,6 +47,8 @@ export default function AssistantPage() {
         {
           role: "assistant",
           content: res.reply,
+          engine_mode: res.engine_mode,
+          structured_card: res.structured_card,
           tool_calls: res.tool_calls,
           sources: res.sources,
           proposed_action: res.proposed_action,
@@ -120,17 +131,47 @@ export default function AssistantPage() {
           "Prepare a soil sampling mission for zone-b",
         ];
 
+  const exportBilingualReport = () => {
+    const latest = unoStatus?.latest_reading;
+    const html = `<!doctype html><html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>TerraNexus AI — Bilingual Farm Report</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#111}h1,h2{color:#14532d}.box{border:1px solid #d1d5db;border-radius:10px;padding:12px;margin:12px 0;background:#f9fafb}code{background:#eef2ff;padding:2px 6px;border-radius:4px}</style></head><body><h1>TerraNexus AI — Farm Intelligence Report / تقرير الذكاء الزراعي</h1><p>Generated: ${new Date().toISOString()} | Source: <code>${unoStatus?.data_source || "disconnected"}</code> | Connected: ${unoStatus?.connected ? "Live USB" : unoStatus?.is_replay ? "Recorded COM6 Replay" : "Disconnected"}</p><div class="box"><h2>Sensor Snapshot / لقطة الحساسات</h2><p>Temperature: ${latest?.air_temperature_c ?? "null"} °C | Humidity: ${latest?.air_humidity_percent ?? "null"}% | VPD: ${latest?.air_vpd_kpa ?? "null"} kPa | Soil Raw ADC: ${latest?.soil_moisture_raw ?? "null"} | Relative Moisture: ${latest?.soil_moisture_percent ?? "UNCALIBRATED"}%</p><p><small>Relative soil moisture is not volumetric water content (VWC). Unmeasured channels (EC/pH/NPK/radiation) remain null.</small></p></div><div class="box"><h2>AI Agronomist Transcript / سجل المستشار الزراعي</h2>${turns.map((tr) => `<p><b>${tr.role.toUpperCase()}:</b> ${tr.content.replace(/</g, "&lt;")}</p>`).join("") || "<p>No queries logged in current session.</p>"}</div><p><small>TerraNexus AI 2.0 • Team The Elites • Al Dhafra, UAE — Non-diagnostic decision support; mandatory human approval.</small></p></body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "TerraNexus_Bilingual_Farm_Report.html";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold text-forest-900 dark:text-sand-50">
-          {t("navAssistant")}
-        </h1>
-        <p className="text-xs text-graphite-700 dark:text-sand-300">
-          {lang === "ar"
-            ? "مساعد زراعي ثنائي اللغة مع أدوات مهيكلة، مصادر موثوقة (FAO / MOCCAE / ICBA)، وموافقة بشرية إلزامية."
-            : "Bilingual EN/AR assistant with structured farm tools, FAO/MOCCAE/ICBA references, voice support, and mandatory human approval."}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-extrabold text-forest-900 dark:text-sand-50">
+            {t("navAssistant")}
+          </h1>
+          <p className="text-xs text-graphite-700 dark:text-sand-300">
+            {lang === "ar"
+              ? "مساعد زراعي ثنائي اللغة مع بطاقة تحليل مهيكلة من 6 أقسام، مصادر موثوقة (FAO / MOCCAE / ICBA)، وموافقة بشرية إلزامية."
+              : "Bilingual EN/AR assistant with 6-part explainable reasoning cards, FAO/MOCCAE/ICBA references, voice support, and mandatory human approval."}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex items-center gap-1 rounded-lg border border-sand-300 bg-white px-3 py-1.5 text-xs font-bold text-forest-900 hover:bg-sand-100 dark:border-graphite-700 dark:bg-graphite-800 dark:text-sand-100"
+          >
+            <Printer className="h-3.5 w-3.5" /> {lang === "ar" ? "طباعة" : "Print"}
+          </button>
+          <button
+            type="button"
+            onClick={exportBilingualReport}
+            className="flex items-center gap-1 rounded-lg bg-forest-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-forest-800"
+          >
+            <FileText className="h-3.5 w-3.5" /> {lang === "ar" ? "تصدير تقرير المزرعة" : "Export Bilingual Report"}
+          </button>
+        </div>
       </div>
 
       {actionResult && (
@@ -177,6 +218,59 @@ export default function AssistantPage() {
 
               {turn.role === "assistant" && (
                 <div className="mt-3 space-y-2">
+                  {turn.engine_mode && (
+                    <div className="inline-block rounded-full bg-forest-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-forest-900 dark:bg-emerald-950 dark:text-emerald-300">
+                      {turn.engine_mode === "optional_external_llm"
+                        ? "Optional External LLM (Grounded)"
+                        : "Offline Deterministic Agronomist"}
+                    </div>
+                  )}
+                  {turn.structured_card && (
+                    <div className="grid grid-cols-1 gap-2 rounded-xl border border-sand-300 bg-white/90 p-3 text-[11px] dark:border-graphite-700 dark:bg-graphite-900/80 sm:grid-cols-2">
+                      <div>
+                        <div className="font-extrabold text-forest-900 dark:text-emerald-300">
+                          {lang === "ar" ? "1. الأدلة المرصودة" : "1. Observed Evidence"}
+                        </div>
+                        <p className="mt-0.5 font-mono text-[10px] text-graphite-700 dark:text-sand-300">
+                          {turn.structured_card.observed_evidence}
+                        </p>
+                      </div>
+                      <div>
+                        <div className="font-extrabold text-forest-900 dark:text-emerald-300">
+                          {lang === "ar" ? "2. التعليل العلمي" : "2. Scientific Reasoning"}
+                        </div>
+                        <p className="mt-0.5 text-graphite-700 dark:text-sand-300">
+                          {turn.structured_card.scientific_reasoning}
+                        </p>
+                      </div>
+                      <div>
+                        <div className="font-extrabold text-forest-900 dark:text-emerald-300">
+                          {lang === "ar" ? "3. الإجراء البشري الموصى به" : "3. Recommended Human Action"}
+                        </div>
+                        <p className="mt-0.5 text-graphite-700 dark:text-sand-300">
+                          {turn.structured_card.recommended_human_action}
+                        </p>
+                      </div>
+                      <div>
+                        <div className="font-extrabold text-forest-900 dark:text-emerald-300">
+                          {lang === "ar" ? "4. الثقة وعدم اليقين" : "4. Confidence & Uncertainty"}
+                        </div>
+                        <p className="mt-0.5 text-graphite-700 dark:text-sand-300">
+                          {turn.structured_card.confidence_and_uncertainty}
+                        </p>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <div className="font-extrabold text-amber-800 dark:text-amber-300">
+                          {lang === "ar" ? "5. القياسات غير المتوفرة" : "5. Missing Measurements"}
+                        </div>
+                        <ul className="mt-0.5 list-disc ps-4 text-graphite-700 dark:text-sand-300">
+                          {turn.structured_card.missing_measurements.map((m, mi) => (
+                            <li key={mi}>{m}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
                   {turn.proposed_action && (
                     <div className="rounded-xl border border-emerald-400 bg-white p-3 dark:border-emerald-700 dark:bg-graphite-900">
                       <div className="text-xs font-bold text-forest-900 dark:text-emerald-300">

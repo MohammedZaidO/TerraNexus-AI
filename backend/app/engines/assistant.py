@@ -272,16 +272,57 @@ def run_assistant_query(
         except Exception:
             used_llm = False
 
+    # Build 6-part explainable structured agricultural decision card (EN + AR)
+    missing_measurements: list[str] = []
+    if uno_latest is None and latest_uno_db is None:
+        missing_measurements.append("Live Arduino Uno USB readings" if not ar else "قراءات أردوينو أونو المباشرة عبر USB")
+    if uno_latest and uno_latest.get("soil_moisture_percent") is None:
+        missing_measurements.append(
+            "Two-point calibrated soil moisture % (currently raw ADC only)"
+            if not ar
+            else "معايرة رطوبة التربة بنقطتين (متاح فقط قيمة ADC الخام)"
+        )
+    missing_measurements.extend(
+        [
+            "Soil EC / pH / NPK laboratory probe" if not ar else "حساسات الملوحة EC ودرجة الحموضة pH وعناصر NPK",
+            "Solar radiation & wind speed (for full FAO-56 Penman-Monteith ET0)"
+            if not ar
+            else "الإشعاع الشمسي وسرعة الرياح (لحساب معادلة FAO-56 Penman-Monteith الكاملة)",
+        ]
+    )
+
+    structured_card = {
+        "observed_evidence": sensor_summary,
+        "scientific_reasoning": (
+            "يعتمد التحليل على معاملات المحصول FAO-56 (الجدول 12 للطماطم)، ومؤشر عجز ضغط البخار VPD (معادلة Tetens)، وقواعد دمج الأدلة الحتمية."
+            if ar
+            else "Grounded in FAO-56 Table 12 tomato crop coefficients (Kc), Tetens Air VPD stress thresholds, and deterministic evidence-fusion rules (VPD alone is not full Penman-Monteith ET0)."
+        ),
+        "recommended_human_action": (
+            "راجع الاقتراح الموضح أعلاه واعتمد أي إجراء ري أو فحص يدويًا؛ لا يتم تشغيل أي مضخة تلقائيًا ولا توصف مبيدات كيميائية."
+            if ar
+            else "Review the guidance above and approve any irrigation or inspection manually; no autonomous valve/pump actuation and no chemical pesticide dosages are prescribed."
+        ),
+        "confidence_and_uncertainty": (
+            "متوسطة — تعتمد على جودة المعايرة وتوفر الحساسات غير المقاسة."
+            if ar
+            else "Moderate — bounded by soil calibration status, single-node coverage, and unmeasured radiation/EC channels."
+        ),
+        "missing_measurements": missing_measurements,
+        "agricultural_references": sources or [TRUSTED_SOURCES[0], TRUSTED_SOURCES[2]],
+    }
+
     return {
         "language": "ar" if ar else "en",
         "reply": final_reply,
-        "engine_mode": "open_weight_llm" if used_llm else "deterministic_fallback",
+        "engine_mode": "optional_external_llm" if used_llm else "offline_deterministic_agronomist",
         "tool_calls": tool_calls,
-        "sources": sources,
+        "sources": sources or [TRUSTED_SOURCES[0], TRUSTED_SOURCES[2]],
+        "structured_card": structured_card,
         "proposed_action": proposed_action,
         "safety_notice": (
-            "لا ينفذ المساعد الذكي أوامر فيزيائية مباشرة؛ جميع الإجراءات تتطلب موافقة بشرية وتحققاً آمناً."
+            "لا ينفذ المساعد الذكي أوامر فيزيائية مباشرة ولا يصف مبيدات كيميائية؛ جميع الإجراءات تتطلب موافقة بشرية."
             if ar
-            else "AI assistant never executes physical actions directly; all actions require deterministic validation and human approval."
+            else "AI assistant never executes physical actions directly and never prescribes chemical pesticides; all actions require deterministic validation and human approval."
         ),
     }

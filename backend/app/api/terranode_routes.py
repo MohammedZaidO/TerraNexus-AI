@@ -12,6 +12,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -26,6 +27,7 @@ from app.hal.serial_gateway import list_serial_ports, uno_gateway
 from app.models.db_models import (
     FarmZone,
     IrrigationApproval,
+    IrrigationExperimentEntry,
     MissionEvent,
     PlantEntity,
     PlantInspection,
@@ -128,6 +130,43 @@ def load_recorded_com6_replay() -> dict[str, Any]:
 @terranode_operator_router.post("/serial/replay/clear")
 def clear_recorded_com6_replay() -> dict[str, Any]:
     return uno_gateway.clear_recorded_evidence()
+
+
+class ReliabilityRecordingRequest(BaseModel):
+    label: str = Field(default="COM6 30-Min Reliability Run", max_length=120)
+    duration_minutes: int = Field(default=30, ge=1, le=120)
+
+
+@terranode_operator_router.post("/serial/recording/start")
+def start_reliability_recording(req: ReliabilityRecordingRequest) -> dict[str, Any]:
+    return uno_gateway.start_recording(label=req.label, duration_minutes=req.duration_minutes)
+
+
+@terranode_operator_router.post("/serial/recording/stop")
+def stop_reliability_recording() -> dict[str, Any]:
+    return uno_gateway.stop_recording()
+
+
+@terranode_router.get("/serial/recording/status")
+def get_reliability_recording_status() -> dict[str, Any]:
+    return uno_gateway.get_recording_status()
+
+
+@terranode_router.get("/serial/recording/export")
+def export_reliability_recording(format: str = Query(default="json", pattern="^(json|csv)$")):
+    if format == "csv":
+        csv_text = uno_gateway.export_recording_csv()
+        return PlainTextResponse(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="terranode_reliability_recording.csv"'},
+        )
+    return uno_gateway.export_recording_json()
+
+
+@terranode_operator_router.post("/serial/calibration/verify-eeprom")
+def verify_uno_eeprom_calibration() -> dict[str, Any]:
+    return uno_gateway.verify_eeprom_calibration()
 
 
 @terranode_operator_router.post("/serial/calibrate")
@@ -592,6 +631,10 @@ def update_plant(plant_id: str, req: PlantUpdateRequest, db: Session = Depends(g
 class OptimizeIrrigationRequest(BaseModel):
     water_budget_liters: float = Field(default=350.0, ge=10.0, le=5000.0)
     horizon_hours: float = Field(default=12.0, ge=1.0, le=72.0)
+    water_cost_aed_per_m3: float = Field(default=7.84, ge=0.0, le=100.0)
+    energy_kwh_per_m3: float = Field(default=0.45, ge=0.0, le=10.0)
+    electricity_aed_per_kwh: float = Field(default=0.305, ge=0.0, le=5.0)
+    zone_b_growth_stage: str = Field(default="fruiting", max_length=24)
 
 
 @terranode_router.post("/irrigation/optimize")
@@ -610,6 +653,7 @@ def run_irrigation_optimizer(
             zs = robot_manager.simulator.zone_state.get(z.id)
             if zs:
                 cur_m = float(zs["moisture"])
+        stage = req.zone_b_growth_stage if z.id == "zone-b" else ("fruiting" if z.crop_type == "tomato" else "vegetative")
         zone_inputs.append(
             {
                 "id": z.id,
@@ -621,7 +665,7 @@ def run_irrigation_optimizer(
                 "target_moisture_max": z.target_moisture_max,
                 "pump_flow_lpm": z.pump_flow_lpm,
                 "current_moisture_pct": cur_m,
-                "growth_stage": "fruiting" if z.crop_type == "tomato" else "vegetative",
+                "growth_stage": stage,
                 "vpd_kpa": uno_latest.get("air_vpd_kpa") if uno_latest else 1.25,
             }
         )
@@ -629,7 +673,137 @@ def run_irrigation_optimizer(
         zones=zone_inputs,
         water_budget_liters=req.water_budget_liters,
         horizon_hours=req.horizon_hours,
+        water_cost_aed_per_m3=req.water_cost_aed_per_m3,
+        energy_kwh_per_m3=req.energy_kwh_per_m3,
+        electricity_aed_per_kwh=req.electricity_aed_per_kwh,
     )
+
+
+class IrrigationExperimentCreate(BaseModel):
+    experiment_name: str = Field(default="Benchtop Tomato Trial", min_length=2, max_length=128)
+    strategy: str = Field(..., pattern="^(fixed_schedule|soil_threshold|terranexus_guided)$")
+    pot_or_zone_id: str = Field(default="Pot-A", min_length=1, max_length=32)
+    water_applied_ml: float = Field(..., ge=0.0, le=50000.0)
+    soil_adc_before: int | None = Field(default=None, ge=0, le=1023)
+    soil_adc_after: int | None = Field(default=None, ge=0, le=1023)
+    soil_moisture_pct_before: float | None = Field(default=None, ge=0.0, le=100.0)
+    soil_moisture_pct_after: float | None = Field(default=None, ge=0.0, le=100.0)
+    air_temperature_c: float | None = Field(default=None, ge=-20.0, le=80.0)
+    air_humidity_percent: float | None = Field(default=None, ge=0.0, le=100.0)
+    air_vpd_kpa: float | None = Field(default=None, ge=0.0, le=15.0)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+@terranode_operator_router.post("/experiments/irrigation")
+def create_irrigation_experiment_entry(
+    req: IrrigationExperimentCreate,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    vpd = req.air_vpd_kpa
+    if vpd is None and req.air_temperature_c is not None and req.air_humidity_percent is not None:
+        import math
+        svp = 0.6108 * math.exp((17.27 * req.air_temperature_c) / (req.air_temperature_c + 237.3))
+        vpd = round(max(0.0, svp * (1.0 - req.air_humidity_percent / 100.0)), 3)
+    row = IrrigationExperimentEntry(
+        experiment_name=req.experiment_name.strip(),
+        strategy=req.strategy,
+        pot_or_zone_id=req.pot_or_zone_id.strip(),
+        water_applied_ml=round(req.water_applied_ml, 1),
+        soil_adc_before=req.soil_adc_before,
+        soil_adc_after=req.soil_adc_after,
+        soil_moisture_pct_before=req.soil_moisture_pct_before,
+        soil_moisture_pct_after=req.soil_moisture_pct_after,
+        air_temperature_c=req.air_temperature_c,
+        air_humidity_percent=req.air_humidity_percent,
+        air_vpd_kpa=vpd,
+        notes=req.notes,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"created": True, "id": row.id, "recorded_at": row.recorded_at.isoformat()}
+
+
+@terranode_router.get("/experiments/irrigation")
+def list_irrigation_experiment_entries(db: Session = Depends(get_db)) -> dict[str, Any]:
+    rows = db.query(IrrigationExperimentEntry).order_by(IrrigationExperimentEntry.recorded_at.desc()).limit(250).all()
+    entries = [
+        {
+            "id": r.id,
+            "experiment_name": r.experiment_name,
+            "strategy": r.strategy,
+            "pot_or_zone_id": r.pot_or_zone_id,
+            "water_applied_ml": r.water_applied_ml,
+            "soil_adc_before": r.soil_adc_before,
+            "soil_adc_after": r.soil_adc_after,
+            "soil_moisture_pct_before": r.soil_moisture_pct_before,
+            "soil_moisture_pct_after": r.soil_moisture_pct_after,
+            "air_temperature_c": r.air_temperature_c,
+            "air_humidity_percent": r.air_humidity_percent,
+            "air_vpd_kpa": r.air_vpd_kpa,
+            "notes": r.notes,
+            "recorded_at": r.recorded_at.isoformat() if r.recorded_at else None,
+        }
+        for r in rows
+    ]
+    by_strategy: dict[str, dict[str, Any]] = {}
+    for st_key in ("fixed_schedule", "soil_threshold", "terranexus_guided"):
+        st_rows = [e for e in entries if e["strategy"] == st_key]
+        gains = [
+            round(e["soil_moisture_pct_after"] - e["soil_moisture_pct_before"], 1)
+            for e in st_rows
+            if e["soil_moisture_pct_before"] is not None and e["soil_moisture_pct_after"] is not None
+        ]
+        by_strategy[st_key] = {
+            "entries": len(st_rows),
+            "total_water_ml": round(sum(e["water_applied_ml"] for e in st_rows), 1),
+            "avg_moisture_gain_pct": round(sum(gains) / len(gains), 2) if gains else None,
+        }
+    return {
+        "data_domain": "measured_physical_bench_experiments",
+        "strictly_separate_from_simulation": True,
+        "count": len(entries),
+        "summary_by_strategy": by_strategy,
+        "entries": entries,
+        "disclaimer": (
+            "Contains only genuine user-measured physical water applications (mL). "
+            "No simulated water savings are mixed into this table."
+        ),
+    }
+
+
+@terranode_router.get("/experiments/irrigation/export")
+def export_irrigation_experiments(format: str = Query(default="csv", pattern="^(csv|json)$"), db: Session = Depends(get_db)):
+    data = list_irrigation_experiment_entries(db=db)
+    if format == "json":
+        return data
+    import csv, io
+    buf = io.StringIO()
+    fields = [
+        "id", "recorded_at", "experiment_name", "strategy", "pot_or_zone_id",
+        "water_applied_ml", "soil_adc_before", "soil_adc_after",
+        "soil_moisture_pct_before", "soil_moisture_pct_after",
+        "air_temperature_c", "air_humidity_percent", "air_vpd_kpa", "notes",
+    ]
+    w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
+    w.writeheader()
+    for row in data["entries"]:
+        w.writerow(row)
+    return PlainTextResponse(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="terranexus_physical_irrigation_experiments.csv"'},
+    )
+
+
+@terranode_operator_router.delete("/experiments/irrigation/{entry_id}")
+def delete_irrigation_experiment_entry(entry_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    row = db.get(IrrigationExperimentEntry, entry_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Experiment entry not found")
+    db.delete(row)
+    db.commit()
+    return {"deleted": True, "id": entry_id}
 
 
 # ===================== 6. RESEARCH & VALIDATION DASHBOARD =====================

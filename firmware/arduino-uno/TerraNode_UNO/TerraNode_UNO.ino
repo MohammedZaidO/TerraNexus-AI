@@ -101,12 +101,31 @@ static void setStatusLeds(bool green, bool yellow, bool red) {
 }
 
 static int readAveragedAdc(uint8_t pin) {
-  long sum = 0;
+  int buf[ADC_SAMPLES];
   for (uint8_t i = 0; i < ADC_SAMPLES; i++) {
-    sum += analogRead(pin);
+    buf[i] = analogRead(pin);
     delayMicroseconds(250);
   }
-  return (int)(sum / ADC_SAMPLES);
+  // Insertion sort (tiny static buffer, zero heap) for trimmed-median spike rejection
+  for (uint8_t i = 1; i < ADC_SAMPLES; i++) {
+    int key = buf[i];
+    int8_t j = (int8_t)i - 1;
+    while (j >= 0 && buf[j] > key) {
+      buf[j + 1] = buf[j];
+      j--;
+    }
+    buf[j + 1] = key;
+  }
+  if (ADC_SAMPLES >= 4) {
+    long sum = 0;
+    uint8_t start = ADC_SAMPLES / 4;
+    uint8_t end = ADC_SAMPLES - start;
+    for (uint8_t i = start; i < end; i++) {
+      sum += buf[i];
+    }
+    return (int)(sum / (end - start));
+  }
+  return buf[ADC_SAMPLES / 2];
 }
 
 static void loadCalibration() {

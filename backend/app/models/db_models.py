@@ -262,3 +262,23 @@ class PlantEntity(Base):
     last_inspection_at = Column(DateTime(timezone=True), nullable=True)
     notes = Column(Text, nullable=True)
     updated_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class IrrigationExperimentEntry(Base):
+    """Measured physical irrigation bench trial entries (strictly separate from simulated multi-zone forecasts)."""
+    __tablename__ = "irrigation_experiment_entries"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    experiment_name = Column(String(128), nullable=False, index=True)
+    strategy = Column(String(32), nullable=False, index=True)  # fixed_schedule | soil_threshold | terranexus_guided
+    pot_or_zone_id = Column(String(32), nullable=False)
+    water_applied_ml = Column(Float, nullable=False)
+    soil_adc_before = Column(Integer, nullable=True)
+    soil_adc_after = Column(Integer, nullable=True)
+    soil_moisture_pct_before = Column(Float, nullable=True)
+    soil_moisture_pct_after = Column(Float, nullable=True)
+    air_temperature_c = Column(Float, nullable=True)
+    air_humidity_percent = Column(Float, nullable=True)
+    air_vpd_kpa = Column(Float, nullable=True)
+    notes = Column(Text, nullable=True)
+    recorded_at = Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)

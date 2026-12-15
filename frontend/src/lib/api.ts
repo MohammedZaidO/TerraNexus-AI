@@ -1,13 +1,26 @@
+import { handleVercelDemoApi, IS_VERCEL_DEMO } from "@/lib/vercelDemoEngine";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 // In-memory Bearer token fallback (never persisted to localStorage) so embedded HTTPS iframe previews work even when third-party cookies are blocked.
 let inMemoryAccessToken: string | null = null;
+
+export function getApiBase(): string {
+  return API_BASE;
+}
+
+export function isVercelDemoMode(): boolean {
+  return IS_VERCEL_DEMO;
+}
 
 export function setInMemoryAuthToken(token: string | null): void {
   inMemoryAccessToken = token;
 }
 
 export async function apiFetch<T = any>(path: string, init?: RequestInit): Promise<T> {
+  if (IS_VERCEL_DEMO) {
+    return handleVercelDemoApi<T>(path, init);
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
