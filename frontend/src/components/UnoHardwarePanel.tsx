@@ -116,6 +116,8 @@ export function UnoHardwarePanel() {
               ? status?.is_stale
                 ? "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200"
                 : "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200"
+              : status?.is_replay
+              ? "bg-indigo-100 text-indigo-900 dark:bg-indigo-900/50 dark:text-indigo-200"
               : status?.reconnecting
               ? "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200"
               : "bg-sand-200 text-graphite-800 dark:bg-graphite-800 dark:text-sand-300"
@@ -123,6 +125,8 @@ export function UnoHardwarePanel() {
         >
           {status?.connected
             ? `LIVE USB: ${status.port}${status?.is_stale ? " (STALE)" : " (FRESH)"}`
+            : status?.is_replay
+            ? "RECORDED COM6 REPLAY (Not Live USB)"
             : status?.reconnecting
             ? `Reconnecting ${status.port} (#${status.reconnect_attempts})...`
             : "USB Disconnected (No Real Hardware Data)"}

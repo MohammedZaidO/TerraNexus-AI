@@ -24,7 +24,7 @@ async function main() {
     await page.waitForTimeout(300);
   }
   await page.fill('input[type="text"], input[name="username"]', "operator");
-  await page.fill('input[type="password"]', "terranexus-lab-op");
+  await page.fill('input[type="password"]', process.env.OPERATOR_PASSWORD || "terranexus-lab-op");
   await page.click('[data-testid="login-submit"]');
   await page.waitForTimeout(1800);
 
