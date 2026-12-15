@@ -238,18 +238,19 @@ export default function ResearchValidationPage() {
                 Audited Field Tomato CV Benchmark (Fixed Untouched Deduplicated PlantDoc Test Split, n={data.ml_evaluation.field_cv_benchmark.dataset_audit?.split_counts?.test})
               </h2>
               <p className="mt-1 text-xs text-graphite-700 dark:text-sand-300">
-                All 4 candidates evaluated on identical untouched samples after perceptual dHash duplicate audit ({data.ml_evaluation.field_cv_benchmark.dataset_audit?.exact_duplicate_pairs} exact + {data.ml_evaluation.field_cv_benchmark.dataset_audit?.near_duplicate_pairs_hamming_le_6} near-duplicate pairs removed from 744 raw rows). Original MobileNetV2 ONNX preserved untouched.
+                All 4 candidates evaluated on identical untouched samples after perceptual dHash duplicate audit ({data.ml_evaluation.field_cv_benchmark.dataset_audit?.exact_duplicate_pairs} exact + {data.ml_evaluation.field_cv_benchmark.dataset_audit?.near_duplicate_pairs_hamming_le_6} near-duplicate pairs removed from 744 raw rows). Hyperparameter C, temperature scaling, and winning model selection (Candidate C, val Macro F1=0.3992) were determined strictly on train/val only; rejection thresholds (conf &lt; 0.55 or entropy &gt; 0.72) fixed a priori. Selective accuracy applies ONLY to non-abstained predictions (coverage shown alongside overall accuracy).
               </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-sand-300 dark:border-graphite-700">
                       <th className="py-2 pr-3">Candidate Model</th>
-                      <th className="py-2 pr-3">Accuracy</th>
+                      <th className="py-2 pr-3">Overall Acc</th>
                       <th className="py-2 pr-3">Macro F1</th>
                       <th className="py-2 pr-3">ECE (↓)</th>
+                      <th className="py-2 pr-3">Coverage (↑)</th>
                       <th className="py-2 pr-3">Abstention</th>
-                      <th className="py-2 pr-3">Selective Acc (↑)</th>
+                      <th className="py-2 pr-3">Selective Acc (on Covered)</th>
                       <th className="py-2">CPU p50</th>
                     </tr>
                   </thead>
@@ -260,11 +261,12 @@ export default function ResearchValidationPage() {
                         <td className="py-2 pr-3 font-mono">{(c.accuracy * 100).toFixed(2)}%</td>
                         <td className="py-2 pr-3 font-mono font-bold">{c.macro_f1.toFixed(4)}</td>
                         <td className="py-2 pr-3 font-mono">{c.ece.toFixed(4)}</td>
-                        <td className="py-2 pr-3 font-mono">{(c.abstention_rate * 100).toFixed(1)}%</td>
+                        <td className="py-2 pr-3 font-mono">{((c.prediction_coverage ?? (1 - c.abstention_rate)) * 100).toFixed(2)}%</td>
+                        <td className="py-2 pr-3 font-mono">{(c.abstention_rate * 100).toFixed(2)}%</td>
                         <td className="py-2 pr-3 font-mono font-bold text-emerald-700 dark:text-emerald-300">
                           {c.selective_accuracy != null ? `${(c.selective_accuracy * 100).toFixed(2)}%` : "—"}
                         </td>
-                        <td className="py-2 font-mono">{c.cpu_latency_p50_ms} ms</td>
+                        <td className="py-2 font-mono">{c.latency_ms_p50 ?? c.cpu_latency_p50_ms} ms</td>
                       </tr>
                     ))}
                   </tbody>

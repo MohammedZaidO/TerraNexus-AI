@@ -39,6 +39,7 @@ let cachedEvidence: any = null;
 let cachedEval: any = null;
 let cachedBench: any = null;
 let cachedMeta: any = null;
+let cachedFieldHead: any = null;
 let ortSessionPromise: Promise<any> | null = null;
 let demoExpEntries: any[] = [];
 let demoExpId = 1;
@@ -183,7 +184,15 @@ function solveConstrainedAllocationClient(
 
 async function runBrowserOnnxTomatoInference(file: File, plantId: string, zoneId: string) {
   if (!cachedMeta) cachedMeta = await fetchJson("/demo-data/model_metadata.json");
+  if (!cachedFieldHead) {
+    try {
+      cachedFieldHead = await fetchJson("/demo-data/field_adapted_head.json");
+    } catch {
+      cachedFieldHead = null;
+    }
+  }
   const ort = await import("onnxruntime-web");
+  ort.env.wasm.wasmPaths = "/ort/";
   ort.env.wasm.numThreads = 1;
   if (!ortSessionPromise) {
     ortSessionPromise = ort.InferenceSession.create("/demo-data/tomato_mobilenetv2.onnx", {
@@ -192,12 +201,25 @@ async function runBrowserOnnxTomatoInference(file: File, plantId: string, zoneId
   }
   const session = await ortSessionPromise;
 
+  // Match Python tomato_ml.py preprocessing exactly: resize shortest side to 256 + center-crop 224x224
   const bmp = await createImageBitmap(file);
+  const w = bmp.width;
+  const h = bmp.height;
+  const nw = w < h ? 256 : Math.round((256 * w) / h);
+  const nh = w < h ? Math.round((256 * h) / w) : 256;
+  const resizedCanvas = document.createElement("canvas");
+  resizedCanvas.width = nw;
+  resizedCanvas.height = nh;
+  const rctx = resizedCanvas.getContext("2d")!;
+  rctx.drawImage(bmp, 0, 0, nw, nh);
+
   const canvas = document.createElement("canvas");
   canvas.width = 224;
   canvas.height = 224;
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(bmp, 0, 0, 224, 224);
+  const left = Math.floor((nw - 224) / 2);
+  const top = Math.floor((nh - 224) / 2);
+  ctx.drawImage(resizedCanvas, left, top, 224, 224, 0, 0, 224, 224);
   const imgData = ctx.getImageData(0, 0, 224, 224).data;
 
   const input = new Float32Array(1 * 3 * 224 * 224);
@@ -219,9 +241,41 @@ async function runBrowserOnnxTomatoInference(file: File, plantId: string, zoneId
   const out = await session.run({ pixel_values: tensor });
   const infMs = Math.round((performance.now() - t0) * 100) / 100;
 
-  const logitsAll = out.logits.data as Float32Array;
   const tomIdx: number[] = cachedMeta.tomato_class_indices;
-  const sub = tomIdx.map((idx) => logitsAll[idx]);
+  let sub: number[];
+  let activeModelVersion: string;
+
+  if (cachedFieldHead && out.feature_map) {
+    // Exact parity with Python tomato_ml.py field_adapted mode: GAP over 1280x7x7 -> L2 norm -> W*emb + b -> / T
+    const fmap = out.feature_map.data as Float32Array;
+    const emb = new Float32Array(1280);
+    let normSq = 0;
+    for (let c = 0; c < 1280; c++) {
+      let s = 0;
+      const base = c * 49;
+      for (let k = 0; k < 49; k++) s += fmap[base + k];
+      const m = s / 49;
+      emb[c] = m;
+      normSq += m * m;
+    }
+    const norm = Math.max(1e-6, Math.sqrt(normSq));
+    for (let c = 0; c < 1280; c++) emb[c] /= norm;
+
+    const W: number[][] = cachedFieldHead.weight;
+    const b: number[] = cachedFieldHead.bias;
+    const temp = Math.max(0.05, Number(cachedFieldHead.temperature || 1.0));
+    sub = W.map((row, ci) => {
+      let dot = b[ci];
+      for (let c = 0; c < 1280; c++) dot += row[c] * emb[c];
+      return dot / temp;
+    });
+    activeModelVersion = `${cachedMeta.model_version}+field-transfer-v2 (T=${temp}, Browser ONNX WASM)`;
+  } else {
+    const logitsAll = out.logits.data as Float32Array;
+    sub = tomIdx.map((idx) => logitsAll[idx]);
+    activeModelVersion = `${cachedMeta.model_version} (Browser ONNX WASM)`;
+  }
+
   const maxL = Math.max(...sub);
   const exps = sub.map((v) => Math.exp(v - maxL));
   const sumE = exps.reduce((a, b) => a + b, 0);
@@ -250,7 +304,8 @@ async function runBrowserOnnxTomatoInference(file: File, plantId: string, zoneId
       air_vpd_kpa: vpd,
     },
     vision: {
-      model_version: `${cachedMeta.model_version} (Browser ONNX WASM)`,
+      model_version: activeModelVersion,
+      model_mode: cachedFieldHead ? "field_adapted" : "baseline",
       predicted_class: bestLabel,
       display_name_en: bestLabel.replace("Tomato___", "").replace(/_/g, " "),
       display_name_ar: DISEASE_AR[bestLabel] || bestLabel,
@@ -364,16 +419,121 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
       recent_raw_lines: (ev.session_b_raw_ndjson_frames || []).slice(-10).map((r: string) => ({ received_at: "recorded-COM6", raw: r })),
     } as T;
   }
-  if (clean === "/api/zones") return { zones: DEMO_ZONES } as T;
+  if (clean === "/api/zones") return DEMO_ZONES as unknown as T;
   if (clean === "/api/dashboard/summary") {
     return {
       mode: "physical",
-      robot_status: { connected: false, estop_active: false },
+      robot_status: { connected: false, estop_active: false, battery_percent: null, mode: "physical" },
+      latest_telemetry: {
+        soil_moisture_percent: null,
+        soil_moisture_raw: snap.soil_moisture_raw,
+        air_temperature_c: snap.air_temperature_c,
+        air_humidity_percent: snap.air_humidity_percent,
+        air_vpd_kpa: vpd,
+        data_source: "recorded_physical_hardware_com6",
+      },
       zones: DEMO_ZONES,
-      alerts: [],
+      alerts: [
+        {
+          id: "rec-com6-uncal",
+          severity: "medium",
+          title_en: "Zone B Soil Probe Uncalibrated (Recorded COM6: ADC 613)",
+          title_ar: "حساس رطوبة التربة في المنطقة ب غير معاير (COM6 المسجل: ADC 613)",
+          message_en: "Complete two-point dry/moist calibration on local Windows COM6 to unlock relative % moisture.",
+          message_ar: "أكمل معايرة النقطتين (جاف/رطب) عبر COM6 على ويندوز لتفعيل نسبة الرطوبة النسبية.",
+        },
+      ],
+      recommendations: [
+        {
+          priority: "high",
+          title_en: "Complete Two-Point Soil Calibration (Local Windows COM6)",
+          title_ar: "إتمام معايرة رطوبة التربة بنقطتين",
+          detail_en: "Recorded COM6 session shows T=26.7°C, RH=64%, VPD=1.261 kPa, Soil Raw ADC=613 (0 errors across 34 packets).",
+          detail_ar: "تظهر جلسة COM6 المسجلة حرارة 26.7°م ورطوبة 64% وVPD 1.261 kPa وقراءة ADC خام 613 بدون أخطاء.",
+        },
+        {
+          priority: "medium",
+          title_en: "Screen Tomato Leaves via Live Browser ONNX Vision",
+          title_ar: "فحص أوراق الطماطم عبر نموذج ONNX المباشر في المتصفح",
+          detail_en: "Open Live AI Vision (/plant-health) to run real client-side ONNX WASM inference on any leaf photo.",
+          detail_ar: "افتح صفحة الرؤية الذكية لتشغيل نموذج ONNX مباشرة في المتصفح على أي صورة ورقة.",
+        },
+      ],
+      recent_events: [
+        {
+          id: 1,
+          event_type: "RECORDED_HARDWARE_EVIDENCE",
+          message: "Loaded verified Arduino Uno COM6 capture (34 packets, 0 duplicates, 0 parse errors, UNCALIBRATED).",
+          created_at: "2026-12-15T11:35:00Z",
+        },
+      ],
       kpis: { active_zones: 4, uno_packets: 34, vpd_kpa: vpd, recorded_com6: true },
     } as T;
   }
+  if (clean === "/api/twin/state") {
+    return {
+      farm_name_en: "Al Dhafra Liwa Greenhouse Demo Twin (Simulated + Recorded COM6)",
+      farm_name_ar: "التوأم الرقمي لبيت محمي في ليوا الظفرة (محاكاة + COM6 مسجل)",
+      coordinate_system: { width_m: 48, height_m: 45, origin_lat: 23.133, origin_lon: 53.767, is_simulated_positioning: true },
+      zones: [
+        { ...DEMO_ZONES[0], condition: "OPTIMAL", polygon_local: [[2, 2], [22, 2], [22, 20], [2, 20]] },
+        { ...DEMO_ZONES[1], condition: "DRY", polygon_local: [[25, 2], [46, 2], [46, 20], [25, 20]] },
+        { ...DEMO_ZONES[2], condition: "DRY", polygon_local: [[2, 23], [22, 23], [22, 43], [2, 43]] },
+        { ...DEMO_ZONES[3], condition: "WET", polygon_local: [[25, 23], [46, 23], [46, 43], [25, 43]] },
+      ],
+      soil_markers: [
+        { id: "uno-b", zone_id: "zone-b", x: 35, y: 11, label: "TerraNode UNO (COM6 Recorded)", moisture_pct: null, raw_adc: snap.soil_moisture_raw, data_source: "recorded_physical_hardware_com6" },
+      ],
+      plant_markers: [
+        { id: "T-01", zone_id: "zone-b", x: 38, y: 14, label: "Tomato T-01", status: "monitored" },
+      ],
+      robot: { x: 24, y: 12, heading_deg: 0, connected: false, state: "STANDBY_STATIONARY_MODE", route_history: [{ x: 10, y: 10 }, { x: 24, y: 12 }] },
+    } as T;
+  }
+  if (clean.startsWith("/api/irrigation/calculate/")) {
+    const zId = clean.split("/").pop() || "zone-b";
+    const z = DEMO_ZONES.find((item) => item.id === zId) || DEMO_ZONES[1];
+    const lp = solveConstrainedAllocationClient(DEMO_ZONES, 350, 12);
+    const zPlan = lp.strategies.scipy_optimized.per_zone.find((p: any) => p.zone_id === z.id) || lp.strategies.scipy_optimized.per_zone[0];
+    return {
+      zone_id: z.id,
+      zone_name_en: z.name_en,
+      zone_name_ar: z.name_ar,
+      status: zPlan.allocated_liters > 0 ? "IRRIGATION_PROPOSED" : "WITHIN_TARGET",
+      recommended_liters: zPlan.allocated_liters,
+      recommended_duration_s: zPlan.estimated_duration_s,
+      current_moisture_pct: z.current_moisture_pct,
+      target_min: z.target_moisture_min,
+      target_max: z.target_moisture_max,
+      explanation_en: `Client-side FAO-56 Table 12 LP proposal for ${z.name_en}: ${zPlan.allocated_liters} L (${zPlan.estimated_duration_s} s). Simulated proposal — requires human approval.`,
+      explanation_ar: `اقتراح ري محسوب محليًا وفق FAO-56 للمنطقة ${z.name_ar}: ${zPlan.allocated_liters} لتر. يتطلب موافقة بشرية.`,
+      assumptions: lp.assumptions,
+    } as T;
+  }
+  if (clean === "/api/irrigation/history") return [] as unknown as T;
+  if (clean === "/api/soil/samples") return [] as unknown as T;
+  if (clean === "/api/soil/calibration") return { dry_raw: 850, wet_raw: 320, offset: 0, scale: 1, calibrated: false, note: "Uncalibrated in recorded COM6 session." } as T;
+  if (clean === "/api/crops/suitability") {
+    return {
+      zone_id: "zone-b",
+      methodology: "FAO-56 & ICBA Al Dhafra arid-zone heuristic screening (client-side Vercel demo)",
+      missing_inputs: ["Soil EC (dS/m)", "Soil pH", "Soil NPK", "Solar radiation & wind speed"],
+      limitations: [
+        "Suitability scores are heuristic decision-support indices grounded in FAO-56 and ICBA guidelines, not laboratory agronomy certification.",
+        "Recorded COM6 soil probe is uncalibrated (raw ADC 613); laboratory soil salinity/pH testing is required before commercial planting.",
+      ],
+      recommendations: [
+        { crop_id: "tomato", name_en: "Greenhouse Tomato (Solanum lycopersicum)", name_ar: "طماطم البيت المحمي", suitability_score: 88, suitability_band: "HIGH", reference: "FAO-56 Table 12 / UAE Greenhouse Guideline", reasons_en: ["Air VPD 1.261 kPa (recorded COM6) is near optimal tomato transpiration band (0.8–1.2 kPa).", "FAO-56 Kc=1.15 mid-season managed via drip irrigation."], reasons_ar: ["عجز ضغط البخار 1.261 kPa قريب من النطاق المثالي للطماطم.", "مناسب للري بالتنقيط داخل البيوت المحمية في الظفرة."] },
+        { crop_id: "date-palm", name_en: "Date Palm (Phoenix dactylifera)", name_ar: "نخيل التمر", suitability_score: 94, suitability_band: "HIGH", reference: "ICBA / ADAFSA Al Dhafra Date Palm Manual", reasons_en: ["Native Al Dhafra arid-climate resilience and high salinity tolerance (ICBA)."], reasons_ar: ["متأقلم مع مناخ الظفرة الجاف ويتحمل الملوحة العالية."] },
+        { crop_id: "cucumber", name_en: "Greenhouse Cucumber (Cucumis sativus)", name_ar: "خيار البيت المحمي", suitability_score: 79, suitability_band: "MODERATE", reference: "FAO-56 / Al Dhafra Protected Agriculture Guide", reasons_en: ["Requires tighter humidity/VPD control and careful salinity management."], reasons_ar: ["يتطلب ضبطًا دقيقًا للرطوبة والملوحة."] },
+      ],
+    } as T;
+  }
+  if (clean === "/api/plant-health/inspections" || clean === "/api/vision/history") return [] as unknown as T;
+  if (clean === "/api/treatments/missions") return [] as unknown as T;
+  if (clean === "/api/robot/status") return { connected: false, mode: "physical", estop_active: false, note: "TerraScout X1 robotics preserved for Dec 19; public Vercel demo is stationary read-only." } as T;
+  if (clean === "/api/robot/telemetry/latest") return { telemetry: null, connected: false } as T;
+  if (clean === "/api/robot/commands/history") return [] as unknown as T;
   if (clean === "/api/irrigation/optimize" && method === "POST") {
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     return solveConstrainedAllocationClient(

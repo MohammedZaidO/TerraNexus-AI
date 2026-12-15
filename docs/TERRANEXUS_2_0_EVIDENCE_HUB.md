@@ -7,12 +7,15 @@
 
 Evaluated across **identical untouched deduplicated PlantDoc tomato field samples (`n=145`, 9 mapped classes)** after perceptual dHash audit removed `18` exact duplicate pairs and `5` near-duplicate pairs (`744` raw rows → `721` unique clusters → `469` train / `107` val / `145` untouched test). Original `tomato_mobilenetv2.onnx` (`8.8 MB`, Apache-2.0) is preserved untouched.
 
-| Candidate (Identical Fixed Test Set, `n=145`) | Accuracy | Macro F1 | ECE (↓ Better) | Abstention Rate | Selective Acc (↑ Accepted) |
-|---|---:|---:|---:|---:|---:|
-| **A. Preserved Baseline MobileNetV2 ONNX** | `36.55%` | `0.2713` | `0.4100` | `22.76%` | `34.82%` |
-| **B. Baseline + ExG Leaf Pre-Crop** | `35.17%` | `0.2574` | `0.4075` | — | — |
-| **C. Field-Adapted Transfer Head + Temp (`T=0.663`)** | `41.38%` | `0.3432` | `0.1198` | `69.66%` | `72.73%` |
-| **D. 2-View (Full + ExG) Transfer + Temp (`T=0.659`)** | **`42.07%`** | **`0.3536`** | **`0.1197` (-71%)** | `69.66%` | **`75.00%` (+40.2 pts)** |
+- **Strict Train/Val Selection Protocol**: Hyperparameter `C=0.3`, temperature scaling (`T=0.663` / `T=0.659`), and winning model selection (**Candidate C**, `val Macro F1 = 0.3992` vs. Candidate D `0.3933` and Baseline `0.2157`) were determined **strictly on `train`/`val` only**. Rejection thresholds (`conf < 0.55` or `entropy > 0.72`) were fixed *a priori* from Milestone 3. The held-out test set (`n=145`) never influenced tuning or selection.
+- **Coverage & Selective Accuracy Disclosure**: Selective accuracy applies **only** to non-abstained predictions and is never presented as overall field accuracy. Both Candidate C (`41.38%` overall accuracy, `72.73%` selective accuracy at `30.34%` prediction coverage) and Candidate D (`42.07%` overall accuracy, `75.00%` selective accuracy at `30.34%` prediction coverage) abstain on `69.66%` of ambiguous field frames.
+
+| Candidate (Identical Fixed Test Set, `n=145`) | Overall Acc | Macro F1 | ECE (↓) | Coverage (↑) | Abstention | Selective Acc (on Covered) |
+|---|---:|---:|---:|---:|---:|---:|
+| **A. Preserved Baseline MobileNetV2 ONNX** | `36.55%` | `0.2713` | `0.4100` | `77.24%` | `22.76%` | `34.82%` |
+| **B. Baseline + ExG Leaf Pre-Crop** | `35.17%` | `0.2574` | `0.4075` | `78.62%` | `21.38%` | `35.09%` |
+| **C. Field Transfer Head + Temp (`T=0.663`) *(Val-Selected)*** | **`41.38%`** | **`0.3432`** | **`0.1198`** | **`30.34%`** | `69.66%` | **`72.73%`** |
+| **D. 2-View (Full + ExG) Transfer + Temp (`T=0.659`)** | `42.07%` | `0.3536` | `0.1197` | `30.34%` | `69.66%` | `75.00%` |
 
 - Manifest: `backend/ml/models/plantdoc_test_manifest.json`
 - Full per-class metrics & confusion matrices: `backend/ml/models/field_cv_benchmark.json`

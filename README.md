@@ -61,7 +61,16 @@ Captured on the team leader's Windows 11 laptop with a physical Arduino Uno runn
 | **PlantVillage Held-Out** (dHash deduplicated) | 200 | 10 | **99.00%** | **0.9900** | **0.9900** | 2.04 ms |
 | **PlantDoc Field Subset** (`Project-AgML/plant_doc_classification`, full `train` split) | 744 | 9 | **30.11%** | **0.2109** | **0.2512** | 2.69 ms |
 
-*Transparency note*: Predictions are **suspected screening classifications**, not definitive agronomic diagnoses. The gap between PlantVillage (controlled lab leaves) and PlantDoc (unconstrained field photos, `Target_Spot` absent) is explicitly surfaced on `/research` and motivates confidence/entropy rejection plus multimodal environmental verification.
+### TerraNexus AI 2.0 Audited Field CV Benchmark (`n=145` Fixed Deduplicated PlantDoc Test Split)
+Perceptual dHash deduplication removed `18` exact + `5` near-duplicate pairs (`744` → `721` unique clusters: `469` train / `107` val / `145` untouched test). Hyperparameter `C`, temperature scaling, and candidate winner (`Candidate C`, val Macro F1 `0.3992` vs. `D` `0.3933`, `A` `0.2157`) were selected **strictly on train/validation data**; rejection thresholds (`confidence < 0.55` or `normalized_entropy > 0.72`) were fixed a priori from Milestone 3:
+
+| Model (`n=145` Fixed Untouched PlantDoc Test Set) | Overall Field Accuracy | Macro F1 | ECE (↓) | Prediction Coverage | Selective Accuracy (Accepted Only) |
+|---|---:|---:|---:|---:|---:|
+| **A. Preserved Baseline MobileNetV2 ONNX** | `36.55%` | `0.2713` | `0.4100` | `77.24%` | `34.82%` |
+| **C. Field Transfer Head + Temp (Val-Selected)** | `41.38%` | `0.3432` | `0.1198` | `30.34%` | `72.73%` |
+| **D. 2-View (Full+ExG) Transfer + Temp** | **`42.07%`** | **`0.3536`** | **`0.1197`** | **`30.34%`** | **`75.00%`** |
+
+*Transparency note*: Predictions are **suspected screening classifications**, not definitive agronomic diagnoses. **Always report `42.07%` overall field accuracy, `75.00%` selective accuracy (on accepted predictions only), and `30.34%` prediction coverage together** — never present selective accuracy as overall accuracy. See [`docs/TERRANEXUS_2_0_EVIDENCE_HUB.md`](docs/TERRANEXUS_2_0_EVIDENCE_HUB.md) for the full audit.
 
 ---
 
@@ -69,8 +78,22 @@ Captured on the team leader's Windows 11 laptop with a physical Arduino Uno runn
 
 1. Install **Python 3.10+** and **Node.js 18+**.
 2. Double-click **`SETUP_WINDOWS.bat`** (one-time: creates `backend\.venv`, installs FastAPI/PySerial/ONNX Runtime/SciPy, builds Next.js, generates local `.env` files).
-3. Double-click **`START_TERRANEXUS.bat`** (launches Backend `:8000` and Frontend `:3000` and opens `http://localhost:3000`).
+3. Double-click **`START_TERRANEXUS.bat`** (launches Backend `:8000` and Frontend `:3000` and opens `http://localhost:3000`), or double-click **`LAUNCH_CALIBRATION_WIZARD.bat`** to jump straight to `http://localhost:3000/hardware-setup#wizard`.
 4. Double-click **`STOP_TERRANEXUS.bat`** when finished to stop both servers and release the COM port.
+
+### Safe Arduino Uno Firmware Update (Without Damaging Your Working `COM6` Setup)
+- **Works Immediately Without Reflashing**: The TerraNexus 2.0 Calibration Wizard and reliability logger work with your **existing Milestone 3 `COM6` Arduino Uno firmware** immediately (via backend software calibration fallback and packet monitoring).
+- **Optional Safe Update to Trimmed-Median ADC Firmware** (`firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino` — same pinout `A0` soil, `D2` DHT, `115200 baud`, zero wiring changes):
+  1. Run **`STOP_TERRANEXUS.bat`** so `COM6` is completely released.
+  2. Do **not** touch any wiring (`A0`, `D2`, `5V`, `GND` remain identical) and do **not** flash anything from `firmware/terrascout-*`.
+  3. Open **Arduino IDE** → open `firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino` → verify **Board: Arduino Uno** and **Port: COM6**.
+  4. Click **Verify** (must compile cleanly: `~8072 B / 25%` flash, `~323 B / 15%` SRAM), then click **Upload**.
+  5. **Close Arduino IDE Serial Monitor** completely.
+  6. Run **`LAUNCH_CALIBRATION_WIZARD.bat`** and verify `COM6` packets arrive with `0` parse errors.
+- **Recoverable Fallback**: The verified Milestone 3 firmware and full working stack remain frozen on Git tag [`v1.0.0-milestone3`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v1.0.0-milestone3).
+
+### Vercel Hobby Public Demonstration Mode (Frontend-Only, Zero Paid APIs)
+Deploy `MohammedZaidO/TerraNexus-AI` directly on Vercel Hobby with **Root Directory: `frontend`**, **Framework: Next.js**, **Node.js: `20.x`**, and **`NEXT_PUBLIC_DEMO_MODE=vercel_static`**. Runs real browser ONNX WASM inference, client-side FAO-56 / VPD / LP math, and recorded `COM6` evidence without requiring a backend server or API keys. See [`docs/VERCEL_DEPLOYMENT_GUIDE.md`](docs/VERCEL_DEPLOYMENT_GUIDE.md).
 
 ### Linux / macOS Development
 ```bash

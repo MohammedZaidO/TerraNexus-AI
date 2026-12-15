@@ -204,6 +204,7 @@ def evaluate_predictions(
     cm = confusion_matrix(y_true, preds, labels=active_class_indices).tolist()
     ece = compute_ece(probs, y_true)
     abst_rate = float(np.mean(abstained))
+    pred_coverage = round(1.0 - abst_rate, 4)
     sel_acc = float(accuracy_score(y_true[accepted], preds[accepted])) if np.any(accepted) else None
 
     return {
@@ -214,6 +215,7 @@ def evaluate_predictions(
         "ece": ece,
         "temperature": temperature,
         "abstention_rate": round(abst_rate, 4),
+        "prediction_coverage": pred_coverage,
         "accepted_samples": int(np.sum(accepted)),
         "selective_accuracy": round(sel_acc, 4) if sel_acc is not None else None,
         "latency_ms_p50": round(float(np.percentile(latencies_ms, 50)), 2) if latencies_ms else None,
@@ -393,12 +395,14 @@ def main() -> None:
     X_train = np.stack(X_train_list)
     y_train = np.array(y_train_list, dtype=np.int64)
 
-    X_val_raw, X_val_exg = [], []
+    X_val_raw, X_val_exg, val_base_logits = [], [], []
     for i in val_idx:
-        _, e1, _ = infer_one(raw_items[i]["image"])
+        lg1, e1, _ = infer_one(raw_items[i]["image"])
         _, e2, _ = infer_one(exg_leaf_crop(raw_items[i]["image"]))
+        val_base_logits.append(lg1)
         X_val_raw.append(e1)
         X_val_exg.append(e2)
+    val_base_logits = np.stack(val_base_logits)
     X_val_raw = np.stack(X_val_raw)
     X_val_exg = np.stack(X_val_exg)
 
@@ -471,25 +475,58 @@ def main() -> None:
     )
     print(f"   Candidate D (2-View Full+ExG Field Transfer + Temp={temp_d}): acc={cand_d['accuracy']:.4f}, macro_f1={cand_d['macro_f1']:.4f}, ECE={cand_d['ece']}, sel_acc={cand_d['selective_accuracy']} (abst={cand_d['abstention_rate']})")
 
-    # Save field-adapted head only if it genuinely beats baseline on untouched held-out Macro F1
-    improved = max(cand_c["macro_f1"], cand_d["macro_f1"]) > cand_a["macro_f1"]
-    winner = "candidate_d_2view_field_transfer" if cand_d["macro_f1"] >= cand_c["macro_f1"] else "candidate_c_field_transfer"
+    # Select winning candidate STRICTLY on validation set Macro F1 (never peeking at held-out test set!)
+    val_f1_a = float(f1_score(y_val, np.argmax(val_base_logits, axis=1), labels=active_classes, average="macro", zero_division=0))
+    val_f1_c = float(f1_score(y_val, np.argmax(val_logits_c, axis=1), labels=active_classes, average="macro", zero_division=0))
+    val_f1_d = float(f1_score(y_val, np.argmax(val_logits_d, axis=1), labels=active_classes, average="macro", zero_division=0))
+    val_selection_scores = {
+        "candidate_a_baseline_val_macro_f1": round(val_f1_a, 4),
+        "candidate_c_transfer_val_macro_f1": round(val_f1_c, 4),
+        "candidate_d_2view_transfer_val_macro_f1": round(val_f1_d, 4),
+    }
+    print(f"   Strict validation-only candidate selection: A={val_f1_a:.4f}, C={val_f1_c:.4f}, D={val_f1_d:.4f}")
+
+    improved = max(val_f1_c, val_f1_d) > val_f1_a
+    winner = "candidate_d_2view_field_transfer" if val_f1_d >= val_f1_c else "candidate_c_field_transfer"
     if not improved:
         winner = "candidate_a_baseline"
     else:
         win_temp = temp_d if winner == "candidate_d_2view_field_transfer" else temp_c
+        use_2view = winner == "candidate_d_2view_field_transfer"
         np.savez_compressed(
             FIELD_HEAD_PATH,
             weight=W_full,
             bias=b_full,
             temperature=np.array([win_temp], dtype=np.float32),
-            use_exg_2view=np.array([1 if winner == "candidate_d_2view_field_transfer" else 0], dtype=np.int32),
+            use_exg_2view=np.array([1 if use_2view else 0], dtype=np.int32),
         )
-        print(f"   Saved verified field-adapted head -> {FIELD_HEAD_PATH} (winner={winner}, T={win_temp})")
+        demo_head_path = REPO_ROOT / "frontend" / "public" / "demo-data" / "field_adapted_head.json"
+        if demo_head_path.parent.exists():
+            demo_head_path.write_text(
+                json.dumps(
+                    {
+                        "winner": winner,
+                        "temperature": round(float(win_temp), 4),
+                        "use_exg_2view": bool(use_2view),
+                        "classes": class_names,
+                        "weight": [[round(float(v), 6) for v in row] for row in W_full],
+                        "bias": [round(float(v), 6) for v in b_full],
+                    }
+                ),
+                encoding="utf-8",
+            )
+        print(f"   Saved verified field-adapted head -> {FIELD_HEAD_PATH} (winner={winner} selected strictly on val, T={win_temp})")
 
     report = {
         "benchmark_date": "2026-12-15",
-        "protocol": "Fixed, untouched, dHash-deduplicated (Hamming<=6) stratified PlantDoc field test set; all candidates evaluated on identical samples.",
+        "protocol": "Fixed, untouched, dHash-deduplicated (Hamming<=6) stratified PlantDoc field test set; C tuning, temperature scaling, and candidate selection performed strictly on train/val only; rejection thresholds fixed a priori (conf<0.55 or entropy>0.72).",
+        "selection_protocol": {
+            "hyperparameter_C_selected_on": "validation_split_only",
+            "temperature_scaling_fitted_on": "validation_split_only",
+            "candidate_winner_selected_on": "validation_split_only",
+            "rejection_thresholds_source": "fixed_a_priori_milestone3 (conf<0.55, entropy>0.72)",
+            "validation_macro_f1_scores": val_selection_scores,
+        },
         "dataset_audit": manifest,
         "original_model_preserved": True,
         "selected_model": winner,

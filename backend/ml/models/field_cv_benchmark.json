@@ -1,6 +1,17 @@
 {
   "benchmark_date": "2026-12-15",
-  "protocol": "Fixed, untouched, dHash-deduplicated (Hamming<=6) stratified PlantDoc field test set; all candidates evaluated on identical samples.",
+  "protocol": "Fixed, untouched, dHash-deduplicated (Hamming<=6) stratified PlantDoc field test set; C tuning, temperature scaling, and candidate selection performed strictly on train/val only; rejection thresholds fixed a priori (conf<0.55 or entropy>0.72).",
+  "selection_protocol": {
+    "hyperparameter_C_selected_on": "validation_split_only",
+    "temperature_scaling_fitted_on": "validation_split_only",
+    "candidate_winner_selected_on": "validation_split_only",
+    "rejection_thresholds_source": "fixed_a_priori_milestone3 (conf<0.55, entropy>0.72)",
+    "validation_macro_f1_scores": {
+      "candidate_a_baseline_val_macro_f1": 0.2157,
+      "candidate_c_transfer_val_macro_f1": 0.3992,
+      "candidate_d_2view_transfer_val_macro_f1": 0.3933
+    }
+  },
   "dataset_audit": {
     "dataset": "Project-AgML/plant_doc_classification",
     "license": "CC BY 4.0 (Singh et al., 2020)",
@@ -179,7 +190,7 @@
     ]
   },
   "original_model_preserved": true,
-  "selected_model": "candidate_d_2view_field_transfer",
+  "selected_model": "candidate_c_field_transfer",
   "improved_over_baseline": true,
   "candidates": {
     "candidate_a_baseline_mobilenetv2": {
@@ -190,9 +201,10 @@
       "ece": 0.41,
       "temperature": 1.0,
       "abstention_rate": 0.2276,
+      "prediction_coverage": 0.7724,
       "accepted_samples": 112,
       "selective_accuracy": 0.3482,
-      "latency_ms_p50": 1.77,
+      "latency_ms_p50": 1.99,
       "model_size_mb": 8.8,
       "active_classes": [
         "Bacterial_spot",
@@ -371,9 +383,10 @@
       "ece": 0.4075,
       "temperature": 1.0,
       "abstention_rate": 0.2138,
+      "prediction_coverage": 0.7862,
       "accepted_samples": 114,
       "selective_accuracy": 0.3509,
-      "latency_ms_p50": 11.93,
+      "latency_ms_p50": 13.97,
       "model_size_mb": 8.8,
       "active_classes": [
         "Bacterial_spot",
@@ -552,9 +565,10 @@
       "ece": 0.1198,
       "temperature": 0.663,
       "abstention_rate": 0.6966,
+      "prediction_coverage": 0.3034,
       "accepted_samples": 44,
       "selective_accuracy": 0.7273,
-      "latency_ms_p50": 1.82,
+      "latency_ms_p50": 2.04,
       "model_size_mb": 8.85,
       "active_classes": [
         "Bacterial_spot",
@@ -733,9 +747,10 @@
       "ece": 0.1197,
       "temperature": 0.659,
       "abstention_rate": 0.6966,
+      "prediction_coverage": 0.3034,
       "accepted_samples": 44,
       "selective_accuracy": 0.75,
-      "latency_ms_p50": 13.56,
+      "latency_ms_p50": 15.82,
       "model_size_mb": 8.85,
       "active_classes": [
         "Bacterial_spot",
