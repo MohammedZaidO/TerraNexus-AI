@@ -1,7 +1,7 @@
 # TerraNexus AI — External User Testing Protocol & Feedback Template
 
-**Status:** **PENDING REAL EXTERNAL TESTER SESSIONS**  
-*(Do not fabricate participants, quotes, ratings, or outcomes. Fill in only with genuine feedback from real external testers.)*
+**Status:** **QUALITATIVE EXTERNAL FEEDBACK RECORDED (2 PARTICIPANTS); STRUCTURED TIMED TASK SESSIONS PENDING**  
+*(Do not fabricate participant roles, tasks completed, durations, ratings, quotes, or commercial commitments. Structured task tables below remain unfilled until formally timed sessions are conducted.)*
 
 **Project:** TerraNexus AI (The Elites — Tatweer Hackathon Edition 2, Environment Track)  
 **Target Sample:** Minimum 2 external users (e.g., farmer/agronomy student, university peer, or mentor outside the core development team).
@@ -19,7 +19,27 @@
 
 ---
 
-## 2. Tester #1 Record (Unfilled Template)
+## 2. Qualitative External Participant Feedback (Recorded)
+
+> **Methodology & Integrity Note:** The feedback below documents genuine **qualitative impressions** received from two external participants outside the core development team. Specific participant roles, individual protocol tasks completed, session durations, data modes, and 1–5 ratings were not formally recorded and are intentionally left blank rather than fabricated.
+
+### Recorded Participants
+- **External Participants:** **Abdullah** and **Ubaid** *(two external participants; specific roles/backgrounds not formally recorded)*
+
+### Summary of Qualitative Feedback
+- **Interface & Organization:** Both participants appreciated the clean, well-organized interface.
+- **Functionality & Automation:** Both responded positively to the demonstrated functionality, automation, and potential operational efficiency.
+- **Perceived Workload Impact:** Participants felt that automation could reduce manual workload by more than half.
+- **Informal Network Support:** Both expressed willingness to support future development through their networks.
+
+### Scientific & Reporting Caveats
+- **Not a Measured Experimental Result:** The perceived workload reduction (more than half) is a subjective participant impression, **not** a measured experimental result or field time-study.
+- **Model Performance Qualification:** Participant satisfaction with demonstrated model performance **must not** be represented as 100% accuracy and does not supersede documented model evaluation metrics or domain-shift limitations.
+- **No Commercial Commitment:** Expressed willingness to support future development through personal networks is informal goodwill and **not** a binding pilot agreement, partnership, or commercial commitment.
+
+---
+
+## 3. Tester #1 Record (Unfilled Structured Template — Pending Formal Timed Session)
 
 - **Participant Role / Background:** *(e.g., Agronomy student / Farm supervisor — no private PII)*
 - **Date & Duration:** `YYYY-MM-DD`, `__ min`
@@ -41,7 +61,7 @@
 
 ---
 
-## 3. Tester #2 Record (Unfilled Template)
+## 4. Tester #2 Record (Unfilled Structured Template — Pending Formal Timed Session)
 
 - **Participant Role / Background:** *(e.g., University mentor / Engineering peer — no private PII)*
 - **Date & Duration:** `YYYY-MM-DD`, `__ min`
@@ -63,7 +83,7 @@
 
 ---
 
-## 4. Actionable Changes Logged From Real Feedback
+## 5. Actionable Changes Logged From Real Feedback
 
 | Issue Reported by Tester | Severity | Engineering Action Taken | Commit / Status |
 |---|---|---|---|
