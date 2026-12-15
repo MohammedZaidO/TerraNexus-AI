@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plug, RefreshCw, Sliders, Unplug, Usb } from "lucide-react";
+import { Plug, RefreshCw, Sliders, Terminal, Unplug, Usb } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 export function UnoHardwarePanel() {
@@ -74,7 +74,22 @@ export function UnoHardwarePanel() {
     }
   };
 
+  const sendPing = async () => {
+    setErr(null);
+    try {
+      await apiFetch("/api/serial/command", {
+        method: "POST",
+        body: JSON.stringify({ command: "PING" }),
+      });
+      setMsg("Sent PING to Arduino Uno — check Raw Serial Diagnostics for PONG ACK.");
+      setTimeout(refresh, 400);
+    } catch (e: any) {
+      setErr(e?.message || "PING failed (connect USB first)");
+    }
+  };
+
   const latest = status?.latest_reading;
+  const rawLines: { received_at: string; raw: string }[] = status?.recent_raw_lines || [];
 
   return (
     <div className="rounded-2xl border-2 border-forest-500/50 bg-white p-5 shadow-sm dark:border-emerald-800 dark:bg-graphite-900">
@@ -93,11 +108,19 @@ export function UnoHardwarePanel() {
         <span
           className={`rounded-full px-3 py-1 text-xs font-bold ${
             status?.connected
-              ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200"
+              ? status?.is_stale
+                ? "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200"
+                : "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200"
+              : status?.reconnecting
+              ? "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200"
               : "bg-sand-200 text-graphite-800 dark:bg-graphite-800 dark:text-sand-300"
           }`}
         >
-          {status?.connected ? `LIVE USB: ${status.port}` : "USB Disconnected"}
+          {status?.connected
+            ? `LIVE USB: ${status.port}${status?.is_stale ? " (STALE)" : " (FRESH)"}`
+            : status?.reconnecting
+            ? `Reconnecting ${status.port} (#${status.reconnect_attempts})...`
+            : "USB Disconnected (No Real Hardware Data)"}
         </span>
       </div>
 
@@ -252,6 +275,55 @@ export function UnoHardwarePanel() {
           >
             Save Calibration to Uno + Backend
           </button>
+        </div>
+      </div>
+
+      {/* Raw Serial Diagnostics */}
+      <div className="mt-4 rounded-xl border border-sand-300 bg-graphite-950 p-3.5 text-sand-100 dark:border-graphite-700">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+            <Terminal className="h-4 w-4" />
+            Raw Serial Diagnostics (115200 baud NDJSON — no API key required)
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-sand-300">
+            <span>Packets: {status?.total_readings ?? 0}</span>
+            <span>Dups: {status?.duplicate_packets ?? 0}</span>
+            <span>Parse Err: {status?.parse_errors ?? 0}</span>
+            <span>Reconnects: {status?.reconnect_attempts ?? 0}</span>
+            <button
+              onClick={sendPing}
+              disabled={!status?.connected}
+              className="rounded bg-emerald-700 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-600 disabled:opacity-40"
+            >
+              PING Uno
+            </button>
+          </div>
+        </div>
+        {status?.last_error && (
+          <div className="mt-2 rounded bg-red-900/50 px-2 py-1 font-mono text-[11px] text-red-200">
+            Last error: {status.last_error}
+          </div>
+        )}
+        {status?.last_ack && (
+          <div className="mt-2 rounded bg-emerald-900/40 px-2 py-1 font-mono text-[11px] text-emerald-200">
+            Last ACK: {JSON.stringify(status.last_ack)}
+          </div>
+        )}
+        <div className="mt-2 max-h-36 overflow-y-auto rounded bg-black/60 p-2 font-mono text-[11px] leading-relaxed text-sand-200">
+          {rawLines.length === 0 ? (
+            <span className="text-sand-400">
+              No serial frames received yet. Plug Arduino Uno via USB, close Arduino IDE Serial Monitor, select COM port, and click Connect.
+            </span>
+          ) : (
+            rawLines
+              .slice()
+              .reverse()
+              .map((item, idx) => (
+                <div key={idx} className="truncate">
+                  <span className="text-emerald-400">[{item.received_at.slice(11, 19)}]</span> {item.raw}
+                </div>
+              ))
+          )}
         </div>
       </div>
 

@@ -95,6 +95,7 @@ class UnoGatewayState:
     calibration_dry_raw: int | None = None
     calibration_wet_raw: int | None = None
     recent_readings: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=120))
+    recent_raw_lines: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=15))
 
 
 class UnoSerialGateway:
@@ -215,7 +216,11 @@ class UnoSerialGateway:
     def ingest_raw_line(self, raw_line: str, persist: bool = True) -> dict[str, Any] | None:
         """Validate, deduplicate, timestamp, and persist one NDJSON line from TerraNode_UNO.ino."""
         line = raw_line.strip()
-        if not line or not line.startswith("{"):
+        if not line:
+            return None
+        with self._lock:
+            self._state.recent_raw_lines.append({"received_at": _utcnow().isoformat(), "raw": line[:400]})
+        if not line.startswith("{"):
             return None
         try:
             payload = json.loads(line)
@@ -453,6 +458,7 @@ class UnoSerialGateway:
                 "last_error": self._state.last_error,
                 "last_ack": self._state.last_ack,
                 "latest_reading": self._state.latest_reading,
+                "recent_raw_lines": list(self._state.recent_raw_lines),
             }
 
 
