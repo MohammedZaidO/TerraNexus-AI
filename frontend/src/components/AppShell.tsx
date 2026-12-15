@@ -158,7 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            {/* Global Hardware Connection Pill (Uno USB priority) */}
+            {/* Global Hardware Connection Pill (Uno USB priority, explicit Recorded Replay badge) */}
             <span
               data-testid="robot-connection-pill"
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -166,12 +166,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? unoStatus?.is_stale
                     ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300"
                     : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                  : unoStatus?.is_replay
+                  ? "bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200"
                   : robotConnected
                   ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
                   : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-300"
               }`}
             >
-              {unoStatus?.connected ? (
+              {unoStatus?.connected || unoStatus?.is_replay ? (
                 <Usb className="h-3.5 w-3.5" />
               ) : robotConnected ? (
                 <Wifi className="h-3.5 w-3.5" />
@@ -181,6 +183,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline">
                 {unoStatus?.connected
                   ? `UNO ${unoStatus.port}${unoStatus.is_stale ? " (Stale)" : " Live"}`
+                  : unoStatus?.is_replay
+                  ? "RECORDED COM6 REPLAY"
                   : robotConnected
                   ? operatingMode === "simulation"
                     ? `${t("connected")} (Sim)`
@@ -258,7 +262,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Physical Mode Isolation Notice (hidden when Arduino Uno USB is connected) */}
-        {operatingMode === "physical" && !hardwareConnected && (
+        {unoStatus?.is_replay && (
+        <div
+          data-testid="recorded-replay-banner"
+          className="border-b border-indigo-400 bg-indigo-700 px-4 py-2 text-center text-xs font-bold text-white"
+        >
+          RECORDED PHYSICAL HARDWARE SESSION — COM6 • Replayed from verified Arduino Uno capture (34 packets, 0 errors, UNCALIBRATED) — not currently connected live hardware.
+        </div>
+      )}
+      {operatingMode === "physical" && !hardwareConnected && !unoStatus?.is_replay && (
           <div
             data-testid="physical-offline-banner"
             className="bg-amber-900/90 px-4 py-1.5 text-center text-xs font-medium text-amber-100"

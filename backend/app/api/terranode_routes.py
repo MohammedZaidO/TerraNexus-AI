@@ -117,6 +117,19 @@ def disconnect_serial() -> dict[str, Any]:
     return uno_gateway.disconnect()
 
 
+@terranode_operator_router.post("/serial/replay/load")
+def load_recorded_com6_replay() -> dict[str, Any]:
+    try:
+        return uno_gateway.load_recorded_evidence()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to load recorded COM6 evidence: {exc}") from exc
+
+
+@terranode_operator_router.post("/serial/replay/clear")
+def clear_recorded_com6_replay() -> dict[str, Any]:
+    return uno_gateway.clear_recorded_evidence()
+
+
 @terranode_operator_router.post("/serial/calibrate")
 def calibrate_uno_moisture(req: SerialCalibrateRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     try:

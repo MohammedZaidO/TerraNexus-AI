@@ -1,16 +1,33 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Activity, Bot, CheckCircle2, Cpu, RefreshCw, ShieldCheck, Usb, WifiOff } from "lucide-react";
+import { Activity, Bot, CheckCircle2, Cpu, History, RefreshCw, ShieldCheck, Usb, WifiOff } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { UnoHardwarePanel } from "@/components/UnoHardwarePanel";
+import { apiFetch } from "@/lib/api";
 
 export default function HardwareSetupPage() {
   const { lang, unoStatus, refreshGlobalStatus } = useApp();
+  const [replayBusy, setReplayBusy] = useState(false);
   const connected = Boolean(unoStatus?.connected);
+  const isReplay = Boolean(unoStatus?.is_replay);
   const fresh = connected && !unoStatus?.is_stale;
   const cal = unoStatus?.calibration;
+
+  async function toggleReplay() {
+    setReplayBusy(true);
+    try {
+      await apiFetch(isReplay ? "/api/serial/replay/clear" : "/api/serial/replay/load", {
+        method: "POST",
+      });
+      await refreshGlobalStatus();
+    } catch {
+      // ignore
+    } finally {
+      setReplayBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -28,14 +45,30 @@ export default function HardwareSetupPage() {
               : "Direct USB serial telemetry from Arduino Uno via PySerial (115200 baud) and two-point relative soil calibration — no ESP32, Bluetooth, or MQTT required."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={refreshGlobalStatus}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-sand-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-sand-100 dark:border-graphite-700 dark:bg-graphite-900"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          {lang === "ar" ? "تحديث الحالة" : "Refresh Status"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="toggle-com6-replay-btn"
+            disabled={replayBusy}
+            onClick={toggleReplay}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold shadow-sm transition ${
+              isReplay
+                ? "bg-indigo-700 text-white hover:bg-indigo-800"
+                : "border border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200"
+            }`}
+          >
+            <History className="h-3.5 w-3.5" />
+            {isReplay ? "Exit Recorded COM6 Replay" : "Load Recorded COM6 Evidence"}
+          </button>
+          <button
+            type="button"
+            onClick={refreshGlobalStatus}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sand-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-sand-100 dark:border-graphite-700 dark:bg-graphite-900"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            {lang === "ar" ? "تحديث الحالة" : "Refresh Status"}
+          </button>
+        </div>
       </div>
 
       {/* Prominent Hardware Verification Panel */}
@@ -44,6 +77,8 @@ export default function HardwareSetupPage() {
         className={`rounded-2xl border-2 p-5 shadow-sm ${
           fresh
             ? "border-emerald-500/70 bg-emerald-50/70 dark:border-emerald-700 dark:bg-emerald-950/30"
+            : isReplay
+            ? "border-indigo-500/80 bg-indigo-50/70 dark:border-indigo-700 dark:bg-indigo-950/30"
             : connected
             ? "border-amber-500/70 bg-amber-50/70 dark:border-amber-700 dark:bg-amber-950/30"
             : "border-sand-300 bg-white dark:border-graphite-700 dark:bg-graphite-900"
@@ -53,19 +88,27 @@ export default function HardwareSetupPage() {
           <div className="flex items-center gap-2">
             {fresh ? (
               <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+            ) : isReplay ? (
+              <History className="h-5 w-5 text-indigo-700 dark:text-indigo-400" />
             ) : connected ? (
               <Activity className="h-5 w-5 text-amber-700 dark:text-amber-400" />
             ) : (
               <WifiOff className="h-5 w-5 text-graphite-500" />
             )}
             <h2 className="text-base font-extrabold text-forest-900 dark:text-sand-50">
-              {lang === "ar" ? "لوحة التحقق المباشر من العتاد" : "Live Physical Hardware Verification"}
+              {isReplay
+                ? "RECORDED PHYSICAL HARDWARE SESSION — COM6"
+                : lang === "ar"
+                ? "لوحة التحقق المباشر من العتاد"
+                : "Live Physical Hardware Verification"}
             </h2>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
               fresh
                 ? "bg-emerald-700 text-white"
+                : isReplay
+                ? "bg-indigo-700 text-white"
                 : connected
                 ? "bg-amber-600 text-white"
                 : "bg-sand-200 text-graphite-800 dark:bg-graphite-800 dark:text-sand-300"
@@ -74,6 +117,8 @@ export default function HardwareSetupPage() {
             <Usb className="h-3.5 w-3.5" />
             {fresh
               ? `VERIFIED LIVE • ${unoStatus?.port}`
+              : isReplay
+              ? "RECORDED PHYSICAL SESSION • COM6 (REPLAY)"
               : connected
               ? `CONNECTED (STALE) • ${unoStatus?.port}`
               : "AWAITING USB CONNECTION"}

@@ -192,6 +192,7 @@ def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     zones = db.query(FarmZone).order_by(FarmZone.id.asc()).all()
     uno_st = uno_gateway.get_status()
     uno_connected = bool(uno_st.get("connected"))
+    uno_replay = bool(uno_st.get("is_replay"))
     uno_latest = uno_st.get("latest_reading")
     uno_zone = uno_st.get("zone_id")
 
@@ -205,9 +206,9 @@ def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
         air_vpd = None
         sensor_quality = None
 
-        if uno_connected and uno_latest and z.id == uno_zone:
-            uno_live = True
-            source = "real_hardware_uno_usb"
+        if (uno_connected or uno_replay) and uno_latest and z.id == uno_zone:
+            uno_live = uno_connected
+            source = "real_hardware_uno_usb" if uno_connected else "recorded_physical_hardware_com6"
             soil_raw = uno_latest.get("soil_moisture_raw")
             air_temp = uno_latest.get("air_temperature_c")
             air_rh = uno_latest.get("air_humidity_percent")
@@ -215,12 +216,12 @@ def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
             sensor_quality = uno_latest.get("sensor_quality")
             if uno_latest.get("soil_moisture_percent") is not None:
                 moisture = uno_latest["soil_moisture_percent"]
-            elif robot_manager.mode == "physical":
+            else:
                 moisture = None
             ec = None  # Arduino Uno node does not have an EC probe; never fabricate
 
         if moisture is None:
-            condition = "UNCALIBRATED" if uno_live else "UNAVAILABLE"
+            condition = "UNCALIBRATED" if (uno_live or (uno_replay and z.id == uno_zone)) else "UNAVAILABLE"
         elif moisture < z.target_moisture_min:
             condition = "DRY"
         elif moisture > z.target_moisture_max:
@@ -266,6 +267,7 @@ def dashboard_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
     diagnostics = robot_manager.active_adapter.get_diagnostics()
     uno_st = uno_gateway.get_status()
     uno_connected = bool(uno_st.get("connected"))
+    uno_replay = bool(uno_st.get("is_replay"))
     uno_latest = uno_st.get("latest_reading")
     latest_tel = (
         db.query(TelemetryRecord)
@@ -302,7 +304,7 @@ def dashboard_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
                 "detail_ar": "جميع المحركات والمضخات متوقفة حتى إعادة الضبط اليدوي.",
             }
         )
-    if not status.connected and not uno_connected:
+    if not status.connected and not uno_connected and not uno_replay:
         alerts.append(
             {
                 "severity": "CRITICAL",

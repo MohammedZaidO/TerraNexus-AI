@@ -77,6 +77,8 @@ def list_serial_ports() -> list[dict[str, Any]]:
 class UnoGatewayState:
     connected: bool = False
     reconnecting: bool = False
+    is_replay: bool = False
+    replay_label: str | None = None
     port: str | None = None
     baudrate: int = DEFAULT_BAUD
     zone_id: str = "zone-b"
@@ -153,6 +155,8 @@ class UnoSerialGateway:
         with self._lock:
             self._serial = ser
             self._state.connected = True
+            self._state.is_replay = False
+            self._state.replay_label = None
             self._state.reconnect_attempts = 0
             self._state.last_sequence_id = None
             self._state.last_uptime_ms = None
@@ -421,6 +425,112 @@ class UnoSerialGateway:
                     self._serial = None
                 self._stop_event.wait(2.0)
 
+    def load_recorded_evidence(self, evidence_path: str | None = None) -> dict[str, Any]:
+        """Load verified recorded physical COM6 session for reproducible demo replay (never claims live USB)."""
+        from pathlib import Path
+        from app.engines.environmental import compute_vpd_kpa
+
+        if evidence_path is None:
+            default_path = Path(__file__).resolve().parents[3] / "evidence" / "TerraNexus_AI_Physical_Evidence.json"
+            evidence_path = str(default_path)
+        payload = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+        hw = payload["hardware_profile"]
+        summary = payload["verified_session_summary"]
+        snap = summary["snapshot_reading"]
+        raw_b = payload.get("recorded_raw_ndjson_capture_session_b", {})
+        seq_a = payload.get("recorded_sequential_observations_session_a", [])
+
+        self.disconnect()
+        with self._lock:
+            self._state.connected = False
+            self._state.reconnecting = False
+            self._state.is_replay = True
+            self._state.replay_label = payload.get("label", "RECORDED PHYSICAL HARDWARE SESSION — COM6")
+            self._state.port = hw.get("port", "COM6")
+            self._state.baudrate = int(hw.get("baudrate", DEFAULT_BAUD))
+            self._state.zone_id = hw.get("assigned_zone_id", "zone-b")
+            self._state.plant_id = hw.get("assigned_plant_id", "T-01")
+            self._state.device_id = hw.get("device_id", "terranode-uno-01")
+            self._state.total_readings = int(summary.get("received_packets", 34))
+            self._state.duplicate_packets = int(summary.get("duplicate_packets", 0))
+            self._state.parse_errors = int(summary.get("parse_errors", 0))
+            self._state.reconnect_attempts = int(summary.get("reconnect_attempts", 0))
+            self._state.calibration_dry_raw = None
+            self._state.calibration_wet_raw = None
+            self._state.last_error = None
+            self._state.last_ack = raw_b.get("boot_ack")
+            self._state.recent_readings.clear()
+            self._state.recent_raw_lines.clear()
+
+            for frame in raw_b.get("frames", []):
+                self._state.recent_raw_lines.append(
+                    {
+                        "received_at": frame["received_at"],
+                        "raw": json.dumps({k: v for k, v in frame.items() if k != "received_at"}),
+                    }
+                )
+
+            for obs in seq_a:
+                vpd = compute_vpd_kpa(obs["air_temperature_c"], obs["air_humidity_percent"])
+                self._state.recent_readings.append(
+                    {
+                        "device_id": self._state.device_id,
+                        "zone_id": self._state.zone_id,
+                        "plant_id": self._state.plant_id,
+                        "sequence_id": obs["sequence_id"],
+                        "soil_moisture_raw": obs["soil_moisture_raw"],
+                        "soil_moisture_percent": None,
+                        "soil_moisture_calibrated": False,
+                        "air_temperature_c": obs["air_temperature_c"],
+                        "air_humidity_percent": obs["air_humidity_percent"],
+                        "air_vpd_kpa": vpd,
+                        "light_raw": None,
+                        "water_level_raw": None,
+                        "sensor_quality": obs.get("sensor_quality", "UNCALIBRATED"),
+                        "data_source": "recorded_physical_hardware_com6",
+                        "is_simulated": False,
+                        "is_replay": True,
+                        "received_at": None,
+                    }
+                )
+
+            snap_vpd = compute_vpd_kpa(snap["air_temperature_c"], snap["air_humidity_percent"])
+            latest = {
+                "device_id": self._state.device_id,
+                "zone_id": self._state.zone_id,
+                "plant_id": self._state.plant_id,
+                "sequence_id": 34,
+                "soil_moisture_raw": snap["soil_moisture_raw"],
+                "soil_moisture_percent": None,
+                "soil_moisture_calibrated": False,
+                "air_temperature_c": snap["air_temperature_c"],
+                "air_humidity_percent": snap["air_humidity_percent"],
+                "air_vpd_kpa": snap_vpd,
+                "light_raw": None,
+                "water_level_raw": None,
+                "sensor_quality": snap.get("sensor_quality", "UNCALIBRATED"),
+                "data_source": "recorded_physical_hardware_com6",
+                "is_simulated": False,
+                "is_replay": True,
+                "observed_freshness_seconds": summary.get("observed_freshness_seconds", 1.0),
+                "received_at": None,
+            }
+            self._state.latest_reading = latest
+            self._state.recent_readings.append(latest)
+            self._state.last_received_at = None
+        return self.get_status()
+
+    def clear_recorded_evidence(self) -> dict[str, Any]:
+        with self._lock:
+            self._state.is_replay = False
+            self._state.replay_label = None
+            self._state.latest_reading = None
+            self._state.recent_readings.clear()
+            self._state.recent_raw_lines.clear()
+            self._state.total_readings = 0
+            self._state.last_ack = None
+        return self.get_status()
+
     def get_status(self) -> dict[str, Any]:
         with self._lock:
             now = _utcnow()
@@ -430,15 +540,23 @@ class UnoSerialGateway:
                 else None
             )
             stale = age_s is None or age_s > STALE_THRESHOLD_SECONDS
+            if self._state.connected:
+                source = "real_hardware_uno_usb"
+            elif self._state.is_replay:
+                source = "recorded_physical_hardware_com6"
+            else:
+                source = "disconnected"
             return {
                 "connected": self._state.connected,
                 "reconnecting": self._state.reconnecting,
+                "is_replay": self._state.is_replay,
+                "replay_label": self._state.replay_label,
                 "port": self._state.port,
                 "baudrate": self._state.baudrate,
                 "zone_id": self._state.zone_id,
                 "plant_id": self._state.plant_id,
                 "device_id": self._state.device_id,
-                "data_source": "real_hardware_uno_usb" if self._state.connected else "disconnected",
+                "data_source": source,
                 "is_simulated": False,
                 "freshness_seconds": age_s,
                 "is_stale": stale,

@@ -226,13 +226,36 @@
       ]
     },
     "plantdoc_field_tomato": {
-      "dataset": "Project-AgML/plant_doc_classification (independent field split=test, tomato classes)",
+      "dataset": "Project-AgML/plant_doc_classification (split=train \u2014 full tomato field subset, all mapped classes)",
       "status": "completed",
-      "num_samples": 120,
-      "accuracy": 0.6833,
-      "macro_f1": 0.1453,
-      "latency_ms_p50": 2.21,
-      "domain_shift_note": "Independent in-the-wild field dataset (PlantDoc) has cluttered backgrounds and variable lighting; lower accuracy vs PlantVillage transparently quantifies lab-to-field domain shift."
+      "num_samples": 744,
+      "classes_evaluated": [
+        "Bacterial_spot",
+        "Early_blight",
+        "Late_blight",
+        "Leaf_Mold",
+        "Septoria_leaf_spot",
+        "Spider_mites Two-spotted_spider_mite",
+        "Tomato_Yellow_Leaf_Curl_Virus",
+        "Tomato_mosaic_virus",
+        "healthy"
+      ],
+      "per_class_support": {
+        "Bacterial_spot": 110,
+        "Early_blight": 88,
+        "Late_blight": 111,
+        "Leaf_Mold": 91,
+        "Septoria_leaf_spot": 150,
+        "Spider_mites Two-spotted_spider_mite": 2,
+        "Tomato_Yellow_Leaf_Curl_Virus": 75,
+        "Tomato_mosaic_virus": 54,
+        "healthy": 63
+      },
+      "accuracy": 0.3011,
+      "macro_f1": 0.2109,
+      "weighted_f1": 0.2512,
+      "latency_ms_p50": 2.69,
+      "domain_shift_note": "Evaluated across all mapped tomato field images in PlantDoc (split=train). Lower accuracy and macro F1 compared to PlantVillage held-out (99.0%) transparently quantify lab-to-field domain shift under cluttered backgrounds, natural illumination, and multi-leaf framing."
     }
   },
   "known_limitations": [
