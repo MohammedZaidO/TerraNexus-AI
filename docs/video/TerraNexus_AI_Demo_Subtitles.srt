@@ -1,0 +1,348 @@
+1
+00:00:00,000 --> 00:00:01,837
+Across Al Dhafra and the wider UAE,
+
+2
+00:00:01,837 --> 00:00:05,250
+agriculture operates under extreme heat, high evaporative demand,
+
+3
+00:00:05,250 --> 00:00:09,607
+and scarce freshwater. Farmers need clear, timely answers to three
+daily questions:
+
+4
+00:00:09,607 --> 00:00:11,864
+when to irrigate, how crops are responding,
+
+5
+00:00:11,864 --> 00:00:15,329
+and when environmental stress demands intervention. TerraNexus AI,
+
+6
+00:00:15,329 --> 00:00:20,526
+built by Team The Elites, is a multimodal agricultural intelligence
+and predictive water-management
+
+7
+00:00:20,526 --> 00:00:23,308
+platform guided by one principle: every drop matters,
+
+8
+00:00:23,308 --> 00:00:27,455
+and every plant is understood. Following feedback from our academic
+supervisor,
+
+9
+00:00:27,455 --> 00:00:31,865
+we pivoted our working core from mobile robotic soil sampling to
+scalable stationary
+
+10
+00:00:31,865 --> 00:00:36,432
+sensing with TerraNode UNO, while preserving TerraScout robotics as
+a future extension.
+
+11
+00:00:37,032 --> 00:00:42,414
+Rather than a basic soil-moisture gauge, TerraNexus AI integrates a
+complete end-to-end engineering
+
+12
+00:00:42,414 --> 00:00:46,709
+pipeline. Stationary soil and climate sensors feed an Arduino Uno
+node over USB
+
+13
+00:00:46,709 --> 00:00:51,167
+serial into a Python validation gateway, which updates a plant-level
+digital twin,
+
+14
+00:00:51,167 --> 00:00:53,886
+fuses measurements with local CPU computer vision,
+
+15
+00:00:53,886 --> 00:00:57,039
+solves constrained multi-zone water allocation with SciPy,
+
+16
+00:00:57,039 --> 00:01:00,192
+and delivers bilingual farmer decision support. Crucially,
+
+17
+00:01:00,192 --> 00:01:04,270
+the entire working core runs locally on a standard Windows laptop
+with zero
+
+18
+00:01:04,270 --> 00:01:05,520
+paid cloud AI services.
+
+19
+00:01:06,120 --> 00:01:10,838
+Here we replay the genuine physical hardware session captured on our
+team leader's
+
+20
+00:01:10,838 --> 00:01:13,197
+Windows laptop over COM6 at 115,200 baud.
+
+21
+00:01:13,197 --> 00:01:18,145
+As clearly labeled across the interface, this is a recorded physical
+hardware session,
+
+22
+00:01:18,145 --> 00:01:21,194
+never misrepresented as currently connected live USB.
+
+23
+00:01:21,194 --> 00:01:26,833
+The original session logged 34 verified packets from device
+terranode-uno-01 with zero duplicates,
+
+24
+00:01:26,833 --> 00:01:31,033
+zero parsing errors, and zero reconnects, recording 26.7 degrees
+Celsius,
+
+25
+00:01:31,033 --> 00:01:33,737
+64 percent relative humidity, raw soil ADC 613,
+
+26
+00:01:33,737 --> 00:01:36,384
+and a calculated air VPD of 1.261 kilopascals.
+
+27
+00:01:36,384 --> 00:01:39,836
+Because the soil probe was uncalibrated during this capture,
+
+28
+00:01:39,836 --> 00:01:44,151
+the system honestly reports UNCALIBRATED instead of inventing a
+percentage,
+
+29
+00:01:44,151 --> 00:01:48,984
+while supporting two-point dry and moist calibration saved to Uno
+EEPROM and SQLite.
+
+30
+00:01:49,584 --> 00:01:52,348
+Within the Farm Digital Twin and Soil Laboratory,
+
+31
+00:01:52,348 --> 00:01:56,579
+physical observations are bound directly to Zone B Tomatoes and
+Plant T-01.
+
+32
+00:01:56,579 --> 00:02:00,132
+Operators inspect temperature, relative humidity, raw soil ADC,
+
+33
+00:02:00,132 --> 00:02:03,348
+and Tetens air VPD alongside explicit data-source badges.
+
+34
+00:02:03,348 --> 00:02:08,819
+Unmeasured channels such as electrical conductivity and pH are
+strictly displayed as unavailable,
+
+35
+00:02:08,819 --> 00:02:12,486
+cleanly separating recorded physical data, calculated indicators,
+
+36
+00:02:12,486 --> 00:02:13,896
+and simulated farm zones.
+
+37
+00:02:14,496 --> 00:02:18,768
+On Live AI Vision, TerraNexus AI runs a real 8.8-megabyte
+MobileNetV2 ONNX model
+
+38
+00:02:18,768 --> 00:02:21,865
+locally on CPU in roughly two milliseconds per leaf image,
+
+39
+00:02:21,865 --> 00:02:24,428
+supporting both webcam capture and image upload.
+
+40
+00:02:24,428 --> 00:02:28,860
+Running inference on a licensed field tomato leaf yields suspected
+classifications,
+
+41
+00:02:28,860 --> 00:02:33,720
+confidence scores, and a Class Activation Map heatmap highlighting
+the leaf regions driving
+
+42
+00:02:33,720 --> 00:02:38,739
+the prediction. Visual outputs are fused with environmental evidence
+and guarded by confidence
+
+43
+00:02:38,739 --> 00:02:43,652
+and entropy rejection thresholds. Every result is framed as
+preliminary screening to support
+
+44
+00:02:43,652 --> 00:02:47,016
+human inspection, never as a definitive agricultural diagnosis.
+
+45
+00:02:47,616 --> 00:02:51,947
+On Water Intelligence, our constrained linear programming solver —
+built with SciPy HiGHS
+
+46
+00:02:51,947 --> 00:02:56,132
+and aligned with FAO-56 crop coefficients and the UAE National
+Guideline for Efficient
+
+47
+00:02:56,132 --> 00:02:59,489
+Irrigation — allocates limited daily water budgets across farm
+zones.
+
+48
+00:02:59,489 --> 00:03:02,117
+Using a clearly labeled simulated calibrated scenario,
+
+49
+00:03:02,117 --> 00:03:07,518
+the dashboard compares conventional fixed-schedule and unconstrained
+threshold refills against equal splits and
+
+50
+00:03:07,518 --> 00:03:14,039
+priority-weighted optimization under identical assumptions. The
+optimizer eliminates over-application and lowers stress-weighted
+unmet
+
+51
+00:03:14,039 --> 00:03:19,002
+demand within budget, while strictly presenting simulated proposals
+that require human approval rather
+
+52
+00:03:19,002 --> 00:03:21,192
+than claiming unmeasured field water savings.
+
+53
+00:03:21,792 --> 00:03:26,943
+Accessibility matters in the field. TerraNexus AI switches
+seamlessly between English and full
+
+54
+00:03:26,943 --> 00:03:30,449
+Arabic right-to-left layouts, with both Farmer and Expert modes.
+
+55
+00:03:30,449 --> 00:03:33,627
+Operators can ask the AI Agronomist about soil conditions,
+
+56
+00:03:33,627 --> 00:03:39,381
+VPD stress, or irrigation decisions. Deterministic offline responses
+are grounded directly in application
+
+57
+00:03:39,381 --> 00:03:45,024
+measurements and agricultural knowledge, cleanly separated from
+optional local Ollama or cloud language
+
+58
+00:03:45,024 --> 00:03:45,408
+models.
+
+59
+00:03:46,008 --> 00:03:50,832
+Scientific honesty is built directly into the Research and
+Validation dashboard.
+
+60
+00:03:50,832 --> 00:03:54,329
+Judges can inspect all five compiled Arduino Uno sketches,
+
+61
+00:03:54,329 --> 00:03:57,826
+nineteen passing backend tests, and full model provenance:
+
+62
+00:03:57,826 --> 00:04:03,494
+our ONNX classifier is exported from the Apache-2.0 pretrained
+PlantVillage MobileNetV2 model,
+
+63
+00:04:03,494 --> 00:04:05,725
+not trained from scratch by our team.
+
+64
+00:04:05,725 --> 00:04:10,730
+While held-out PlantVillage accuracy reaches 99 percent at two
+milliseconds on CPU,
+
+65
+00:04:10,730 --> 00:04:15,915
+our full audit across 744 in-the-wild PlantDoc field tomato images
+yields 30.1 percent
+
+66
+00:04:15,915 --> 00:04:21,825
+accuracy and 0.21 macro F1, transparently quantifying lab-to-field
+domain shift and motivating our
+
+67
+00:04:21,825 --> 00:04:24,960
+uncertainty rejection and human-approval safeguards.
+
+68
+00:04:25,560 --> 00:04:29,543
+Because each stationary TerraNode uses affordable off-the-shelf
+components,
+
+69
+00:04:29,543 --> 00:04:33,527
+farms can scale monitoring across zones without heavy robotics
+maintenance.
+
+70
+00:04:33,527 --> 00:04:37,722
+Business Intelligence separates measured session logs from projected
+scenarios,
+
+71
+00:04:37,722 --> 00:04:42,184
+while our future roadmap — clearly separated from implemented
+Milestone 3 features —
+
+72
+00:04:42,184 --> 00:04:46,645
+outlines solar-powered wireless nodes, gravimetrically calibrated
+VWC and EC probes,
+
+73
+00:04:46,645 --> 00:04:51,000
+and human-approved drip-valve control alongside our preserved
+TerraScout X1 rover.
+
+74
+00:04:51,600 --> 00:04:56,360
+Finally, we reserve this ending segment for our physical Arduino Uno
+bench recording
+
+75
+00:04:56,360 --> 00:05:01,007
+captured on COM6. TerraNexus AI by Team The Elites — Tatweer
+Hackathon Environment
+
+76
+00:05:01,007 --> 00:05:03,840
+Track. Every drop matters. Every plant understood.

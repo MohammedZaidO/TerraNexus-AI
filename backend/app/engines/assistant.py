@@ -6,7 +6,8 @@ from app.core.config import settings
 from app.engines.crop_suitability import evaluate_crop_suitability
 from app.engines.irrigation import calculate_irrigation_plan
 from app.hal.manager import RobotManager
-from app.models.db_models import FarmZone, PlantInspection, SoilSample, TelemetryRecord
+from app.hal.serial_gateway import uno_gateway
+from app.models.db_models import FarmZone, PlantInspection, SoilSample, TelemetryRecord, UnoSensorReading
 
 
 TRUSTED_SOURCES = [
@@ -51,22 +52,40 @@ def run_assistant_query(
             target_zone = z
             break
 
-    # Tool 1: Read live telemetry
+    # Tool 1: Read live Arduino Uno USB sensors first, then telemetry fallback
+    uno_latest = uno_gateway.get_status().get("latest_reading")
+    latest_uno_db = db.query(UnoSensorReading).order_by(UnoSensorReading.timestamp.desc()).first()
     latest_tel = (
         db.query(TelemetryRecord)
         .filter(TelemetryRecord.operating_mode == manager.mode)
         .order_by(TelemetryRecord.timestamp.desc())
         .first()
     )
+    if uno_latest:
+        sensor_summary = (
+            f"source=real_hardware_uno_usb, moisture={uno_latest.get('soil_moisture_percent')}% "
+            f"(raw={uno_latest.get('soil_moisture_raw')}), temp={uno_latest.get('air_temperature_c')}C, "
+            f"rh={uno_latest.get('air_humidity_percent')}%, vpd={uno_latest.get('air_vpd_kpa')}kPa, quality={uno_latest.get('sensor_quality')}"
+        )
+    elif latest_uno_db:
+        sensor_summary = (
+            f"source=uno_usb_history, moisture={latest_uno_db.soil_moisture_percent}% "
+            f"(raw={latest_uno_db.soil_moisture_raw}), temp={latest_uno_db.air_temperature_c}C, "
+            f"rh={latest_uno_db.air_humidity_percent}%, vpd={latest_uno_db.air_vpd_kpa}kPa"
+        )
+    elif latest_tel:
+        sensor_summary = (
+            f"mode={manager.mode}, moisture={latest_tel.soil_moisture_percent}%, "
+            f"temp={latest_tel.air_temperature_c}C, quality={latest_tel.sensor_quality}"
+        )
+    else:
+        sensor_summary = f"No sensor telemetry available in {manager.mode} mode."
+
     tool_calls.append(
         {
             "tool": "read_current_sensors",
-            "status": "ok" if latest_tel else "no_data",
-            "summary": (
-                f"mode={manager.mode}, moisture={latest_tel.soil_moisture_percent}%, temp={latest_tel.air_temperature_c}C, quality={latest_tel.sensor_quality}"
-                if latest_tel
-                else f"No telemetry available in {manager.mode} mode."
-            ),
+            "status": "ok" if (uno_latest or latest_uno_db or latest_tel) else "no_data",
+            "summary": sensor_summary,
         }
     )
 

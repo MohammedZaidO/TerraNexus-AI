@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Droplets, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { SciPyIrrigationPanel } from "@/components/SciPyIrrigationPanel";
 
 export default function IrrigationPage() {
   const { lang, t, refreshGlobalStatus } = useApp();
@@ -68,6 +69,7 @@ export default function IrrigationPage() {
 
   return (
     <div className="space-y-5">
+      <SciPyIrrigationPanel />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-forest-900 dark:text-sand-50">

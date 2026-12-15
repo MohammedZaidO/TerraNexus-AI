@@ -4,10 +4,16 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import device_router, operator_router, public_router, router
+from app.api.terranode_routes import (
+    terranode_device_router,
+    terranode_operator_router,
+    terranode_router,
+)
 from app.core.auth import authenticate_websocket
 from app.core.config import settings
 from app.core.database import SessionLocal, init_db
 from app.hal.manager import robot_manager
+from app.hal.serial_gateway import uno_gateway
 
 
 @asynccontextmanager
@@ -45,6 +51,9 @@ app.include_router(public_router)
 app.include_router(device_router)
 app.include_router(router)
 app.include_router(operator_router)
+app.include_router(terranode_router)
+app.include_router(terranode_operator_router)
+app.include_router(terranode_device_router)
 
 
 @app.websocket("/ws/telemetry")
@@ -66,6 +75,7 @@ async def websocket_telemetry(websocket: WebSocket):
                         "connected": status.connected,
                         "status": status.model_dump(mode="json"),
                         "telemetry": tel.model_dump(mode="json") if tel else None,
+                        "uno_serial": uno_gateway.get_status(),
                     }
                 )
             finally:

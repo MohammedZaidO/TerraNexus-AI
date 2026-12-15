@@ -17,7 +17,7 @@ import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
 
 export default function CommandCenterPage() {
-  const { lang, t, uiMode, operatingMode, refreshGlobalStatus } = useApp();
+  const { lang, t, uiMode, operatingMode, unoStatus, refreshGlobalStatus } = useApp();
   const [data, setData] = useState<any>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -100,7 +100,13 @@ export default function CommandCenterPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200">
-              <span>{operatingMode === "simulation" ? t("simulatedBadge") : t("physicalBadge")}</span>
+              <span>
+                {unoStatus?.connected
+                  ? `LIVE HARDWARE: TerraNode UNO (${unoStatus.port})`
+                  : operatingMode === "simulation"
+                  ? t("simulatedBadge")
+                  : t("physicalBadge")}
+              </span>
               <span>•</span>
               <span>{uiMode === "farmer" ? t("farmerMode") : t("expertMode")}</span>
             </div>
@@ -109,8 +115,8 @@ export default function CommandCenterPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-sand-200">
               {lang === "ar"
-                ? "مزرعة الظفرة التجريبية — قياسات التربة المعايرة، توصيات الري الآمنة، ومراقبة TerraScout X1."
-                : "Al Dhafra Pilot Farm — calibrated soil sensing, safety-gated irrigation, and TerraScout X1 operations."}
+                ? "مزرعة الظفرة التجريبية — قياسات TerraNode UNO الحية عبر USB، تشخيص أمراض الطماطم بالذكاء الاصطناعي، وتوصيات الري المحدودة."
+                : "Al Dhafra Pilot Farm — live TerraNode UNO USB sensing, CPU ONNX tomato disease intelligence, and safety-gated irrigation proposals."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

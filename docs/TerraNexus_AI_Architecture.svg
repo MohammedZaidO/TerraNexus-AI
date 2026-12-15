@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1F17"/>
+      <stop offset="100%" stop-color="#133326"/>
+    </linearGradient>
+    <linearGradient id="cardGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#184532"/>
+      <stop offset="100%" stop-color="#103224"/>
+    </linearGradient>
+    <linearGradient id="cardGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B2F14"/>
+      <stop offset="100%" stop-color="#28200D"/>
+    </linearGradient>
+    <linearGradient id="cardIndigo" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E294D"/>
+      <stop offset="100%" stop-color="#151D38"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="820" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="56" y="64" fill="#F8FAF8" font-size="30" font-weight="800">TerraNexus AI — Multimodal Agricultural Intelligence Architecture</text>
+  <text x="56" y="94" fill="#94D2BD" font-size="16" font-weight="600">Stationary TerraNode UNO Core + Local CPU ONNX Vision + Environmental Fusion + SciPy Water Optimization  •  Al Dhafra, UAE</text>
+  <rect x="1140" y="38" width="244" height="40" rx="20" fill="#184532" stroke="#4ADE80" stroke-width="1.5"/>
+  <text x="1262" y="63" text-anchor="middle" fill="#DCFCE7" font-size="13" font-weight="700">100% Local • Zero Paid Cloud AI</text>
+
+  <!-- Row 1: Physical Sensing -> Gateway -> Validation -> Digital Twin -->
+  <!-- Box 1 -->
+  <rect x="56" y="136" width="286" height="170" rx="16" fill="url(#cardGreen)" stroke="#34D399" stroke-width="2"/>
+  <text x="76" y="168" fill="#6EE7B7" font-size="12" font-weight="800">LAYER 1 • PHYSICAL SENSING</text>
+  <text x="76" y="194" fill="#FFFFFF" font-size="18" font-weight="800">TerraNode UNO (ATmega328P)</text>
+  <text x="76" y="220" fill="#D1FAE5" font-size="13">• Soil Moisture Probe (A0, 8x ADC avg)</text>
+  <text x="76" y="242" fill="#D1FAE5" font-size="13">• DHT11/DHT22 Temp &amp; RH (D2)</text>
+  <text x="76" y="264" fill="#D1FAE5" font-size="13">• Optional LDR (A1), Relay (D8, boots OFF)</text>
+  <text x="76" y="288" fill="#A7F3D0" font-size="12" font-weight="700">Verified: COM6 @ 115200 baud • 2.0-uno</text>
+
+  <line x1="342" y1="221" x2="392" y2="221" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Box 2 -->
+  <rect x="402" y="136" width="290" height="170" rx="16" fill="url(#cardGreen)" stroke="#34D399" stroke-width="2"/>
+  <text x="422" y="168" fill="#6EE7B7" font-size="12" font-weight="800">LAYER 2 • SERIAL GATEWAY</text>
+  <text x="422" y="194" fill="#FFFFFF" font-size="18" font-weight="800">PySerial Gateway &amp; Validation</text>
+  <text x="422" y="220" fill="#D1FAE5" font-size="13">• NDJSON schema validation &amp; seq dedup</text>
+  <text x="422" y="242" fill="#D1FAE5" font-size="13">• Laptop UTC timestamp &amp; 12s staleness</text>
+  <text x="422" y="264" fill="#D1FAE5" font-size="13">• Explicit null for unmeasured/uncalibrated</text>
+  <text x="422" y="288" fill="#A7F3D0" font-size="12" font-weight="700">SQLite uno_readings • Replay Mode (COM6)</text>
+
+  <line x1="692" y1="221" x2="742" y2="221" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Box 3 -->
+  <rect x="752" y="136" width="290" height="170" rx="16" fill="url(#cardGreen)" stroke="#34D399" stroke-width="2"/>
+  <text x="772" y="168" fill="#6EE7B7" font-size="12" font-weight="800">LAYER 3 • ENVIRONMENTAL ENGINE</text>
+  <text x="772" y="194" fill="#FFFFFF" font-size="18" font-weight="800">VPD, Stress &amp; Digital Twin</text>
+  <text x="772" y="220" fill="#D1FAE5" font-size="13">• Tetens Air VPD (kPa) &amp; stress bands</text>
+  <text x="772" y="242" fill="#D1FAE5" font-size="13">• OLS soil drying-rate trend (%/hr)</text>
+  <text x="772" y="264" fill="#D1FAE5" font-size="13">• Zone B — Tomatoes • Plant T-01 state</text>
+  <text x="772" y="288" fill="#A7F3D0" font-size="12" font-weight="700">Strict Real vs Recorded vs Simulated labels</text>
+
+  <line x1="1042" y1="221" x2="1092" y2="221" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Box 4 -->
+  <rect x="1102" y="136" width="282" height="170" rx="16" fill="url(#cardIndigo)" stroke="#818CF8" stroke-width="2"/>
+  <text x="1122" y="168" fill="#A5B4FC" font-size="12" font-weight="800">LAYER 4 • COMPUTER VISION (CPU)</text>
+  <text x="1122" y="194" fill="#FFFFFF" font-size="18" font-weight="800">ONNX Tomato ML + CAM</text>
+  <text x="1122" y="220" fill="#E0E7FF" font-size="13">• MobileNetV2 (8.8 MB, Apache-2.0)</text>
+  <text x="1122" y="242" fill="#E0E7FF" font-size="13">• Webcam / Upload • ~2.04 ms CPU p50</text>
+  <text x="1122" y="264" fill="#E0E7FF" font-size="13">• Dual-output CAM explainability heatmap</text>
+  <text x="1122" y="288" fill="#C7D2FE" font-size="12" font-weight="700">Uncertainty rejection (&lt;55% or H&gt;0.72)</text>
+
+  <!-- Vertical connectors down to Row 2 -->
+  <line x1="897" y1="306" x2="897" y2="372" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="1243" y1="306" x2="1070" y2="372" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Row 2: Multimodal Fusion -> SciPy Optimization -> Bilingual Farmer Decision Support -->
+  <rect x="56" y="382" width="420" height="176" rx="16" fill="url(#cardGreen)" stroke="#34D399" stroke-width="2"/>
+  <text x="76" y="414" fill="#6EE7B7" font-size="12" font-weight="800">LAYER 5 • BILINGUAL DECISION SUPPORT (EN / AR RTL)</text>
+  <text x="76" y="440" fill="#FFFFFF" font-size="18" font-weight="800">Next.js 15 Dashboard &amp; AI Agronomist</text>
+  <text x="76" y="466" fill="#D1FAE5" font-size="13">• Farmer Mode &amp; Expert Mode + Arabic RTL interface</text>
+  <text x="76" y="488" fill="#D1FAE5" font-size="13">• Deterministic offline agronomist + optional local Ollama/LLM</text>
+  <text x="76" y="510" fill="#D1FAE5" font-size="13">• Research &amp; Validation dashboard (confusion matrix, PlantDoc)</text>
+  <text x="76" y="534" fill="#A7F3D0" font-size="12" font-weight="700">Human-in-the-loop approval • Operator / Viewer RBAC</text>
+
+  <line x1="530" y1="470" x2="486" y2="470" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="536" y="382" width="380" height="176" rx="16" fill="url(#cardGreen)" stroke="#34D399" stroke-width="2"/>
+  <text x="556" y="414" fill="#6EE7B7" font-size="12" font-weight="800">LAYER 6 • PREDICTIVE WATER INTELLIGENCE</text>
+  <text x="556" y="440" fill="#FFFFFF" font-size="18" font-weight="800">SciPy HiGHS LP Optimizer</text>
+  <text x="556" y="466" fill="#D1FAE5" font-size="13">• Multi-zone budget-constrained allocation (FAO-56 Kc)</text>
+  <text x="556" y="488" fill="#D1FAE5" font-size="13">• Compares Fixed, Threshold, Equal &amp; Optimal plans</text>
+  <text x="556" y="510" fill="#D1FAE5" font-size="13">• Proposal-only safety boundary (no auto pump actuation)</text>
+  <text x="556" y="534" fill="#A7F3D0" font-size="12" font-weight="700">UAE National Irrigation Guideline aligned</text>
+
+  <line x1="966" y1="470" x2="926" y2="470" stroke="#4ADE80" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="972" y="382" width="412" height="176" rx="16" fill="url(#cardIndigo)" stroke="#818CF8" stroke-width="2"/>
+  <text x="992" y="414" fill="#A5B4FC" font-size="12" font-weight="800">LAYER 7 • EXPLAINABLE EVIDENCE FUSION</text>
+  <text x="992" y="440" fill="#FFFFFF" font-size="18" font-weight="800">Multimodal Crop Health Engine</text>
+  <text x="992" y="466" fill="#E0E7FF" font-size="13">• Fuses CV top-3 + CAM with Temp, RH, VPD &amp; Soil ADC</text>
+  <text x="992" y="488" fill="#E0E7FF" font-size="13">• Detects visual-environmental conflicts (e.g. arid blight)</text>
+  <text x="992" y="510" fill="#E0E7FF" font-size="13">• Explicit screening disclaimer (non-definitive diagnosis)</text>
+  <text x="992" y="534" fill="#C7D2FE" font-size="12" font-weight="700">Transparent rule-based fusion (not jointly trained)</text>
+
+  <!-- Row 3: Preserved Future Extension & Roadmap -->
+  <rect x="56" y="614" width="644" height="148" rx="16" fill="url(#cardGold)" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="76" y="646" fill="#FDE68A" font-size="12" font-weight="800">OPTIONAL FUTURE MODULE (PRESERVED FOR DEC 19+)</text>
+  <text x="76" y="672" fill="#FFFFFF" font-size="17" font-weight="800">TerraScout X1 Mobile Robotics &amp; Android BLE App</text>
+  <text x="76" y="698" fill="#FEF3C7" font-size="13">• ESP32 DevKit + ESP32-CAM firmware (9/9 Arduino IDE sketches compiled)</text>
+  <text x="76" y="720" fill="#FEF3C7" font-size="13">• Signed Android BLE APK (15 MB) + OpenSCAD CAD/STLs — isolated on /robot</text>
+  <text x="76" y="742" fill="#FCD34D" font-size="12" font-weight="700">Not required for Milestone 3 stationary core • Zero legacy errors in core workflow</text>
+
+  <rect x="740" y="614" width="644" height="148" rx="16" fill="url(#cardGold)" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="760" y="646" fill="#FDE68A" font-size="12" font-weight="800">SCALABLE FIELD DEPLOYMENT ROADMAP (UNIMPLEMENTED FUTURE PHASES)</text>
+  <text x="760" y="672" fill="#FFFFFF" font-size="17" font-weight="800">Multi-Node Solar LoRaWAN / Wi-Fi Mesh &amp; Calibrated Actuation</text>
+  <text x="760" y="698" fill="#FEF3C7" font-size="13">• Solar-powered stationary TerraNode mesh across multi-hectare Al Dhafra zones</text>
+  <text x="760" y="720" fill="#FEF3C7" font-size="13">• Gravimetrically calibrated VWC probes, soil EC salinity &amp; flow-metered drip valves</text>
+  <text x="760" y="742" fill="#FCD34D" font-size="12" font-weight="700">Roadmap features only — clearly separated from verified Milestone 3 capabilities</text>
+
+  <!-- Footer -->
+  <text x="56" y="796" fill="#6EE7B7" font-size="13" font-weight="700">The Elites • Tatweer Hackathon Edition 2 (Environment Track)</text>
+  <text x="1384" y="796" text-anchor="end" fill="#94D2BD" font-size="13" font-weight="600">Every drop matters. Every plant understood.</text>
+</svg>

@@ -1,0 +1,120 @@
+{
+  "evidence_id": "terranexus-com6-physical-evidence-2026-12-15",
+  "label": "RECORDED PHYSICAL HARDWARE SESSION — COM6",
+  "disclaimer": "Recorded physical sensor observations captured on the team leader's Windows laptop over USB serial (COM6, 115200 baud). Replayed through the TerraNexus validation pipeline for reproducible demonstration. Not currently connected live hardware; no timestamps, calibration percentages, or acknowledgments were fabricated.",
+  "hardware_profile": {
+    "device_id": "terranode-uno-01",
+    "board": "Arduino Uno (ATmega328P)",
+    "firmware_sketch": "firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino",
+    "schema_version": "2.0-uno",
+    "port": "COM6",
+    "baudrate": 115200,
+    "assigned_zone_id": "zone-b",
+    "assigned_zone_name": "Zone B — Tomatoes",
+    "assigned_plant_id": "T-01",
+    "sensors_wired": [
+      "Soil moisture analog probe on A0 (uncalibrated raw ADC)",
+      "DHT11/DHT22 temperature & relative humidity sensor on D2"
+    ],
+    "sensors_not_wired": [
+      "LDR (A1 -> null)",
+      "Water level (A2 -> null)",
+      "Soil EC / pH / NPK (not equipped -> null)"
+    ]
+  },
+  "verified_session_summary": {
+    "captured_on": "2026-12-15",
+    "host_os": "Windows 11 laptop",
+    "received_packets": 34,
+    "duplicate_packets": 0,
+    "parse_errors": 0,
+    "reconnects": 0,
+    "observed_freshness_seconds": 1.0,
+    "soil_calibration_status": "UNCALIBRATED",
+    "snapshot_reading": {
+      "soil_moisture_raw": 613,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 26.7,
+      "air_humidity_percent": 64.0,
+      "air_vpd_kpa": 1.261,
+      "sensor_quality": "UNCALIBRATED"
+    }
+  },
+  "recorded_sequential_observations_session_a": [
+    {
+      "sequence_id": 17,
+      "soil_moisture_raw": 591,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 30.1,
+      "air_humidity_percent": 85.0,
+      "air_vpd_kpa": 0.640,
+      "sensor_quality": "UNCALIBRATED"
+    },
+    {
+      "sequence_id": 18,
+      "soil_moisture_raw": 559,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 31.5,
+      "air_humidity_percent": 87.0,
+      "air_vpd_kpa": 0.601,
+      "sensor_quality": "UNCALIBRATED"
+    },
+    {
+      "sequence_id": 19,
+      "soil_moisture_raw": 528,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 32.4,
+      "air_humidity_percent": 88.0,
+      "air_vpd_kpa": 0.584,
+      "sensor_quality": "UNCALIBRATED"
+    },
+    {
+      "sequence_id": 20,
+      "soil_moisture_raw": 605,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 32.5,
+      "air_humidity_percent": 88.0,
+      "air_vpd_kpa": 0.587,
+      "sensor_quality": "UNCALIBRATED"
+    },
+    {
+      "sequence_id": 21,
+      "soil_moisture_raw": 612,
+      "soil_moisture_percent": null,
+      "air_temperature_c": 32.5,
+      "air_humidity_percent": 88.0,
+      "air_vpd_kpa": 0.587,
+      "sensor_quality": "UNCALIBRATED"
+    }
+  ],
+  "recorded_raw_ndjson_capture_session_b": {
+    "boot_ack": {
+      "schema_version": "2.0-uno",
+      "type": "ack",
+      "device_id": "terranode-uno-01",
+      "status": "BOOT",
+      "message": "TERRANODE_UNO_READY",
+      "calibrated": false,
+      "dry_raw": null,
+      "wet_raw": null,
+      "received_at": "2026-12-15T11:34:46.965244+00:00"
+    },
+    "frames": [
+      {"received_at": "2026-12-15T11:34:57+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 4, "uptime_ms": 10008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:34:59+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 5, "uptime_ms": 12508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:02+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 6, "uptime_ms": 15008, "soil_moisture_raw": 613, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:04+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 7, "uptime_ms": 17508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:07+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 8, "uptime_ms": 20008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:09+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 9, "uptime_ms": 22508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 62.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:12+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 10, "uptime_ms": 25008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:14+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 11, "uptime_ms": 27508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:17+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 12, "uptime_ms": 30008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:19+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 13, "uptime_ms": 32508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:22+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 14, "uptime_ms": 35008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:24+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 15, "uptime_ms": 37508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:27+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 16, "uptime_ms": 40008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:29+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 17, "uptime_ms": 42508, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"},
+      {"received_at": "2026-12-15T11:35:32+00:00", "schema_version": "2.0-uno", "device_id": "terranode-uno-01", "sequence_id": 18, "uptime_ms": 45008, "soil_moisture_raw": 612, "soil_moisture_percent": null, "air_temperature_c": 22.6, "air_humidity_percent": 63.0, "light_raw": null, "water_level_raw": null, "sensor_quality": "UNCALIBRATED"}
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
 
 export default function SoilLabPage() {
-  const { lang, t, uiMode } = useApp();
+  const { lang, t, uiMode, unoStatus } = useApp();
   const [zones, setZones] = useState<any[]>([]);
   const [selectedZone, setSelectedZone] = useState("zone-a");
   const [samples, setSamples] = useState<any[]>([]);
@@ -67,9 +67,53 @@ export default function SoilLabPage() {
   };
 
   const chartSamples = [...samples].slice(0, 12).reverse();
+  const unoLatest = unoStatus?.latest_reading;
 
   return (
     <div className="space-y-5">
+      {/* Live TerraNode UNO Physical Soil Strip */}
+      {unoStatus?.connected && unoLatest && (
+        <section className="rounded-2xl border-2 border-emerald-500/60 bg-emerald-50/70 p-4 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/30">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
+              LIVE PHYSICAL SOIL SENSOR — TerraNode UNO ({unoStatus.port}) • Zone {unoStatus.zone_id} / Plant {unoStatus.plant_id}
+            </div>
+            <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              REAL USB DATA • {unoStatus.freshness_seconds ?? 0}s fresh
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 font-mono sm:grid-cols-5">
+            <div className="rounded-xl bg-white/90 p-2.5 dark:bg-graphite-900/80">
+              <div className="text-[10px] uppercase text-graphite-500">Soil Raw ADC</div>
+              <div className="text-base font-extrabold">{unoLatest.soil_moisture_raw ?? "null"}</div>
+            </div>
+            <div className="rounded-xl bg-white/90 p-2.5 dark:bg-graphite-900/80">
+              <div className="text-[10px] uppercase text-graphite-500">Relative Moisture</div>
+              <div className="text-base font-extrabold">
+                {unoLatest.soil_moisture_percent != null ? `${unoLatest.soil_moisture_percent}%` : "Uncalibrated"}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/90 p-2.5 dark:bg-graphite-900/80">
+              <div className="text-[10px] uppercase text-graphite-500">Air Temp / RH</div>
+              <div className="text-base font-extrabold">
+                {unoLatest.air_temperature_c != null ? `${unoLatest.air_temperature_c}°C` : "null"} /{" "}
+                {unoLatest.air_humidity_percent != null ? `${unoLatest.air_humidity_percent}%` : "null"}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/90 p-2.5 dark:bg-graphite-900/80">
+              <div className="text-[10px] uppercase text-graphite-500">Air VPD</div>
+              <div className="text-base font-extrabold">
+                {unoLatest.air_vpd_kpa != null ? `${unoLatest.air_vpd_kpa} kPa` : "null"}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/90 p-2.5 dark:bg-graphite-900/80">
+              <div className="text-[10px] uppercase text-graphite-500">EC / pH / NPK</div>
+              <div className="text-xs font-bold text-graphite-500">null (Not Measured)</div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-forest-900 dark:text-sand-50">

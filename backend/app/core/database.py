@@ -2,7 +2,7 @@ import json
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from app.core.config import settings
-from app.models.db_models import Base, FarmZone, SensorCalibration
+from app.models.db_models import Base, FarmZone, PlantEntity, SensorCalibration
 
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 engine = create_engine(settings.database_url, connect_args=connect_args, future=True)
@@ -114,6 +114,30 @@ def init_db() -> None:
                     notes="Two-point air-dry (3200) to water-saturated (1200) capacitive ADC calibration.",
                 )
             )
+        default_plants = [
+            ("T-01", "Tomato Plant T-01 (Primary Uno Node)", "نبتة طماطم T-01 (عقدة أردوينو الرئيسية)", "zone-b", "terranode-uno-01", 1, 1),
+            ("T-02", "Tomato Plant T-02 (Greenhouse Row 1)", "نبتة طماطم T-02 (الصف 1)", "zone-b", None, 1, 2),
+            ("T-03", "Tomato Plant T-03 (Greenhouse Row 1)", "نبتة طماطم T-03 (الصف 1)", "zone-b", None, 1, 3),
+            ("T-04", "Tomato Plant T-04 (Greenhouse Row 2)", "نبتة طماطم T-04 (الصف 2)", "zone-b", None, 2, 1),
+            ("C-01", "Cucumber Plant C-01 (Drip Row 1)", "نبتة خيار C-01 (الصف 1)", "zone-c", None, 1, 1),
+            ("P-01", "Sweet Pepper P-01 (Shade House)", "نبتة فلفل حلو P-01 (البيت المظلل)", "zone-d", None, 1, 1),
+        ]
+        for pid, len_name, lar_name, zid, dev_id, row_i, col_i in default_plants:
+            if not db.query(PlantEntity).filter(PlantEntity.plant_id == pid).first():
+                db.add(
+                    PlantEntity(
+                        plant_id=pid,
+                        label_en=len_name,
+                        label_ar=lar_name,
+                        crop_type="tomato" if pid.startswith("T-") else ("cucumber" if pid.startswith("C-") else "pepper"),
+                        growth_stage="fruiting",
+                        zone_id=zid,
+                        sensor_device_id=dev_id,
+                        location_source="manual_prototype_assignment",
+                        row_index=row_i,
+                        col_index=col_i,
+                    )
+                )
         db.commit()
     finally:
         db.close()

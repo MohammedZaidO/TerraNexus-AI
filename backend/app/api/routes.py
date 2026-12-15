@@ -27,6 +27,7 @@ from app.engines.irrigation import calculate_irrigation_plan
 from app.engines.plant_vision import analyze_plant_image
 from app.engines.soil import analyze_soil_sample, calibrate_moisture
 from app.hal.manager import robot_manager
+from app.hal.serial_gateway import uno_gateway
 from app.models.db_models import (
     CommandAudit,
     FarmZone,
@@ -37,6 +38,7 @@ from app.models.db_models import (
     SoilSample,
     TelemetryRecord,
     TreatmentMission,
+    UnoSensorReading,
 )
 from app.schemas.protocol import CommandAction, CommandMessage, OperatingMode, TelemetryMessage
 
@@ -188,11 +190,38 @@ def health(db: Session = Depends(get_db)) -> dict[str, Any]:
 @router.get("/zones")
 def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     zones = db.query(FarmZone).order_by(FarmZone.id.asc()).all()
+    uno_st = uno_gateway.get_status()
+    uno_connected = bool(uno_st.get("connected"))
+    uno_replay = bool(uno_st.get("is_replay"))
+    uno_latest = uno_st.get("latest_reading")
+    uno_zone = uno_st.get("zone_id")
+
     out = []
     for z in zones:
         moisture, ec, source = _zone_latest_moisture(db, z)
+        uno_live = False
+        soil_raw = None
+        air_temp = None
+        air_rh = None
+        air_vpd = None
+        sensor_quality = None
+
+        if (uno_connected or uno_replay) and uno_latest and z.id == uno_zone:
+            uno_live = uno_connected
+            source = "real_hardware_uno_usb" if uno_connected else "recorded_physical_hardware_com6"
+            soil_raw = uno_latest.get("soil_moisture_raw")
+            air_temp = uno_latest.get("air_temperature_c")
+            air_rh = uno_latest.get("air_humidity_percent")
+            air_vpd = uno_latest.get("air_vpd_kpa")
+            sensor_quality = uno_latest.get("sensor_quality")
+            if uno_latest.get("soil_moisture_percent") is not None:
+                moisture = uno_latest["soil_moisture_percent"]
+            else:
+                moisture = None
+            ec = None  # Arduino Uno node does not have an EC probe; never fabricate
+
         if moisture is None:
-            condition = "UNAVAILABLE"
+            condition = "UNCALIBRATED" if (uno_live or (uno_replay and z.id == uno_zone)) else "UNAVAILABLE"
         elif moisture < z.target_moisture_min:
             condition = "DRY"
         elif moisture > z.target_moisture_max:
@@ -220,6 +249,12 @@ def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
                 "current_moisture_percent": moisture,
                 "current_ec_ms_cm": ec,
                 "data_source": source,
+                "uno_live": uno_live,
+                "soil_moisture_raw": soil_raw,
+                "air_temperature_c": air_temp,
+                "air_humidity_percent": air_rh,
+                "air_vpd_kpa": air_vpd,
+                "sensor_quality": sensor_quality,
                 "condition": condition,
             }
         )
@@ -230,6 +265,10 @@ def list_zones(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
 def dashboard_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
     status = robot_manager.active_adapter.get_status()
     diagnostics = robot_manager.active_adapter.get_diagnostics()
+    uno_st = uno_gateway.get_status()
+    uno_connected = bool(uno_st.get("connected"))
+    uno_replay = bool(uno_st.get("is_replay"))
+    uno_latest = uno_st.get("latest_reading")
     latest_tel = (
         db.query(TelemetryRecord)
         .filter(
@@ -265,14 +304,14 @@ def dashboard_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
                 "detail_ar": "جميع المحركات والمضخات متوقفة حتى إعادة الضبط اليدوي.",
             }
         )
-    if not status.connected:
+    if not status.connected and not uno_connected and not uno_replay:
         alerts.append(
             {
                 "severity": "CRITICAL",
                 "code": "ROBOT_OFFLINE",
-                "title_en": f"TerraScout X1 Offline ({robot_manager.mode} mode)",
-                "title_ar": f"الروبوت TerraScout X1 غير متصل (وضع {robot_manager.mode})",
-                "detail_en": "No live telemetry received. System does not fall back to simulated data.",
+                "title_en": f"Hardware Offline ({robot_manager.mode} mode)",
+                "title_ar": f"الأجهزة غير متصلة (وضع {robot_manager.mode})",
+                "detail_en": "No live USB Uno or TerraScout telemetry received. System does not fall back to simulated data.",
                 "detail_ar": "لا توجد بيانات حية. النظام لا ينتقل تلقائياً للبيانات المحاكاة.",
             }
         )
@@ -330,35 +369,69 @@ def dashboard_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
         }
     )
 
+    live_uno_telemetry = (
+        {
+            "timestamp": uno_latest.get("received_at"),
+            "sequence_id": uno_latest.get("sequence_id"),
+            "data_source": "real_hardware_uno_usb",
+            "operating_mode": "physical",
+            "battery_percent": None,
+            "battery_voltage": None,
+            "soil_moisture_raw": uno_latest.get("soil_moisture_raw"),
+            "soil_moisture_percent": uno_latest.get("soil_moisture_percent"),
+            "air_temperature_c": uno_latest.get("air_temperature_c"),
+            "air_humidity_percent": uno_latest.get("air_humidity_percent"),
+            "air_vpd_kpa": uno_latest.get("air_vpd_kpa"),
+            "soil_temperature_c": None,
+            "ec_ms_cm": None,
+            "ph": None,
+            "obstacle_distance_cm": None,
+            "local_x_m": None,
+            "local_y_m": None,
+            "zone_id": uno_latest.get("zone_id"),
+            "plant_id": uno_latest.get("plant_id"),
+            "pump_state": "OFF",
+            "emergency_stop": False,
+            "sensor_quality": uno_latest.get("sensor_quality"),
+        }
+        if uno_connected and uno_latest
+        else None
+    )
+
     return {
         "operating_mode": robot_manager.mode,
         "robot_status": status.model_dump(mode="json"),
+        "uno_serial": uno_st,
         "diagnostics": diagnostics,
         "latest_telemetry": (
-            {
-                "timestamp": latest_tel.timestamp.isoformat(),
-                "sequence_id": latest_tel.sequence_id,
-                "data_source": latest_tel.data_source,
-                "operating_mode": latest_tel.operating_mode,
-                "battery_percent": latest_tel.battery_percent,
-                "battery_voltage": latest_tel.battery_voltage,
-                "soil_moisture_raw": latest_tel.soil_moisture_raw,
-                "soil_moisture_percent": latest_tel.soil_moisture_percent,
-                "air_temperature_c": latest_tel.air_temperature_c,
-                "air_humidity_percent": latest_tel.air_humidity_percent,
-                "soil_temperature_c": latest_tel.soil_temperature_c,
-                "ec_ms_cm": latest_tel.ec_ms_cm,
-                "ph": latest_tel.ph,
-                "obstacle_distance_cm": latest_tel.obstacle_distance_cm,
-                "local_x_m": latest_tel.local_x_m,
-                "local_y_m": latest_tel.local_y_m,
-                "zone_id": latest_tel.zone_id,
-                "pump_state": latest_tel.pump_state,
-                "emergency_stop": latest_tel.emergency_stop,
-                "sensor_quality": latest_tel.sensor_quality,
-            }
-            if latest_tel and status.connected
-            else None
+            live_uno_telemetry
+            if live_uno_telemetry is not None
+            else (
+                {
+                    "timestamp": latest_tel.timestamp.isoformat(),
+                    "sequence_id": latest_tel.sequence_id,
+                    "data_source": latest_tel.data_source,
+                    "operating_mode": latest_tel.operating_mode,
+                    "battery_percent": latest_tel.battery_percent,
+                    "battery_voltage": latest_tel.battery_voltage,
+                    "soil_moisture_raw": latest_tel.soil_moisture_raw,
+                    "soil_moisture_percent": latest_tel.soil_moisture_percent,
+                    "air_temperature_c": latest_tel.air_temperature_c,
+                    "air_humidity_percent": latest_tel.air_humidity_percent,
+                    "soil_temperature_c": latest_tel.soil_temperature_c,
+                    "ec_ms_cm": latest_tel.ec_ms_cm,
+                    "ph": latest_tel.ph,
+                    "obstacle_distance_cm": latest_tel.obstacle_distance_cm,
+                    "local_x_m": latest_tel.local_x_m,
+                    "local_y_m": latest_tel.local_y_m,
+                    "zone_id": latest_tel.zone_id,
+                    "pump_state": latest_tel.pump_state,
+                    "emergency_stop": latest_tel.emergency_stop,
+                    "sensor_quality": latest_tel.sensor_quality,
+                }
+                if latest_tel and status.connected
+                else None
+            )
         ),
         "zones": zones,
         "alerts": alerts,
@@ -1417,12 +1490,18 @@ def business_intelligence(
     total_annual_benefit_aed = round(annual_water_cost_saved_aed + labor_saved_aed, 1)
     payback_months = round((hardware_capex_aed / max(1.0, total_annual_benefit_aed)) * 12.0, 1)
 
+    uno_readings_count = db.query(UnoSensorReading).count()
+    uno_live_st = uno_gateway.get_status()
+
     return {
         "measured_outcomes": {
             "label": "Measured from platform logs (active session / database)",
             "total_water_delivered_liters": measured_water_l,
             "total_water_expected_liters": expected_water_l,
             "soil_samples_collected": len(samples),
+            "uno_hardware_readings_logged": uno_readings_count,
+            "uno_live_connected": bool(uno_live_st.get("connected")),
+            "uno_port": uno_live_st.get("port"),
             "plant_inspections_completed": len(inspections),
             "irrigation_missions_completed": len(completed_irrig),
             "command_completion_rate_pct": completion_rate,
