@@ -10,7 +10,15 @@ export function getApiBase(): string {
 }
 
 export function isVercelDemoMode(): boolean {
-  return IS_VERCEL_DEMO;
+  if (IS_VERCEL_DEMO) return true;
+  if (typeof window !== "undefined" && !API_BASE) {
+    const h = window.location.hostname.toLowerCase();
+    // Strictly allow only the official public Vercel demo hosts (never localhost, LAN, or private backend-connected deployments).
+    if (h === "terra-nexus-ai.vercel.app" || (h.startsWith("terra-nexus-ai-") && h.endsWith(".vercel.app"))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function setInMemoryAuthToken(token: string | null): void {
@@ -18,7 +26,7 @@ export function setInMemoryAuthToken(token: string | null): void {
 }
 
 export async function apiFetch<T = any>(path: string, init?: RequestInit): Promise<T> {
-  if (IS_VERCEL_DEMO) {
+  if (isVercelDemoMode()) {
     return handleVercelDemoApi<T>(path, init);
   }
   const res = await fetch(`${API_BASE}${path}`, {
