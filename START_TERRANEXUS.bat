@@ -26,10 +26,10 @@ if not exist "backend\.env" (
 )
 
 echo [1/2] Launching FastAPI Backend + PySerial Gateway + CPU ONNX ML on http://127.0.0.1:8000 ...
-start "TerraNexus Backend (Port 8000)" cmd /k "cd /d ""%~dp0backend"" && ""%~dp0backend\.venv\Scripts\uvicorn.exe"" app.main:app --host 127.0.0.1 --port 8000"
+start "TerraNexus Backend (Port 8000)" /D "%~dp0backend" cmd /k ".venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000"
 
 echo [2/2] Launching Next.js Dashboard on http://localhost:3000 ...
-start "TerraNexus Frontend (Port 3000)" cmd /k "cd /d ""%~dp0frontend"" && npm run start -- -H 127.0.0.1 -p 3000"
+start "TerraNexus Frontend (Port 3000)" /D "%~dp0frontend" cmd /k "npm run start -- -H 127.0.0.1 -p 3000"
 
 echo.
 echo Waiting 5 seconds for servers to initialize...
