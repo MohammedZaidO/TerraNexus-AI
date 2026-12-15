@@ -105,8 +105,11 @@ def add_header_overlay(src_path: Path, out_path: Path, scene_tag: str, caption: 
     # Top sleek floating bar (semi-transparent dark forest)
     draw.rectangle([(0, 0), (1920, 62)], fill=(10, 28, 21, 225))
     draw.rectangle([(0, 62), (1920, 65)], fill=(52, 211, 153, 255))
-    draw.text((34, 16), scene_tag, fill=(110, 231, 183, 255), font=_font(FONT_BOLD, 22))
-    draw.text((350, 16), caption, fill=(248, 250, 248, 255), font=_font(FONT_REG, 22))
+    tag_font = _font(FONT_BOLD, 22)
+    draw.text((34, 16), scene_tag, fill=(110, 231, 183, 255), font=tag_font)
+    tag_bbox = draw.textbbox((34, 16), scene_tag, font=tag_font)
+    cap_x = max(360, tag_bbox[2] + 28)
+    draw.text((cap_x, 16), caption, fill=(248, 250, 248, 255), font=_font(FONT_REG, 21))
     if badge_text:
         draw.rounded_rectangle([(1340, 12), (1890, 50)], radius=16, fill=(*badge_color, 245))
         draw.text((1615, 20), badge_text, anchor="ma", fill=(255, 255, 255, 255), font=_font(FONT_BOLD, 18))
@@ -430,8 +433,8 @@ async def main() -> None:
     final_mp4 = VIDEO_DIR / "TerraNexus_AI_Milestone3_Demo_1080p.mp4"
     # Burn clean crisp subtitles with dark rounded-box readability
     sub_style = (
-        "FontName=DejaVu Sans,FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H000A1C15,"
-        "BackColour=&HA00A1C15,BorderStyle=4,Outline=1,Shadow=0,MarginV=26,Alignment=2"
+        "FontName=DejaVu Sans,FontSize=12,PrimaryColour=&H00FFFFFF,OutlineColour=&H000A1C15,"
+        "BackColour=&HB40A1C15,BorderStyle=4,Outline=1,Shadow=0,MarginV=16,Alignment=2"
     )
     subprocess.check_call(
         [
