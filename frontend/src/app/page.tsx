@@ -1,0 +1,430 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Bot,
+  CheckCircle2,
+  Download,
+  Droplets,
+  FlaskConical,
+  Leaf,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
+import { apiFetch, fmtVal } from "@/lib/api";
+import { useApp } from "@/components/AppContext";
+
+export default function CommandCenterPage() {
+  const { lang, t, uiMode, operatingMode, refreshGlobalStatus } = useApp();
+  const [data, setData] = useState<any>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiFetch("/api/dashboard/summary");
+      setData(res);
+    } catch {
+      // handled by global banner
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const id = setInterval(load, 5000);
+    return () => clearInterval(id);
+  }, [load, operatingMode]);
+
+  const quickSample = async (zoneId: string) => {
+    setBusy(`sample-${zoneId}`);
+    setToast(null);
+    try {
+      const res = await apiFetch("/api/soil/sample", {
+        method: "POST",
+        body: JSON.stringify({ zone_id: zoneId }),
+      });
+      setToast(
+        lang === "ar"
+          ? `تم أخذ العينة ${res.sample.sample_id} (${res.sample.moisture_calibrated}%)`
+          : `Collected sample ${res.sample.sample_id} (${res.sample.moisture_calibrated}% calibrated moisture)`
+      );
+      await load();
+      await refreshGlobalStatus();
+    } catch (e: any) {
+      setToast(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const quickApproveIrrigate = async (zoneId: string) => {
+    setBusy(`irr-${zoneId}`);
+    setToast(null);
+    try {
+      const apr = await apiFetch("/api/irrigation/approve", {
+        method: "POST",
+        body: JSON.stringify({ zone_id: zoneId, approved_by: "Command Center Operator" }),
+      });
+      const exe = await apiFetch(`/api/irrigation/execute/${apr.approval_id}`, { method: "POST" });
+      setToast(
+        lang === "ar"
+          ? `تم تنفيذ الري (${exe.approval.measured_volume_l} لتر) — الحالة: ${exe.ack.status}`
+          : `Irrigation executed (${exe.approval.measured_volume_l} L delivered) — Ack: ${exe.ack.status}`
+      );
+      await load();
+      await refreshGlobalStatus();
+    } catch (e: any) {
+      setToast(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (!data) {
+    return (
+      <div className="flex h-64 items-center justify-center text-sm text-graphite-700 dark:text-sand-300">
+        Loading TerraNexus AI Command Center...
+      </div>
+    );
+  }
+
+  const tel = data.latest_telemetry;
+  const kpis = data.kpis;
+
+  return (
+    <div className="space-y-5">
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest-900 via-forest-800 to-graphite-900 p-5 text-sand-50 shadow-md sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200">
+              <span>{operatingMode === "simulation" ? t("simulatedBadge") : t("physicalBadge")}</span>
+              <span>•</span>
+              <span>{uiMode === "farmer" ? t("farmerMode") : t("expertMode")}</span>
+            </div>
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {t("dailyStatus")}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-sand-200">
+              {lang === "ar"
+                ? "مزرعة الظفرة التجريبية — قياسات التربة المعايرة، توصيات الري الآمنة، ومراقبة TerraScout X1."
+                : "Al Dhafra Pilot Farm — calibrated soil sensing, safety-gated irrigation, and TerraScout X1 operations."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={load}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/25"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {lang === "ar" ? "تحديث" : "Refresh"}
+            </button>
+            {uiMode === "expert" && (
+              <>
+                <a
+                  href="/api/reports/export?format=json"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sand-100 px-3.5 py-2 text-xs font-bold text-forest-900 hover:bg-sand-200"
+                >
+                  <Download className="h-4 w-4" />
+                  {t("exportJson")}
+                </a>
+                <a
+                  href="/api/reports/export?format=csv"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sand-200/90 px-3.5 py-2 text-xs font-bold text-forest-900 hover:bg-sand-300"
+                >
+                  <Download className="h-4 w-4" />
+                  {t("exportCsv")}
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {toast && (
+        <div
+          data-testid="command-toast"
+          className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* KPI Strip */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="card-industrial">
+          <div className="flex items-center justify-between text-xs font-semibold text-graphite-700 dark:text-sand-300">
+            <span>{t("waterDelivered")}</span>
+            <Droplets className="h-4 w-4 text-forest-500" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-forest-900 dark:text-sand-50">
+            {kpis.total_water_delivered_l} L
+          </div>
+          <div className="mt-1 text-[11px] text-graphite-700 dark:text-sand-400">
+            {kpis.completed_irrigations_count} {lang === "ar" ? "دورات ري مكتملة" : "completed pulses"}
+          </div>
+        </div>
+
+        <div className="card-industrial">
+          <div className="flex items-center justify-between text-xs font-semibold text-graphite-700 dark:text-sand-300">
+            <span>{t("soilSamples")}</span>
+            <FlaskConical className="h-4 w-4 text-amber-600" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-forest-900 dark:text-sand-50">
+            {kpis.soil_samples_count}
+          </div>
+          <div className="mt-1 text-[11px] text-graphite-700 dark:text-sand-400">
+            {lang === "ar" ? "عينات تربة موثقة" : "calibrated lab records"}
+          </div>
+        </div>
+
+        <div className="card-industrial">
+          <div className="flex items-center justify-between text-xs font-semibold text-graphite-700 dark:text-sand-300">
+            <span>{t("plantInspections")}</span>
+            <Leaf className="h-4 w-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-forest-900 dark:text-sand-50">
+            {kpis.plant_inspections_count}
+          </div>
+          <div className="mt-1 text-[11px] text-graphite-700 dark:text-sand-400">
+            {lang === "ar" ? "فحوصات بصرية OpenCV" : "OpenCV visual screenings"}
+          </div>
+        </div>
+
+        <div className="card-industrial">
+          <div className="flex items-center justify-between text-xs font-semibold text-graphite-700 dark:text-sand-300">
+            <span>{t("robotStatus")}</span>
+            <Bot className="h-4 w-4 text-forest-700 dark:text-emerald-400" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-forest-900 dark:text-sand-50">
+            {data.robot_status.connected
+              ? fmtVal(tel?.battery_percent, "%", "Online")
+              : t("offline")}
+          </div>
+          <div className="mt-1 text-[11px] text-graphite-700 dark:text-sand-400">
+            {tel?.zone_id ? `${lang === "ar" ? "المنطقة:" : "Zone:"} ${tel.zone_id}` : operatingMode}
+          </div>
+        </div>
+      </section>
+
+      {/* Farmer Quick Touch Controls vs Expert Live Telemetry */}
+      {uiMode === "farmer" ? (
+        <section className="grid gap-4 md:grid-cols-2">
+          <div className="card-industrial space-y-3">
+            <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+              {t("recommendedActions")}
+            </h2>
+            {data.recommendations.map((rec: any, i: number) => (
+              <div
+                key={i}
+                className="rounded-xl border border-sand-300 bg-sand-50 p-4 dark:border-graphite-700 dark:bg-graphite-800"
+              >
+                <div className="text-sm font-bold text-forest-900 dark:text-sand-50">
+                  {lang === "ar" ? rec.title_ar : rec.title_en}
+                </div>
+                <p className="mt-1 text-xs text-graphite-700 dark:text-sand-300">
+                  {lang === "ar" ? rec.reason_ar : rec.reason_en}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {rec.action_type === "IRRIGATION" ? (
+                    <button
+                      onClick={() => quickApproveIrrigate(rec.zone_id)}
+                      disabled={busy !== null}
+                      data-testid="farmer-quick-irrigate-btn"
+                      className="rounded-xl bg-forest-800 px-4 py-2.5 text-sm font-bold text-sand-50 hover:bg-forest-700 disabled:opacity-50"
+                    >
+                      {busy === `irr-${rec.zone_id}` ? "..." : t("approveIrrigation")}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => quickSample(rec.zone_id)}
+                      disabled={busy !== null}
+                      data-testid="farmer-quick-sample-btn"
+                      className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                    >
+                      {busy === `sample-${rec.zone_id}` ? "..." : t("collectSample")}
+                    </button>
+                  )}
+                  <Link
+                    href="/assistant"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sand-300 bg-white px-4 py-2.5 text-sm font-semibold text-forest-800 hover:bg-sand-200 dark:border-graphite-700 dark:bg-graphite-900 dark:text-sand-100"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    {t("navAssistant")}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="card-industrial space-y-3">
+            <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+              {t("activeAlerts")} ({data.alerts.length})
+            </h2>
+            {data.alerts.length === 0 ? (
+              <p className="text-sm text-emerald-700 dark:text-emerald-300">
+                {lang === "ar" ? "جميع المناطق ضمن النطاق الآمن." : "All monitored zones are within safe operating thresholds."}
+              </p>
+            ) : (
+              data.alerts.slice(0, 4).map((a: any, idx: number) => (
+                <div
+                  key={idx}
+                  className={`rounded-xl border p-3.5 text-sm ${
+                    a.severity === "CRITICAL"
+                      ? "border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/50 dark:text-red-200"
+                      : "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-bold">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    <span>{lang === "ar" ? a.title_ar : a.title_en}</span>
+                  </div>
+                  <p className="mt-1 text-xs opacity-90">
+                    {lang === "ar" ? a.detail_ar : a.detail_en}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className="card-industrial">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+              {lang === "ar" ? "القياس الحي عن بُعد (بروتوكول v1.0)" : "Live Telemetry Frame (Protocol v1.0)"}
+            </h2>
+            <span className="font-mono text-xs text-graphite-700 dark:text-sand-300">
+              quality={tel?.sensor_quality ?? "UNAVAILABLE"} • source={tel?.data_source ?? "unavailable"}
+            </span>
+          </div>
+          {tel ? (
+            <div className="mt-3 grid grid-cols-2 gap-2.5 font-mono text-xs sm:grid-cols-4 lg:grid-cols-6">
+              {[
+                ["Moisture (Cal)", fmtVal(tel.soil_moisture_percent, "%")],
+                ["Moisture (Raw)", fmtVal(tel.soil_moisture_raw, " ADC")],
+                ["Soil Temp", fmtVal(tel.soil_temperature_c, " °C")],
+                ["Air Temp", fmtVal(tel.air_temperature_c, " °C")],
+                ["Water EC", fmtVal(tel.ec_ms_cm, " mS/cm")],
+                ["Soil pH", fmtVal(tel.ph, "", t("unavailable"))],
+              ].map(([label, val]) => (
+                <div
+                  key={label}
+                  className="rounded-xl border border-sand-200 bg-sand-50 p-2.5 dark:border-graphite-700 dark:bg-graphite-800"
+                >
+                  <div className="text-[10px] uppercase text-graphite-700 dark:text-sand-400">{label}</div>
+                  <div className="mt-1 text-sm font-bold text-forest-900 dark:text-sand-50">{val}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-red-700 dark:text-red-300">
+              {t("noFallbackNotice")}
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Farm Zones Overview */}
+      <section className="card-industrial">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+            {t("soilCondition")}
+          </h2>
+          <Link href="/twin" className="text-xs font-bold text-forest-700 hover:underline dark:text-emerald-300">
+            {t("navTwin")} →
+          </Link>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {data.zones.map((z: any) => (
+            <div
+              key={z.id}
+              className="rounded-xl border border-sand-300 bg-sand-50/70 p-3.5 dark:border-graphite-700 dark:bg-graphite-800/70"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-sm font-bold text-forest-900 dark:text-sand-50">
+                  {lang === "ar" ? z.name_ar : z.name_en}
+                </div>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    z.condition === "DRY"
+                      ? "bg-terracotta-500/15 text-terracotta-600 dark:text-orange-300"
+                      : z.condition === "OPTIMAL"
+                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                      : z.condition === "WET"
+                      ? "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300"
+                      : "bg-sand-200 text-graphite-700 dark:bg-graphite-700 dark:text-sand-300"
+                  }`}
+                >
+                  {z.condition}
+                </span>
+              </div>
+              <div className="mt-2 font-mono text-xl font-extrabold text-forest-800 dark:text-emerald-300">
+                {fmtVal(z.current_moisture_percent, "%", t("unavailable"))}
+              </div>
+              <div className="mt-1 text-[11px] text-graphite-700 dark:text-sand-400">
+                {lang === "ar" ? "المستهدف:" : "Target:"} {z.target_moisture_min}–{z.target_moisture_max}% • EC{" "}
+                {fmtVal(z.current_ec_ms_cm, " mS/cm")}
+              </div>
+              <div className="mt-3 flex gap-1.5">
+                <button
+                  onClick={() => quickSample(z.id)}
+                  disabled={busy !== null}
+                  className="flex-1 rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-xs font-semibold text-forest-900 hover:bg-sand-200 dark:border-graphite-600 dark:bg-graphite-900 dark:text-sand-100"
+                >
+                  {t("collectSample")}
+                </button>
+                <Link
+                  href={`/irrigation?zone=${z.id}`}
+                  className="rounded-lg bg-forest-800 px-2.5 py-1.5 text-xs font-semibold text-sand-50 hover:bg-forest-700"
+                >
+                  {t("navIrrigation")}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Mission History */}
+      <section className="card-industrial">
+        <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+          {t("recentMissions")}
+        </h2>
+        <div className="mt-3 divide-y divide-sand-200 dark:divide-graphite-800" data-testid="mission-history-list">
+          {data.recent_events.length === 0 ? (
+            <p className="py-3 text-xs text-graphite-700 dark:text-sand-400">
+              {lang === "ar" ? "لا توجد أحداث مسجلة بعد." : "No mission events logged yet."}
+            </p>
+          ) : (
+            data.recent_events.map((ev: any) => (
+              <div key={ev.event_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      ev.severity === "CRITICAL"
+                        ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                        : ev.severity === "WARNING"
+                        ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                        : "bg-forest-100 text-forest-800 dark:bg-forest-900 dark:text-emerald-300"
+                    }`}
+                  >
+                    {ev.event_type}
+                  </span>
+                  <span className="font-medium text-graphite-900 dark:text-sand-100">
+                    {lang === "ar" ? ev.message_ar : ev.message_en}
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-graphite-700 dark:text-sand-400">
+                  {new Date(ev.timestamp).toLocaleTimeString()}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

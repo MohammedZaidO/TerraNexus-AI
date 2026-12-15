@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://terranexus.ai/contracts/robot-protocol-v1.json",
+  "title": "TerraNexus AI Robot Communication Protocol v1.0",
+  "description": "Shared hardware and simulator communication contract for TerraScout X1 and TerraNexus AI.",
+  "protocol_version": "1.0",
+  "mqtt": {
+    "topic_prefix": "terranexus/v1/robots",
+    "topics": {
+      "telemetry": {
+        "pattern": "terranexus/v1/robots/{robot_id}/telemetry",
+        "qos": 0,
+        "retain": false,
+        "direction": "robot_to_server"
+      },
+      "commands": {
+        "pattern": "terranexus/v1/robots/{robot_id}/commands",
+        "qos": 1,
+        "retain": false,
+        "direction": "server_to_robot",
+        "safety_rule": "NEVER retain movement (MOVE, SET_SPEED, SET_SERVO) or pump (PUMP_ON) commands."
+      },
+      "acks": {
+        "pattern": "terranexus/v1/robots/{robot_id}/acks",
+        "qos": 1,
+        "retain": false,
+        "direction": "robot_to_server"
+      },
+      "events": {
+        "pattern": "terranexus/v1/robots/{robot_id}/events",
+        "qos": 1,
+        "retain": false,
+        "direction": "robot_to_server"
+      },
+      "status": {
+        "pattern": "terranexus/v1/robots/{robot_id}/status",
+        "qos": 1,
+        "retain": true,
+        "direction": "robot_to_server",
+        "lwt_supported": true
+      }
+    }
+  },
+  "reliability": {
+    "command_timeout_seconds": 15,
+    "movement_deadman_timeout_seconds": 2.0,
+    "max_retries": 2,
+    "retry_backoff_ms": [500, 1500],
+    "non_retriable_actions": ["MOVE", "PUMP_ON", "SAMPLE_SOIL"],
+    "deduplication": {
+      "commands": "Deduplicate by command_id (UUIDv4) within a 10-minute sliding window.",
+      "telemetry": "Deduplicate by (robot_id, sequence_id); drop or flag out-of-order delayed frames older than 30 seconds."
+    },
+    "stale_telemetry_threshold_seconds": 30,
+    "missing_value_policy": "Unavailable or unmeasured sensor values MUST be encoded as JSON null. Never substitute 0 or fabricated estimates."
+  },
+  "$defs": {
+    "DataSource": {
+      "type": "string",
+      "enum": ["physical_sensor", "simulated", "manual_entry"]
+    },
+    "OperatingMode": {
+      "type": "string",
+      "enum": ["simulation", "physical"]
+    },
+    "PumpState": {
+      "type": "string",
+      "enum": ["OFF", "ON", "FAULT", "UNKNOWN"]
+    },
+    "SensorQuality": {
+      "type": "string",
+      "enum": ["GOOD", "DEGRADED", "STALE", "FAULT", "UNAVAILABLE"]
+    },
+    "CommandAction": {
+      "type": "string",
+      "enum": [
+        "MOVE",
+        "STOP",
+        "EMERGENCY_STOP",
+        "RESET_ESTOP",
+        "SET_SPEED",
+        "SAMPLE_SOIL",
+        "READ_SENSORS",
+        "PUMP_ON",
+        "PUMP_OFF",
+        "SET_SERVO",
+        "CAPTURE_IMAGE"
+      ]
+    },
+    "AckStatus": {
+      "type": "string",
+      "enum": [
+        "RECEIVED",
+        "VALIDATING",
+        "ACCEPTED",
+        "EXECUTING",
+        "COMPLETED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "TelemetryMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "robot_id",
+        "timestamp",
+        "sequence_id",
+        "data_source",
+        "operating_mode",
+        "battery_voltage",
+        "battery_percent",
+        "soil_moisture_raw",
+        "soil_moisture_percent",
+        "air_temperature_c",
+        "air_humidity_percent",
+        "soil_temperature_c",
+        "ec_ms_cm",
+        "ph",
+        "obstacle_distance_cm",
+        "latitude",
+        "longitude",
+        "local_x_m",
+        "local_y_m",
+        "zone_id",
+        "sample_id",
+        "pump_state",
+        "emergency_stop",
+        "sensor_quality"
+      ],
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0" },
+        "robot_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "sequence_id": { "type": "integer", "minimum": 0 },
+        "data_source": { "$ref": "#/$defs/DataSource" },
+        "operating_mode": { "$ref": "#/$defs/OperatingMode" },
+        "battery_voltage": { "type": ["number", "null"], "minimum": 0, "maximum": 60 },
+        "battery_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "soil_moisture_raw": { "type": ["number", "null"], "minimum": 0, "maximum": 4095 },
+        "soil_moisture_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "air_temperature_c": { "type": ["number", "null"], "minimum": -20, "maximum": 80 },
+        "air_humidity_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "soil_temperature_c": { "type": ["number", "null"], "minimum": -20, "maximum": 80 },
+        "ec_ms_cm": { "type": ["number", "null"], "minimum": 0, "maximum": 30 },
+        "ph": { "type": ["number", "null"], "minimum": 0, "maximum": 14 },
+        "obstacle_distance_cm": { "type": ["number", "null"], "minimum": 0, "maximum": 1000 },
+        "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "longitude": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "local_x_m": { "type": ["number", "null"] },
+        "local_y_m": { "type": ["number", "null"] },
+        "zone_id": { "type": ["string", "null"] },
+        "sample_id": { "type": ["string", "null"] },
+        "pump_state": { "$ref": "#/$defs/PumpState" },
+        "emergency_stop": { "type": "boolean" },
+        "sensor_quality": { "$ref": "#/$defs/SensorQuality" }
+      }
+    },
+    "CommandMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "robot_id",
+        "issued_at",
+        "expires_at",
+        "action",
+        "parameters",
+        "approval_id"
+      ],
+      "properties": {
+        "command_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "robot_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "issued_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "action": { "$ref": "#/$defs/CommandAction" },
+        "parameters": {
+          "type": "object",
+          "description": "Action-specific bounded parameters."
+        },
+        "approval_id": {
+          "type": ["string", "null"],
+          "description": "Required for actuated physical actions such as PUMP_ON and precision treatment missions."
+        }
+      }
+    },
+    "AckMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "command_id",
+        "robot_id",
+        "status",
+        "timestamp",
+        "message",
+        "error_code",
+        "result"
+      ],
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0" },
+        "command_id": { "type": "string" },
+        "robot_id": { "type": "string" },
+        "status": { "$ref": "#/$defs/AckStatus" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "message": { "type": "string" },
+        "error_code": { "type": ["string", "null"] },
+        "result": { "type": ["object", "null"] }
+      }
+    },
+    "EventMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "event_id",
+        "robot_id",
+        "timestamp",
+        "severity",
+        "event_type",
+        "message",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0" },
+        "event_id": { "type": "string" },
+        "robot_id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "event_type": { "type": "string" },
+        "message": { "type": "string" },
+        "payload": { "type": "object" }
+      }
+    },
+    "StatusMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "robot_id",
+        "timestamp",
+        "connected",
+        "operating_mode",
+        "firmware_version",
+        "emergency_stop"
+      ],
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0" },
+        "robot_id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "connected": { "type": "boolean" },
+        "operating_mode": { "$ref": "#/$defs/OperatingMode" },
+        "firmware_version": { "type": "string" },
+        "emergency_stop": { "type": "boolean" }
+      }
+    }
+  }
+}
