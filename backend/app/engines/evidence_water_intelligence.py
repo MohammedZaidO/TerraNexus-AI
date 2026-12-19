@@ -312,7 +312,7 @@ def run_counterfactual_irrigation_comparison(
                 daily_used = 0.0
             vpd = compute_vpd_kpa(temps[h], rhs[h]) or 1.2
             # Physical evapotranspiration depletion (% moisture/hr)
-            et_depletion_pct = 0.38 * kc * max(0.45, min(2.6, vpd / 1.1))
+            et_depletion_pct = 0.38 * kc * max(0.45, min(4.5, vpd / 1.1))
             m = max(8.0, m - et_depletion_pct)
 
             applied_l = 0.0

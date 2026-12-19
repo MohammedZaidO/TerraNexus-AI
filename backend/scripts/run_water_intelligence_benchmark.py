@@ -37,8 +37,8 @@ def run_all_scenarios() -> dict:
         },
         {
             "name": "3_high_vpd_3.4kPa",
-            "evidence_kwargs": dict(calibrated=True, measurement_age_minutes=3.0, soil_moisture_pct=45.0, air_temp_c=38.0, air_rh_pct=22.0),
-            "sim_kwargs": dict(temp_c_series=[38.0] * hours, rh_pct_series=[22.0] * hours, daily_water_budget_l=1400.0),
+            "evidence_kwargs": dict(calibrated=True, measurement_age_minutes=3.0, soil_moisture_pct=45.0, air_temp_c=35.0, air_rh_pct=39.5),
+            "sim_kwargs": dict(temp_c_series=[35.0] * hours, rh_pct_series=[39.5] * hours, daily_water_budget_l=1400.0),
         },
         {
             "name": "4_limited_water_supply",
