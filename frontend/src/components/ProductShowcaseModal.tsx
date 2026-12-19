@@ -101,7 +101,7 @@ export function ProductShowcaseModal({ open, onClose, isAr }: ProductShowcaseMod
               allowFullScreen
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-forest-950 via-forest-900 to-graphite-950 p-6 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-forest-900 via-forest-900 to-graphite-950 p-6 text-center">
               <div className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 {isAr ? "مسابقة تطوير • مسار البيئة • الظفرة" : "Tatweer Hackathon Edition 2 • Environment Track • Al Dhafra"}
               </div>

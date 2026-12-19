@@ -5,7 +5,7 @@ import React from "react";
 export function BotanicalHeroIllustration({ isAr }: { isAr: boolean }) {
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-b from-forest-950/90 via-forest-900/95 to-graphite-950/95 p-4 shadow-inner"
+      className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-b from-forest-900/90 via-forest-900/95 to-graphite-950/95 p-4 shadow-inner"
       aria-label={
         isAr
           ? "رسم توضيحي نباتي لنمو الجذور وتدفق مياه الري في طبقات التربة"

@@ -303,7 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {(publicWorkspace || unoStatus?.is_replay) && (
           <div
             data-testid="vercel-demo-banner"
-            className="border-b border-sand-300/80 bg-forest-950/95 px-3 py-1.5 text-[11px] text-sand-100 dark:border-graphite-800"
+            className="border-b border-sand-300/80 bg-forest-900/95 px-3 py-1.5 text-[11px] text-sand-100 dark:border-graphite-800"
           >
             <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">

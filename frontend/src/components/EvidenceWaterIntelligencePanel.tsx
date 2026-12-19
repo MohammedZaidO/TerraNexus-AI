@@ -155,7 +155,7 @@ export function EvidenceWaterIntelligencePanel() {
   if (!data || !data.scenarios?.length) {
     return (
       <section className="card-industrial">
-        <p className="text-xs text-graphite-600 dark:text-sand-400">
+        <p className="text-xs text-graphite-700 dark:text-sand-400">
           {isAr ? "جاري تحميل محرك الذكاء المائي القائم على الأدلة..." : "Loading Evidence-Aware Water Intelligence..."}
         </p>
       </section>
@@ -202,7 +202,7 @@ export function EvidenceWaterIntelligencePanel() {
   return (
     <section
       id="evidence-water-intelligence"
-      className="card-industrial border-2 border-emerald-600/40 bg-white dark:bg-graphite-950"
+      className="card-industrial min-w-0 overflow-hidden border-2 border-emerald-600/40 bg-white dark:bg-graphite-950"
     >
       {/* Header & Provenance Banner */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -265,7 +265,7 @@ export function EvidenceWaterIntelligencePanel() {
         {/* Card 1: Evidence Sufficiency */}
         <div className="rounded-xl border border-sand-200 bg-sand-50/70 p-3 dark:border-graphite-800 dark:bg-graphite-900/60">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-graphite-600 dark:text-sand-400">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-graphite-700 dark:text-sand-400">
               {isAr ? "درجة كفاية الأدلة" : "Decision Evidence Score"}
             </span>
             <Gauge className="h-4 w-4 text-emerald-600" />
@@ -274,7 +274,7 @@ export function EvidenceWaterIntelligencePanel() {
             <span className="font-mono text-2xl font-extrabold text-forest-900 dark:text-sand-50">
               {ev.decision_evidence_score}
             </span>
-            <span className="text-xs text-graphite-600 dark:text-sand-400">/ 100</span>
+            <span className="text-xs text-graphite-700 dark:text-sand-400">/ 100</span>
           </div>
           <div className="mt-1.5 inline-block rounded px-2 py-0.5 font-mono text-[11px] font-bold bg-white border border-sand-300 dark:bg-graphite-950 dark:border-graphite-700">
             {ev.evidence_state}
@@ -336,7 +336,7 @@ export function EvidenceWaterIntelligencePanel() {
         {/* Card 3: Interactive Human Approval Proposal */}
         <div className="rounded-xl border border-sand-200 bg-sand-50/70 p-3 dark:border-graphite-800 dark:bg-graphite-900/60">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-graphite-600 dark:text-sand-400">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-graphite-700 dark:text-sand-400">
               {isAr ? "اعتماد المشغّل البشري" : "Human-Approved Action Proposal"}
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -399,12 +399,12 @@ export function EvidenceWaterIntelligencePanel() {
               ? `مقارنة عادلة لمدة 72 ساعة تحت نفس السقف اليومي (${scenario.counterfactual.daily_water_budget_l} لتر/يوم)`
               : `Fair 72h Constrained Comparison — Identical Daily Cap (${scenario.counterfactual.daily_water_budget_l} L/day for ALL Strategies)`}
           </h3>
-          <span className="font-mono text-[11px] text-graphite-600 dark:text-sand-400">
+          <span className="font-mono text-[11px] text-graphite-700 dark:text-sand-400">
             {isAr ? "توازن الكتلة: الخطأ = 0.000 لتر" : "Mass-Balance Residual: 0.000 L"}
           </span>
         </div>
 
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-2">
           {strategyRows.map((row) => {
             const m = cs[row.key];
             if (!m) return null;
@@ -417,7 +417,7 @@ export function EvidenceWaterIntelligencePanel() {
             return (
               <div
                 key={`bar-${row.key}`}
-                className={`rounded-xl border p-2.5 text-xs ${
+                className={`min-w-0 rounded-xl border p-2.5 text-xs ${
                   row.highlight
                     ? "border-emerald-300/80 bg-emerald-50/40 dark:border-emerald-800/70 dark:bg-emerald-950/20"
                     : "border-sand-200 bg-sand-50/50 dark:border-graphite-800 dark:bg-graphite-900/40"
@@ -434,12 +434,12 @@ export function EvidenceWaterIntelligencePanel() {
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-sand-200 dark:bg-graphite-800">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      row.highlight ? "bg-emerald-600" : "bg-graphite-500 dark:bg-sand-500"
+                      row.highlight ? "bg-emerald-600" : "bg-graphite-700 dark:bg-sand-500"
                     }`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] text-graphite-600 dark:text-sand-400">
+                <div className="mt-1 flex items-center justify-between text-[10px] text-graphite-700 dark:text-sand-400">
                   <span>
                     {isAr ? "الإجهاد:" : "Stress:"}{" "}
                     <strong className={m.crop_stress_violation_hours > 0 ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-300"}>
@@ -515,7 +515,7 @@ export function EvidenceWaterIntelligencePanel() {
               ? `عتبة الرطوبة بدون سقف مائي يومي تستهلك ${uncon.total_water_l.toFixed(1)} لتر (${uncon.crop_stress_violation_hours} ساعة إجهاد، ${uncon.estimated_cost_aed.toFixed(2)} درهم).`
               : `Unconstrained Moisture Threshold (ignoring the ${scenario.counterfactual.daily_water_budget_l} L/day cap) consumes ${uncon.total_water_l.toFixed(1)} L (${uncon.crop_stress_violation_hours} h stress, ${uncon.estimated_cost_aed.toFixed(2)} AED).`}
           </div>
-          <div className="rounded-lg border border-sand-200 bg-white px-3 py-1.5 text-[11px] text-graphite-600 dark:border-graphite-800 dark:bg-graphite-950 dark:text-sand-400">
+          <div className="rounded-lg border border-sand-200 bg-white px-3 py-1.5 text-[11px] text-graphite-700 dark:border-graphite-800 dark:bg-graphite-950 dark:text-sand-400">
             <strong>{isAr ? "تعريف المتانة (5 سيناريوهات عدم يقين):" : "Robustness Definition (5 Uncertainty Scenarios):"}</strong>{" "}
             {isAr
               ? "نسبة السيناريوهات الخمسة (VPD ±15%، السعة المائية ±10%، كفاءة التنقيط ±0.05) ذات 0 ساعة إجهاد ضمن السقف اليومي؛ 100% تنطبق على هذه السيناريوهات الخمسة فقط وليست موثوقية ميدانية شاملة."
@@ -557,7 +557,7 @@ export function EvidenceWaterIntelligencePanel() {
               <div className="mt-1.5 font-bold text-forest-900 dark:text-sand-50">
                 {isAr ? p.measurement_ar : p.measurement}
               </div>
-              <div className="mt-0.5 text-[11px] text-graphite-600 dark:text-sand-400">
+              <div className="mt-0.5 text-[11px] text-graphite-700 dark:text-sand-400">
                 {p.parameter_range}
               </div>
               <p className="mt-1 text-[11px] text-graphite-700 dark:text-sand-300">{p.why_it_matters}</p>
