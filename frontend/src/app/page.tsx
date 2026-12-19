@@ -101,7 +101,7 @@ export default function CommandCenterPage() {
   return (
     <div className="space-y-6">
       {/* Editorial Agricultural Hero with Botanical Visualization */}
-      <section className="relative overflow-hidden rounded-3xl border border-forest-800/30 bg-gradient-to-br from-forest-950 via-forest-900 to-graphite-950 p-5 text-sand-50 shadow-lg sm:p-7 lg:p-8">
+      <section className="relative overflow-hidden rounded-3xl border border-forest-800/30 bg-gradient-to-br from-forest-900 via-forest-900 to-graphite-950 p-5 text-sand-50 shadow-lg sm:p-7 lg:p-8">
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-200">
@@ -133,7 +133,7 @@ export default function CommandCenterPage() {
               <Link
                 href="/irrigation"
                 data-testid="hero-explore-platform-btn"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-forest-950 shadow-sm transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-forest-900 shadow-sm transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"
               >
                 <Droplets className="h-4 w-4" />
                 <span>{lang === "ar" ? "استكشف المنصة" : "Explore Platform"}</span>
@@ -271,10 +271,10 @@ export default function CommandCenterPage() {
             <div className="font-mono text-lg font-extrabold text-forest-800 dark:text-emerald-300">
               {item.val}
             </div>
-            <div className="mt-0.5 text-[11px] font-bold text-forest-950 dark:text-sand-100">
+            <div className="mt-0.5 text-[11px] font-bold text-forest-900 dark:text-sand-100">
               {lang === "ar" ? item.ar : item.en}
             </div>
-            <div className="mt-0.5 text-[10px] text-graphite-600 dark:text-sand-400">
+            <div className="mt-0.5 text-[10px] text-graphite-700 dark:text-sand-400">
               {lang === "ar" ? item.subAr : item.subEn}
             </div>
           </div>
@@ -510,7 +510,7 @@ export default function CommandCenterPage() {
                 <button
                   onClick={() => quickSample(z.id)}
                   disabled={busy !== null}
-                  className="flex-1 rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-xs font-semibold text-forest-900 hover:bg-sand-200 dark:border-graphite-600 dark:bg-graphite-900 dark:text-sand-100"
+                  className="flex-1 rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-xs font-semibold text-forest-900 hover:bg-sand-200 dark:border-graphite-700 dark:bg-graphite-900 dark:text-sand-100"
                 >
                   {t("collectSample")}
                 </button>
@@ -565,7 +565,7 @@ export default function CommandCenterPage() {
               </p>
             </article>
           </div>
-          <p className="text-[11px] text-graphite-600 dark:text-sand-400">
+          <p className="text-[11px] text-graphite-700 dark:text-sand-400">
             {lang === "ar"
               ? "ملاحظة: آراء نوعية مسجّلة بموافقة خطية للنشر — لا تُمثّل اتفاقيات تجارية أو شراكات رسمية."
               : "Qualitative written consultations with explicit publication consent — no formal commercial partnerships or MOUs claimed."}
