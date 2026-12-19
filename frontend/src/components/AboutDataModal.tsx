@@ -11,6 +11,8 @@ interface AboutDataModalProps {
 
 export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -18,7 +20,7 @@ export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
     dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && dialogRef.current) {
@@ -28,7 +30,7 @@ export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -42,7 +44,7 @@ export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
       window.removeEventListener("keydown", onKey);
       prevFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

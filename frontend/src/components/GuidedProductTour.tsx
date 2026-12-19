@@ -113,7 +113,7 @@ export function GuidedProductTour({
     if (!open) return;
     const onPopState = () => {
       const loc = window.location.pathname + window.location.search;
-      const matched = TOUR_STEPS.findIndex((s) => s.route === loc || s.route.split("?")[0] === loc);
+      const matched = TOUR_STEPS.findIndex((s) => s.route === loc);
       if (matched >= 0 && matched !== stepIndex) {
         setStepIndex(matched);
       }
