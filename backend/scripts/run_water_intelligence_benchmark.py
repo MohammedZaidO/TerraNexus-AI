@@ -70,9 +70,11 @@ def run_all_scenarios() -> dict:
     results = []
     for sc in scenarios:
         ev = evaluate_decision_evidence(**sc["evidence_kwargs"])
+        init_m = sc["evidence_kwargs"].get("soil_moisture_pct")
         cf = run_counterfactual_irrigation_comparison(
             scenario_name=sc["name"],
             hours=hours,
+            initial_moisture_pct=float(init_m) if init_m is not None else 52.0,
             evidence_state=ev["evidence_state"],
             **sc["sim_kwargs"],
         )
