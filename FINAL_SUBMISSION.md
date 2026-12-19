@@ -22,7 +22,7 @@ TerraNexus AI is an evidence-aware agricultural intelligence platform built for 
 |---|---|---|
 | **GitHub Repository** | [https://github.com/MohammedZaidO/TerraNexus-AI](https://github.com/MohammedZaidO/TerraNexus-AI) | `HTTP/2 200` (Public) |
 | **Working Public MVP (No Login)** | [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/) | `HTTP/2 200` (`12/12` routes, `84/84` EN/AR checks, `7/7` ONNX/WASM assets) |
-| **Existing Demonstration Video** | [https://youtu.be/XFVKTUw3sGo](https://youtu.be/XFVKTUw3sGo) | `HTTP/2 303` (Public YouTube link) |
+| **Official Product Showcase Video** | [https://youtu.be/K7rVNXAIJ4k](https://youtu.be/K7rVNXAIJ4k) | `HTTP 200` (Public YouTube showcase; [Historical Milestone Video](https://youtu.be/XFVKTUw3sGo) preserved) |
 | **Frozen Software Release Tag** | [https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.0.0-software](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.0.0-software) | Tag verified @ `c9c9eff` |
 | **Stakeholder Acknowledgements** | `docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md` (in repo) | Verbatim written statements + publication consent |
 | **Requirements Traceability** | `docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md` (in repo) | Linked to implemented code & honest gaps |

@@ -4,17 +4,22 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Bot,
   CheckCircle2,
+  Compass,
   Download,
   Droplets,
   FlaskConical,
   Leaf,
+  PlayCircle,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { apiFetch, fmtVal } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
+import { BotanicalHeroIllustration } from "@/components/BotanicalHeroIllustration";
 
 export default function CommandCenterPage() {
   const { lang, t, uiMode, operatingMode, unoStatus, refreshGlobalStatus } = useApp();
@@ -94,59 +99,186 @@ export default function CommandCenterPage() {
   const kpis = data.kpis;
 
   return (
-    <div className="space-y-5">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest-900 via-forest-800 to-graphite-900 p-5 text-sand-50 shadow-md sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200">
+    <div className="space-y-6">
+      {/* Editorial Agricultural Hero with Botanical Visualization */}
+      <section className="relative overflow-hidden rounded-3xl border border-forest-800/30 bg-gradient-to-br from-forest-950 via-forest-900 to-graphite-950 p-5 text-sand-50 shadow-lg sm:p-7 lg:p-8">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-200">
               <span>
                 {unoStatus?.connected
                   ? `LIVE HARDWARE: TerraNode UNO (${unoStatus.port})`
-                  : operatingMode === "simulation"
-                  ? t("simulatedBadge")
-                  : t("physicalBadge")}
+                  : lang === "ar"
+                  ? "منصة الظفرة للذكاء الزراعي • الإصدار الموثّق"
+                  : "Al Dhafra Agricultural Intelligence • Verified MVP"}
               </span>
-              <span>•</span>
+              <span className="opacity-50">•</span>
               <span>{uiMode === "farmer" ? t("farmerMode") : t("expertMode")}</span>
             </div>
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {t("dailyStatus")}
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-sand-200">
+
+            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-sand-50 sm:text-3xl lg:text-4xl">
               {lang === "ar"
-                ? "مزرعة الظفرة المرجعية — مركز القيادة الزراعية: قياسات TerraNode UNO، الذكاء المائي القائم على الأدلة، وتوصيات الري المقيّدة."
-                : "Al Dhafra Reference Farm — Agricultural Command Center: TerraNode UNO telemetry, Evidence-Aware Water Intelligence, and safety-gated irrigation proposals."}
+                ? "مستقبل الزراعة يبدأ بقرارات أفضل."
+                : "The future of farming starts with better decisions."}
+            </h1>
+
+            <p className="max-w-2xl text-sm leading-relaxed text-sand-200/95 sm:text-base">
+              {lang === "ar"
+                ? "ذكاء زراعي قائم على الأدلة لإدارة مياه مستدامة وزراعة مرنة في الظفرة — يجمع بين قياسات المستشعرات الفيزيائية، ونماذج الري المقيّدة، وبوابات الأمان الزراعي."
+                : "Evidence-aware agricultural intelligence for sustainable water management and resilient farming — uniting recorded physical telemetry, constrained irrigation science, and agricultural safety gates."}
+            </p>
+
+            {/* Primary, Secondary & Tertiary Actions (Zero Login Required) */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                href="/irrigation"
+                data-testid="hero-explore-platform-btn"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-forest-950 shadow-sm transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              >
+                <Droplets className="h-4 w-4" />
+                <span>{lang === "ar" ? "استكشف المنصة" : "Explore Platform"}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+
+              <button
+                type="button"
+                data-testid="hero-watch-showcase-btn"
+                onClick={() => window.dispatchEvent(new Event("terranexus:open-video"))}
+                className="inline-flex items-center gap-2 rounded-xl border border-sand-200/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-sand-50 transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              >
+                <PlayCircle className="h-4 w-4 text-emerald-300" />
+                <span>{lang === "ar" ? "شاهد العرض المرئي" : "Watch Product Showcase"}</span>
+              </button>
+
+              <Link
+                href="/research"
+                data-testid="hero-scientific-evidence-btn"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sand-200/20 px-3.5 py-2.5 text-xs font-semibold text-sand-200 transition hover:bg-white/10 hover:text-white"
+              >
+                <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                <span>{lang === "ar" ? "استكشف الأدلة العلمية" : "Explore Scientific Evidence"}</span>
+              </Link>
+
+              <button
+                type="button"
+                data-testid="hero-guided-tour-btn"
+                onClick={() => window.dispatchEvent(new Event("terranexus:start-tour"))}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-950/50 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-900/60"
+              >
+                <Compass className="h-4 w-4" />
+                <span>{lang === "ar" ? "جولة تعريفية موجهة" : "Guided Product Tour"}</span>
+              </button>
+            </div>
+
+            {/* Single Concise Scientific Provenance Disclosure */}
+            <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-sand-300/90">
+              {lang === "ar"
+                ? "شفافية علمية: تتضمن مساحة التقييم قياسات COM6 الفيزيائية المسجّلة (34 حزمة، غير معايرة) وسيناريوهات ري مرجعية محاكاة؛ ويبقى التحقق الميداني الفيزيائي مجدولاً بشفافية."
+                : "Scientific transparency: this workspace integrates recorded Arduino Uno COM6 telemetry (34 verified packets, UNCALIBRATED) and reproducible irrigation scenarios; simulated outcomes remain subject to physical field validation."}
             </p>
           </div>
+
+          <div className="lg:col-span-5">
+            <BotanicalHeroIllustration isAr={lang === "ar"} />
+          </div>
+        </div>
+
+        {/* Utility Row (Refresh & Expert Exports) */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+          <span className="text-xs font-semibold text-sand-200">
+            {t("dailyStatus")} — {lang === "ar" ? "مزرعة الظفرة المرجعية" : "Al Dhafra Reference Farm"}
+          </span>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={load}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/25"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-3.5 w-3.5" />
               {lang === "ar" ? "تحديث" : "Refresh"}
             </button>
             {uiMode === "expert" && (
               <>
                 <a
                   href="/api/reports/export?format=json"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sand-100 px-3.5 py-2 text-xs font-bold text-forest-900 hover:bg-sand-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sand-100 px-3 py-1.5 text-xs font-bold text-forest-900 hover:bg-sand-200"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5" />
                   {t("exportJson")}
                 </a>
                 <a
                   href="/api/reports/export?format=csv"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sand-200/90 px-3.5 py-2 text-xs font-bold text-forest-900 hover:bg-sand-300"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sand-200/90 px-3 py-1.5 text-xs font-bold text-forest-900 hover:bg-sand-300"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5" />
                   {t("exportCsv")}
                 </a>
               </>
             )}
           </div>
         </div>
+      </section>
+
+      {/* Visual Scientific Evidence Strip */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" aria-label="Verified Scientific Evidence">
+        {[
+          {
+            val: "5.27%",
+            en: "Normal Simulated Water Reduction",
+            ar: "توفير مائي محاكى (طبيعي)",
+            subEn: "2,131.5 L vs 2,250 L (0h stress)",
+            subAr: "2,131.5 مقابل 2,250 لتر",
+          },
+          {
+            val: "34 pkts",
+            en: "Verified COM6 Telemetry",
+            ar: "حزم COM6 فيزيائية موثّقة",
+            subEn: "0 errors • ADC 613 UNCAL",
+            subAr: "0 أخطاء • ADC 613 غير معاير",
+          },
+          {
+            val: "34 / 34",
+            en: "Automated Backend Tests",
+            ar: "اختبارات خلفية ناجحة",
+            subEn: "0.000 L mass-balance residual",
+            subAr: "خطأ توازن الكتلة 0.000 لتر",
+          },
+          {
+            val: "84 / 84",
+            en: "EN & AR Responsive Checks",
+            ar: "فحوصات استجابة عربية/إنجليزية",
+            subEn: "320–1440px • 0px overflow",
+            subAr: "0px تجاوز أفقي",
+          },
+          {
+            val: "12 / 12",
+            en: "Public Zero-Login Routes",
+            ar: "مسارات عامة دون تسجيل دخول",
+            subEn: "Browser ONNX + FAO-56",
+            subAr: "تشغيل فوري في المتصفح",
+          },
+          {
+            val: "72.73%",
+            en: "Candidate C Selective CV",
+            ar: "دقة انتقائية للفحص التجريبي",
+            subEn: "41.38% overall • 30.34% cov.",
+            subAr: "فحص مساعد تجريبي فقط",
+          },
+        ].map((item) => (
+          <div
+            key={item.en}
+            className="rounded-2xl border border-sand-300/90 bg-white/95 p-3 shadow-sm dark:border-graphite-800 dark:bg-graphite-900/95"
+          >
+            <div className="font-mono text-lg font-extrabold text-forest-800 dark:text-emerald-300">
+              {item.val}
+            </div>
+            <div className="mt-0.5 text-[11px] font-bold text-forest-950 dark:text-sand-100">
+              {lang === "ar" ? item.ar : item.en}
+            </div>
+            <div className="mt-0.5 text-[10px] text-graphite-600 dark:text-sand-400">
+              {lang === "ar" ? item.subAr : item.subEn}
+            </div>
+          </div>
+        ))}
       </section>
 
       {toast && (
@@ -391,6 +523,96 @@ export default function CommandCenterPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Genuine UAE Stakeholder Consultations & 30/60/90-Day Adoption Timeline */}
+      <section className="grid gap-4 lg:grid-cols-12">
+        <div className="card-industrial space-y-3 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+              {lang === "ar" ? "استشارات أصحاب المصلحة المحليين في الإمارات" : "Genuine UAE Stakeholder Consultations"}
+            </h2>
+            <span className="rounded-full bg-sand-200 px-2.5 py-0.5 text-[10px] font-semibold text-graphite-700 dark:bg-graphite-800 dark:text-sand-300">
+              {lang === "ar" ? "موافقة خطية على النشر" : "Written Publication Consent"}
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="rounded-xl border border-sand-300 bg-sand-50/80 p-3.5 dark:border-graphite-700 dark:bg-graphite-800/70">
+              <div className="text-xs font-bold text-forest-900 dark:text-sand-50">
+                TN-001 — Abdullah bin Khalid
+              </div>
+              <div className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+                {lang === "ar" ? "مزارع في أبوظبي (~8 سنوات، إفادة ذاتية)" : "Abu Dhabi Farmer (~8 yrs, self-reported)"}
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-graphite-700 dark:text-sand-300">
+                {lang === "ar"
+                  ? "أكّد على أهمية وضوح إدارة الري، ورؤية بيانات التربة والمياه، وبساطة الاستخدام اليومي للعمليات الزراعية المحلية."
+                  : "Highlighted practical irrigation management, soil and water visibility, and everyday simplicity for local farm operations."}
+              </p>
+            </article>
+            <article className="rounded-xl border border-sand-300 bg-sand-50/80 p-3.5 dark:border-graphite-700 dark:bg-graphite-800/70">
+              <div className="text-xs font-bold text-forest-900 dark:text-sand-50">
+                TN-002 — Ubaid ur Rahman
+              </div>
+              <div className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+                {lang === "ar" ? "منتج ومشغّل سوق في الظفرة / ليوا (~7 سنوات، إفادة ذاتية)" : "Al Dhafra / Liwa Producer & Market Operator (~7 yrs, self-reported)"}
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-graphite-700 dark:text-sand-300">
+                {lang === "ar"
+                  ? "أشار إلى قيمة توحيد بيانات المزرعة، ووضوح الدعم التشغيلي للقرارات في البيوت المحمية والحقول المفتوحة."
+                  : "Highlighted consolidated farm data, operational clarity, and structured decision support across greenhouse and open-field workflows."}
+              </p>
+            </article>
+          </div>
+          <p className="text-[11px] text-graphite-600 dark:text-sand-400">
+            {lang === "ar"
+              ? "ملاحظة: آراء نوعية مسجّلة بموافقة خطية للنشر — لا تُمثّل اتفاقيات تجارية أو شراكات رسمية."
+              : "Qualitative written consultations with explicit publication consent — no formal commercial partnerships or MOUs claimed."}
+          </p>
+        </div>
+
+        <div className="card-industrial space-y-3 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-forest-900 dark:text-sand-50">
+              {lang === "ar" ? "خارطة التجربة الميدانية (30 / 60 / 90 يوماً)" : "30 / 60 / 90-Day Pilot Roadmap"}
+            </h2>
+            <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+              {lang === "ar" ? "طقم تقديري ~155 درهم" : "Est. Starter Kit ~155 AED"}
+            </span>
+          </div>
+          <ol className="space-y-2 text-xs">
+            <li className="rounded-xl border border-sand-200 bg-sand-50/70 p-2.5 dark:border-graphite-700 dark:bg-graphite-800/60">
+              <div className="font-bold text-forest-900 dark:text-sand-50">
+                {lang === "ar" ? "الأيام 1–30: المعايرة والوضع الظلي" : "Days 1–30: Calibration & Shadow Mode"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-graphite-700 dark:text-sand-300">
+                {lang === "ar"
+                  ? "معايرة ثنائية لتربة الظفرة، اختبار استمرارية 30–60 دقيقة، وتسجيل استهلاك المياه دون تشغيل آلي."
+                  : "Two-point local soil calibration, 30–60 min COM6 soak test, and shadow-mode logging with human-only decisions."}
+              </div>
+            </li>
+            <li className="rounded-xl border border-sand-200 bg-sand-50/70 p-2.5 dark:border-graphite-700 dark:bg-graphite-800/60">
+              <div className="font-bold text-forest-900 dark:text-sand-50">
+                {lang === "ar" ? "الأيام 31–60: تجربة مقارنة مقاسة بالمليلتر" : "Days 31–60: Paired Measured mL Trial"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-graphite-700 dark:text-sand-300">
+                {lang === "ar"
+                  ? "مقارنة جدول الري التقليدي مع خطط TerraNexus المعتمدة بشرياً وقياس الاستهلاك الفعلي."
+                  : "Compare fixed baseline vs. human-approved TerraNexus schedules with measured physical mL/L tracking."}
+              </div>
+            </li>
+            <li className="rounded-xl border border-sand-200 bg-sand-50/70 p-2.5 dark:border-graphite-700 dark:bg-graphite-800/60">
+              <div className="font-bold text-forest-900 dark:text-sand-50">
+                {lang === "ar" ? "الأيام 61–90: توسيع المناطق وتقارير المزارع" : "Days 61–90: Multi-Zone Pilot & Expansion"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-graphite-700 dark:text-sand-300">
+                {lang === "ar"
+                  ? "تقييم العائد المائي والاقتصادي الموثّق وتوسيع الاستخدام عبر مناطق إضافية."
+                  : "Review measured water/cost impact and evaluate multi-zone deployment using estimated ~155 AED sensor kits."}
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 

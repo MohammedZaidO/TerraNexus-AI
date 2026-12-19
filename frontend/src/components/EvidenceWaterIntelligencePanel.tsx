@@ -95,6 +95,25 @@ export function EvidenceWaterIntelligencePanel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncScenarioFromUrl = () => {
+      const q = new URLSearchParams(window.location.search).get("scenario");
+      if (q) setSelectedId(q);
+    };
+    const onSelectEvent = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id) setSelectedId(id);
+    };
+    syncScenarioFromUrl();
+    window.addEventListener("popstate", syncScenarioFromUrl);
+    window.addEventListener("terranexus:select-scenario", onSelectEvent);
+    return () => {
+      window.removeEventListener("popstate", syncScenarioFromUrl);
+      window.removeEventListener("terranexus:select-scenario", onSelectEvent);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       try {
@@ -385,7 +404,58 @@ export function EvidenceWaterIntelligencePanel() {
           </span>
         </div>
 
-        <div className="mt-2 overflow-x-auto rounded-lg border border-sand-200 dark:border-graphite-800">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {strategyRows.map((row) => {
+            const m = cs[row.key];
+            if (!m) return null;
+            const maxWater = Math.max(
+              1,
+              ...strategyRows.map((r) => cs[r.key]?.total_water_l ?? 0),
+              uncon.total_water_l
+            );
+            const pct = Math.min(100, Math.round((m.total_water_l / maxWater) * 100));
+            return (
+              <div
+                key={`bar-${row.key}`}
+                className={`rounded-xl border p-2.5 text-xs ${
+                  row.highlight
+                    ? "border-emerald-300/80 bg-emerald-50/40 dark:border-emerald-800/70 dark:bg-emerald-950/20"
+                    : "border-sand-200 bg-sand-50/50 dark:border-graphite-800 dark:bg-graphite-900/40"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-semibold text-forest-900 dark:text-sand-100">
+                    {isAr ? row.labelAr : row.labelEn}
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] font-bold text-forest-800 dark:text-emerald-300">
+                    {m.total_water_l.toFixed(1)} L
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-sand-200 dark:bg-graphite-800">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      row.highlight ? "bg-emerald-600" : "bg-graphite-500 dark:bg-sand-500"
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="mt-1 flex items-center justify-between text-[10px] text-graphite-600 dark:text-sand-400">
+                  <span>
+                    {isAr ? "الإجهاد:" : "Stress:"}{" "}
+                    <strong className={m.crop_stress_violation_hours > 0 ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-300"}>
+                      {m.crop_stress_violation_hours} h
+                    </strong>
+                  </span>
+                  <span>
+                    {isAr ? "السقف اليومي:" : "Max/Day:"} {m.max_daily_water_used_l.toFixed(1)} / {scenario.counterfactual.daily_water_budget_l} L
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-2.5 overflow-x-auto rounded-lg border border-sand-200 dark:border-graphite-800">
           <table className="w-full text-start text-xs">
             <thead className="bg-sand-100/80 text-graphite-700 dark:bg-graphite-900 dark:text-sand-300">
               <tr>
@@ -462,7 +532,10 @@ export function EvidenceWaterIntelligencePanel() {
             : "Measurement Priority Ranking (Sensitivity-Based Prioritization — Not Formal Bayesian EVPI)"}
         </h3>
         <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
-          {scenario.measurement_priorities.priorities.slice(0, 3).map((p) => (
+          {scenario.measurement_priorities.priorities.slice(0, 3).map((p) => {
+            const topSwing = Math.max(1, scenario.measurement_priorities.priorities[0]?.allocation_swing_l ?? 1);
+            const relPct = Math.min(100, Math.max(8, Math.round((p.allocation_swing_l / topSwing) * 100)));
+            return (
             <div
               key={p.rank}
               className="rounded-lg border border-sand-200 bg-sand-50/50 p-2.5 text-xs dark:border-graphite-800 dark:bg-graphite-900/50"
@@ -475,7 +548,13 @@ export function EvidenceWaterIntelligencePanel() {
                   {p.allocation_swing_l} {p.unit} ({isAr ? "نطاق كامل" : "full span"})
                 </span>
               </div>
-              <div className="mt-1 font-bold text-forest-900 dark:text-sand-50">
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-sand-200 dark:bg-graphite-800">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-500"
+                  style={{ width: `${relPct}%` }}
+                />
+              </div>
+              <div className="mt-1.5 font-bold text-forest-900 dark:text-sand-50">
                 {isAr ? p.measurement_ar : p.measurement}
               </div>
               <div className="mt-0.5 text-[11px] text-graphite-600 dark:text-sand-400">
@@ -483,7 +562,8 @@ export function EvidenceWaterIntelligencePanel() {
               </div>
               <p className="mt-1 text-[11px] text-graphite-700 dark:text-sand-300">{p.why_it_matters}</p>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

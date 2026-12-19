@@ -9,5 +9,74 @@
 }
 
 .card-industrial {
-  @apply rounded-2xl border border-sand-300/90 bg-white/95 p-4 shadow-sm dark:border-graphite-800 dark:bg-graphite-900/95;
+  @apply rounded-2xl border border-sand-300/90 bg-white/95 p-4 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-graphite-800 dark:bg-graphite-900/95;
+}
+
+/* Tasteful botanical & soil-water motion (respects prefers-reduced-motion) */
+@keyframes leafSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.4deg); }
+}
+
+@keyframes leafSwayAlt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+
+@keyframes waterDrip {
+  0% { transform: translateY(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  85% { opacity: 0.85; }
+  100% { transform: translateY(62px); opacity: 0; }
+}
+
+@keyframes rootPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes stemGrow {
+  from { stroke-dashoffset: 140; }
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-leaf-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: leafSway 6.5s ease-in-out infinite;
+}
+
+.animate-leaf-sway-alt {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: leafSwayAlt 7.2s ease-in-out infinite;
+}
+
+.animate-water-drip {
+  animation: waterDrip 3.8s ease-in-out infinite;
+}
+
+.animate-water-drip-delay {
+  animation: waterDrip 3.8s ease-in-out 1.6s infinite;
+}
+
+.animate-root-pulse {
+  animation: rootPulse 4.6s ease-in-out infinite;
+}
+
+.animate-stem-grow {
+  stroke-dasharray: 140;
+  animation: stemGrow 1.6s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-leaf-sway,
+  .animate-leaf-sway-alt,
+  .animate-water-drip,
+  .animate-water-drip-delay,
+  .animate-root-pulse,
+  .animate-stem-grow {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }

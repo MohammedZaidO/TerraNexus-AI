@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,12 +10,14 @@ import {
   Droplets,
   FlaskConical,
   HelpCircle,
+  Info,
   Leaf,
   LogOut,
   Map,
   Menu,
   Moon,
   OctagonAlert,
+  PlayCircle,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -31,6 +33,9 @@ import {
 import { useApp } from "./AppContext";
 import { AuthGate } from "./AuthGate";
 import { OnboardingModal } from "./OnboardingModal";
+import { ProductShowcaseModal } from "./ProductShowcaseModal";
+import { AboutDataModal } from "./AboutDataModal";
+import { GuidedProductTour } from "./GuidedProductTour";
 import { isVercelDemoMode } from "@/lib/api";
 
 const NAV_ITEMS = [
@@ -73,6 +78,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setShowOnboarding,
   } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
+  const [aboutDataOpen, setAboutDataOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+  const isAr = lang === "ar";
+  const publicWorkspace = isVercelDemoMode();
+
+  useEffect(() => {
+    const openVideo = () => setVideoOpen(true);
+    const openAbout = () => setAboutDataOpen(true);
+    const startTour = () => {
+      setTourStep(0);
+      setTourOpen(true);
+    };
+    window.addEventListener("terranexus:open-video", openVideo);
+    window.addEventListener("terranexus:open-about", openAbout);
+    window.addEventListener("terranexus:start-tour", startTour);
+    return () => {
+      window.removeEventListener("terranexus:open-video", openVideo);
+      window.removeEventListener("terranexus:open-about", openAbout);
+      window.removeEventListener("terranexus:start-tour", startTour);
+    };
+  }, []);
 
   return (
     <div
@@ -81,6 +109,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }`}
     >
       <OnboardingModal />
+      <ProductShowcaseModal open={videoOpen} onClose={() => setVideoOpen(false)} isAr={isAr} />
+      <AboutDataModal open={aboutDataOpen} onClose={() => setAboutDataOpen(false)} isAr={isAr} />
+      <GuidedProductTour
+        open={tourOpen}
+        stepIndex={tourStep}
+        setStepIndex={setTourStep}
+        onClose={() => setTourOpen(false)}
+        isAr={isAr}
+      />
 
       {/* Top Industrial Header */}
       <header className="sticky top-0 z-30 border-b border-sand-300 bg-sand-50/95 backdrop-blur dark:border-graphite-800 dark:bg-graphite-900/95">
@@ -262,27 +299,59 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Discreet Evaluation Workspace Indicator */}
-        {isVercelDemoMode() && (
+        {/* Discreet Unified Evaluation & Provenance Bar */}
+        {(publicWorkspace || unoStatus?.is_replay) && (
           <div
             data-testid="vercel-demo-banner"
-            className="border-b border-forest-700/40 bg-forest-900 px-4 py-1 text-center text-[11px] font-medium text-sand-100"
+            className="border-b border-sand-300/80 bg-forest-950/95 px-3 py-1.5 text-[11px] text-sand-100 dark:border-graphite-800"
           >
-            {lang === "ar"
-              ? "مساحة التقييم التفاعلية • قياسات COM6 المسجّلة ونماذج الري العلمية (وصّل جهاز ويندوز محلياً للقراءة المباشرة عبر USB)"
-              : "Evaluation Workspace • Recorded COM6 Telemetry & Scientific Irrigation Models (Connect local Windows gateway for live USB hardware)"}
+            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-300">
+                  {isAr ? "مساحة التقييم" : "Evaluation Workspace"}
+                </span>
+                <span className="text-sand-200/90" data-testid="recorded-replay-banner">
+                  {isAr
+                    ? "تسجيل COM6 (34 حزمة، غير معاير) وسيناريوهات مرجعية"
+                    : "Recorded COM6 Replay (34 pkts, UNCALIBRATED) • Simulated Reference Scenarios"}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAboutDataOpen(true)}
+                  data-testid="about-data-btn"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold text-sand-200 hover:bg-white/10 hover:text-white"
+                >
+                  <Info className="h-3.5 w-3.5 text-emerald-300" />
+                  {isAr ? "حول بياناتنا" : "About Our Data"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVideoOpen(true)}
+                  data-testid="header-video-btn"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold text-sand-200 hover:bg-white/10 hover:text-white"
+                >
+                  <PlayCircle className="h-3.5 w-3.5 text-emerald-300" />
+                  {isAr ? "العرض المرئي" : "Showcase"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTourStep(0);
+                    setTourOpen(true);
+                  }}
+                  data-testid="header-tour-btn"
+                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600/25 px-2 py-0.5 font-semibold text-emerald-200 hover:bg-emerald-600/40"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  {isAr ? "جولة موجهة" : "Guided Tour"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
-        {/* Physical Mode Isolation Notice (hidden when Arduino Uno USB is connected) */}
-        {unoStatus?.is_replay && (
-        <div
-          data-testid="recorded-replay-banner"
-          className="border-b border-indigo-400 bg-indigo-700 px-4 py-2 text-center text-xs font-bold text-white"
-        >
-          RECORDED PHYSICAL HARDWARE SESSION — COM6 • Replayed from verified Arduino Uno capture (34 packets, 0 errors, UNCALIBRATED) — not currently connected live hardware.
-        </div>
-      )}
       {operatingMode === "physical" && !hardwareConnected && !unoStatus?.is_replay && (
           <div
             data-testid="physical-offline-banner"
@@ -391,7 +460,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Main Content */}
         <main className="min-w-0 flex-1 p-3 sm:p-5 lg:p-6">
-          {user && (
+          {user && !publicWorkspace && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand-300 bg-sand-50 px-3 py-1.5 text-xs dark:border-graphite-800 dark:bg-graphite-900">
               <div className="flex items-center gap-2">
                 <span
