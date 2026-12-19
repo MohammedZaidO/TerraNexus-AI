@@ -41,7 +41,7 @@ const TOUR_STEPS: TourStep[] = [
       "تحت نفس السقف اليومي (750 لتر/يوم) وتوازن كتلة دقيق، يخصص النظام 2,131.5 لتر مقابل 2,250 لتر للجدول الثابت — توفير محاكى قدره 118.5 لتر (5.27%) دون أي إجهاد.",
   },
   {
-    route: "/irrigation?scenario=extreme_heat_43c",
+    route: "/irrigation?scenario=extreme_heat_43C",
     titleEn: "4. Extreme Heat (43°C) & Robustness",
     titleAr: "4. الحرارة الشديدة (43°م) والمتانة",
     bodyEn:
@@ -50,7 +50,7 @@ const TOUR_STEPS: TourStep[] = [
       "عند 43°م تحت سقف 2,400 لتر/يوم، يعاني الجدول الثابت من 61 ساعة إجهاد بينما يحقق النظام 0 ساعة إجهاد عبر جميع سيناريوهات عدم اليقين الخمسة.",
   },
   {
-    route: "/irrigation?scenario=recorded_com6_uncalibrated",
+    route: "/irrigation?scenario=uncalibrated_com6_adc_613",
     titleEn: "5. Agricultural Safety & Calibration Priority",
     titleAr: "5. الأمان الزراعي وأولوية المعايرة",
     bodyEn:
@@ -98,8 +98,12 @@ export function GuidedProductTour({
 
   useEffect(() => {
     if (!open) return;
-    router.push(step.route);
-    const q = step.route.split("scenario=")[1];
+    const target = step.route;
+    const current = window.location.pathname + window.location.search;
+    if (current !== target) {
+      router.push(target);
+    }
+    const q = target.split("scenario=")[1];
     if (q) {
       window.dispatchEvent(new CustomEvent("terranexus:select-scenario", { detail: q }));
     }
@@ -107,8 +111,32 @@ export function GuidedProductTour({
 
   useEffect(() => {
     if (!open) return;
+    const onPopState = () => {
+      const loc = window.location.pathname + window.location.search;
+      const matched = TOUR_STEPS.findIndex((s) => s.route === loc || s.route.split("?")[0] === loc);
+      if (matched >= 0 && matched !== stepIndex) {
+        setStepIndex(matched);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [open, stepIndex, setStepIndex]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      const el = e.target as HTMLElement | null;
+      const isEditable =
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.isContentEditable);
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (isEditable) return;
       if (e.key === "ArrowRight" && !isAr && stepIndex < TOUR_STEPS.length - 1) setStepIndex(stepIndex + 1);
       if (e.key === "ArrowLeft" && !isAr && stepIndex > 0) setStepIndex(stepIndex - 1);
       if (e.key === "ArrowLeft" && isAr && stepIndex < TOUR_STEPS.length - 1) setStepIndex(stepIndex + 1);

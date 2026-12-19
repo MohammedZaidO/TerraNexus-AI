@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Info, ShieldCheck, X } from "lucide-react";
 
 interface AboutDataModalProps {
@@ -10,13 +10,38 @@ interface AboutDataModalProps {
 }
 
 export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      prevFocus?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -31,7 +56,9 @@ export function AboutDataModal({ open, onClose, isAr }: AboutDataModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-sand-300 bg-white p-5 text-graphite-900 shadow-2xl dark:border-graphite-700 dark:bg-graphite-900 dark:text-sand-100"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-xl rounded-2xl border border-sand-300 bg-white p-5 text-graphite-900 shadow-2xl focus:outline-none dark:border-graphite-700 dark:bg-graphite-900 dark:text-sand-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b border-sand-200 pb-3 dark:border-graphite-800">

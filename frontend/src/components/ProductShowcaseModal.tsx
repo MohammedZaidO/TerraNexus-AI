@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Play, Video, X } from "lucide-react";
 
 export const OFFICIAL_SHOWCASE_URL = "https://youtu.be/K7rVNXAIJ4k";
@@ -15,17 +15,41 @@ interface ProductShowcaseModalProps {
 
 export function ProductShowcaseModal({ open, onClose, isAr }: ProductShowcaseModalProps) {
   const [loadedPlayer, setLoadedPlayer] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) {
       setLoadedPlayer(false);
       return;
     }
+    const prevFocus = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      prevFocus?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -40,7 +64,9 @@ export function ProductShowcaseModal({ open, onClose, isAr }: ProductShowcaseMod
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-sand-300/30 bg-graphite-950 text-sand-50 shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-sand-300/30 bg-graphite-950 text-sand-50 shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
