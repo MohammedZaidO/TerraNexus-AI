@@ -3,7 +3,7 @@
 > **Knowing how much water to use. Knowing when not to act.**  
 > *Every drop matters. Every plant understood.*
 
-**Interactive MVP:** [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/) · **Product Showcase Video:** [https://youtu.be/XFVKTUw3sGo](https://youtu.be/XFVKTUw3sGo) · **Final Release:** [`v2.1.0-final-competition-verified`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.1.0-final-competition-verified)
+**Interactive MVP:** [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/) · **Official Product Showcase:** [https://youtu.be/K7rVNXAIJ4k](https://youtu.be/K7rVNXAIJ4k) ([Historical Milestone Video](https://youtu.be/XFVKTUw3sGo)) · **Scientific Release:** [`v2.1.0-final-competition-verified`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.1.0-final-competition-verified)
 
 ---
 
