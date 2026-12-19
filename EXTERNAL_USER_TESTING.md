@@ -1,7 +1,7 @@
 # TerraNexus AI — External User Testing & Qualitative Feedback
 
-**Status:** **QUALITATIVE PARTICIPANT FEEDBACK LOGGED (2 EXTERNAL PARTICIPANTS) — STRUCTURED TIMED TASK PROTOCOL PENDING**  
-*(All entries below reflect genuine participant feedback only. Unrecorded fields such as participant roles, task-by-task completion, testing durations, and quantitative usability ratings are intentionally omitted rather than invented.)*
+**Status:** **QUALITATIVE FEEDBACK & INDIVIDUAL WRITTEN STAKEHOLDER ACKNOWLEDGEMENTS LOGGED (2 EXTERNAL PARTICIPANTS) — STRUCTURED TIMED TASK PROTOCOL PENDING**  
+*(All entries below reflect genuine participant feedback only. Unrecorded fields such as task-by-task completion, testing durations, exact receipt dates, and quantitative usability ratings are intentionally omitted rather than invented.)*
 
 **Project:** TerraNexus AI (The Elites — Tatweer Hackathon Edition 2, Environment Track)  
 **Target Sample:** Minimum 2 external users outside the core development team.
@@ -22,6 +22,13 @@
 1. **Perceived Workload Reduction Is Not a Measured Result:** The participants' impression that automation could reduce manual workload by more than half is a **qualitative perception only**, not a measured time-motion study or controlled farm experiment.
 2. **Model Performance Is Not 100% Accurate:** Participant satisfaction with demonstrated AI behavior must **not** be presented as `100%` accuracy. The audited held-out evaluation metrics remain unchanged: deployed validation-selected **Candidate C** achieves **`41.38%` overall field accuracy**, **`72.73%` selective accuracy** (accepted predictions only), and **`30.34%` prediction coverage** on the fixed deduplicated PlantDoc field test set (`n=145`), alongside `99.00%` on PlantVillage held-out (`n=200`).
 3. **No Commercial Commitment or Endorsement:** Informal willingness to help through personal networks does **not** constitute a formal commercial commitment, signed pilot agreement, funding pledge, or institutional endorsement.
+
+### 1B. Newly Received Individual Written Stakeholder Acknowledgements (Distinct From Section 1)
+Following the earlier informal qualitative review summarized in Section 1, both participants supplied individual written acknowledgement statements with explicit publication permission for Tatweer Hackathon documentation and presentation:
+- **TN-001 — Abdullah bin Khalid** (self-reported farmer, ~8 years experience, Abu Dhabi, UAE): Highlighted potential to support farmers via irrigation management, soil monitoring, reducing unnecessary water consumption, and consolidating farm information in one dashboard.
+- **TN-002 — Ubaid ur Rahman** (self-reported agricultural products producer & local market operator, ~7 years experience, Al Dhafra / Liwa, Abu Dhabi, UAE): Highlighted water-usage monitoring, informed irrigation decisions, and the necessity for simple, practical everyday operation.
+
+Full verbatim quotes, self-reported background notes, privacy constraints (no WhatsApp screenshots or photographs), and publication consent statements are documented in [`docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md`](docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md), with engineering traceability in [`docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md`](docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md). Neither participant completed a structured timed usability experiment; Sections 3 and 4 below remain intentionally unfilled.
 
 ---
 
