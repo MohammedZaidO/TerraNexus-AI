@@ -1,83 +1,43 @@
 1
-00:00:00,000 --> 00:00:06,500
-In Al Dhafra, every drop of irrigation water carries real environmental and economic cost.
+00:00:00,000 --> 00:00:10,000
+TerraNexus AI: Evidence-Aware Water Intelligence for Al Dhafra greenhouse and open-field farms in the UAE.
 
 2
-00:00:06,500 --> 00:00:13,000
-Small and medium farms face extreme heat, high vapor pressure deficit, and fixed irrigation schedules that waste water or risk crop stress.
+00:00:10,000 --> 00:00:28,000
+Starting with genuine hardware evidence: our Arduino Uno USB node on COM6 recorded 34 packets with zero parse errors, honestly flagging raw soil ADC 613 as uncalibrated.
 
 3
-00:00:13,000 --> 00:00:18,000
-We built TerraNexus AI: an evidence-aware agricultural intelligence platform designed for practical farm operations.
+00:00:28,000 --> 00:00:44,000
+The Farm Digital Twin visualizes zone moisture, heat, and vapor pressure deficit while strictly separating recorded telemetry from simulated scenarios.
 
 4
-00:00:18,000 --> 00:00:25,500
-Locally on Windows, TerraNexus connects directly to an Arduino Uno over USB serial at 115,200 baud, recording 34 clean sensor packets with zero parse errors.
+00:00:44,000 --> 00:01:04,000
+Under normal conditions with an identical 750 L/day cap, TerraNexus Evidence-Aware uses 2,131.5 L with zero crop stress and 0.000 L mass-balance error.
 
 5
-00:00:25,500 --> 00:00:31,500
-Recorded physical evidence: 26.7 degrees Celsius, 64 percent humidity, 1.261 kPa air VPD, and raw soil ADC 613.
+00:01:04,000 --> 00:01:24,000
+In 43°C extreme heat, fixed schedules cause 61 hours of crop stress, while TerraNexus protects the crop with zero stress and 100% uncertainty-envelope robustness.
 
 6
-00:00:31,500 --> 00:00:38,000
-Because physical two-point soil calibration is still pending, the interface explicitly flags the probe as uncalibrated rather than fabricating soil moisture.
+00:01:24,000 --> 00:01:44,000
+Under a fair 450 L/day limited-water cap, every constrained policy obeys 1,350 L over 72 hours, with the unconstrained 5,012.5 L reference reported separately.
 
 7
-00:00:38,000 --> 00:00:46,000
-Telemetry, environmental stress indicators, and zone states come together in one unified dashboard and farm digital twin.
+00:01:44,000 --> 00:02:06,000
+When sensors are uncalibrated, automation is blocked, yet TerraNexus never silently recommends zero water—providing conservative manual fallback guidance and ranking calibration #1.
 
 8
-00:00:46,000 --> 00:00:58,000
-It supports English and Arabic right-to-left layouts across 84 responsive viewport checks from 320-pixel phones to desktops, plus a simplified Farmer Mode.
+00:02:06,000 --> 00:02:22,000
+When dual probes conflict at 36% versus 74%, the hard safety gate requires manual inspection before irrigation.
 
 9
-00:00:58,000 --> 00:01:08,000
-Water Intelligence pairs FAO-56 tomato crop coefficients with a constrained SciPy linear optimizer comparing fixed schedules, thresholds, and priority allocation.
+00:02:22,000 --> 00:02:34,000
+The full interface supports English LTR and Arabic RTL across 84 of 84 responsive mobile-to-desktop checks with zero overflow.
 
 10
-00:01:08,000 --> 00:01:15,500
-It reports liters, pumping energy, and configurable AED costs, with simulated scenarios clearly separated from physical measurements.
+00:02:34,000 --> 00:02:48,000
+Two UAE stakeholders—Abdullah bin Khalid and Ubaid ur Rahman—provided written feedback with consent highlighting irrigation control, clarity, and simplicity.
 
 11
-00:01:15,500 --> 00:01:22,000
-Every proposal passes through a mandatory human approval gate: TerraNexus never actuates valves without explicit farmer confirmation.
-
-12
-00:01:22,000 --> 00:01:30,000
-For crop health, TerraNexus runs a real ONNX MobileNetV2 model directly inside the browser with zero paid APIs or backend dependencies.
-
-13
-00:01:30,000 --> 00:01:39,500
-On 145 deduplicated PlantDoc field images, our validation-selected Candidate C achieves 41.38 percent overall accuracy as an experimental screening tool.
-
-14
-00:01:39,500 --> 00:01:48,000
-With calibrated uncertainty abstention, it reaches 72.73 percent selective accuracy on the 30.34 percent of images accepted, flagging uncertain cases for manual review.
-
-15
-00:01:48,000 --> 00:01:58,000
-In the bilingual AI Agronomist, farmers ask questions in English or Arabic and receive six-part reasoning: evidence, science, action, uncertainty, missing data, and references.
-
-16
-00:01:58,000 --> 00:02:08,000
-Reports export cleanly for printing, and the entire deterministic core runs 100 percent offline.
-
-17
-00:02:08,000 --> 00:02:19,500
-Two local agricultural stakeholders shared written feedback with permission to publish. Abdullah bin Khalid, an Abu Dhabi farmer, highlighted irrigation management, soil monitoring, and one unified dashboard.
-
-18
-00:02:19,500 --> 00:02:32,000
-Ubaid ur Rahman, an Al Dhafra producer and local market operator in Liwa, emphasized water-use visibility, informed decisions, and keeping the system simple and practical for everyday use.
-
-19
-00:02:32,000 --> 00:02:41,000
-Our roadmap begins with an estimated 155-dirham starter kit and a 30-, 60-, and 90-day zero-risk shadow-mode pilot for Al Dhafra farms.
-
-20
-00:02:41,000 --> 00:02:48,000
-Pending physical soil calibration, soak testing, and measured irrigation trials remain transparently documented as our next validation milestones.
-
-21
 00:02:48,000 --> 00:03:00,000
-TerraNexus AI: responsible, evidence-aware agricultural intelligence built for Al Dhafra. Every drop matters. Every plant understood.
+With an estimated 155 AED starter kit and 30/60/90-day shadow-mode pilot roadmap, physical soil calibration and measured mL trials remain transparently next.

@@ -856,3 +856,49 @@ def get_research_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
             "Two external farmer/student usability sessions recorded in docs/EXTERNAL_USER_TESTING_TEMPLATE.md.",
         ],
     }
+
+
+@terranode_router.get("/water-intelligence/scenarios")
+def get_water_intelligence_scenarios():
+    """Return reproducible 8-scenario Evidence-Aware Water Intelligence fair constrained benchmarks."""
+    from scripts.run_water_intelligence_benchmark import run_all_scenarios
+
+    return run_all_scenarios()
+
+
+@terranode_router.post("/water-intelligence/evaluate")
+def evaluate_water_intelligence(payload: dict):
+    """Evaluate decision evidence, safety gateway, and measurement priorities for custom inputs."""
+    from app.engines.evidence_water_intelligence import (
+        evaluate_decision_evidence,
+        evaluate_safe_action_gateway,
+        rank_measurement_value_priorities,
+    )
+
+    ev = evaluate_decision_evidence(
+        calibrated=bool(payload.get("calibrated", False)),
+        measurement_age_minutes=float(payload.get("measurement_age_minutes", 1.0)),
+        soil_moisture_pct=payload.get("soil_moisture_pct"),
+        soil_adc_raw=payload.get("soil_adc_raw"),
+        air_temp_c=payload.get("air_temp_c"),
+        air_rh_pct=payload.get("air_rh_pct"),
+        secondary_soil_moisture_pct=payload.get("secondary_soil_moisture_pct"),
+    )
+    gw = evaluate_safe_action_gateway(
+        proposed_liters=float(payload.get("proposed_liters", 150.0)),
+        evidence_state=ev["evidence_state"],
+        daily_water_limit_l=float(payload.get("daily_water_limit_l", 750.0)),
+        already_used_today_l=float(payload.get("already_used_today_l", 0.0)),
+        current_moisture_pct=payload.get("soil_moisture_pct"),
+        human_approved=bool(payload.get("human_approved", False)),
+        actuator_hardware_verified=False,
+    )
+    mv = rank_measurement_value_priorities(
+        current_moisture_pct=float(payload["soil_moisture_pct"]) if payload.get("soil_moisture_pct") is not None else 44.0,
+        calibrated=bool(payload.get("calibrated", False)),
+    )
+    return {
+        "evidence": ev,
+        "gateway": gw,
+        "measurement_priorities": mv,
+    }

@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { useApp } from "@/components/AppContext";
 import { SciPyIrrigationPanel } from "@/components/SciPyIrrigationPanel";
 import { IrrigationExperimentPanel } from "@/components/IrrigationExperimentPanel";
+import { EvidenceWaterIntelligencePanel } from "@/components/EvidenceWaterIntelligencePanel";
 
 export default function IrrigationPage() {
   const { lang, t, refreshGlobalStatus } = useApp();
@@ -70,6 +71,7 @@ export default function IrrigationPage() {
 
   return (
     <div className="space-y-5">
+      <EvidenceWaterIntelligencePanel />
       <SciPyIrrigationPanel />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
