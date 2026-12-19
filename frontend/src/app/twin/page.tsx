@@ -27,8 +27,17 @@ export default function DigitalTwinPage() {
   const selectedZone = twin.zones.find((z: any) => z.id === selectedZoneId) || twin.zones[0];
   const W = 480;
   const H = 450;
-  const sx = (x: number) => (x / twin.coordinate_system.width_m) * W;
-  const sy = (y: number) => (y / twin.coordinate_system.height_m) * H;
+  const widthM = Number(twin.coordinate_system?.width_m) || 48;
+  const heightM = Number(twin.coordinate_system?.height_m) || 45;
+  const sx = (x: unknown) => {
+    const n = Number(x);
+    return Number.isFinite(n) ? (n / widthM) * W : 0;
+  };
+  const sy = (y: unknown) => {
+    const n = Number(y);
+    return Number.isFinite(n) ? (n / heightM) * H : 0;
+  };
+  const isCoord = (v: unknown) => v !== null && v !== undefined && Number.isFinite(Number(v));
 
   const zoneFill = (cond: string) => {
     if (cond === "DRY") return "rgba(200, 90, 50, 0.28)";
@@ -37,7 +46,8 @@ export default function DigitalTwinPage() {
     return "rgba(148, 163, 184, 0.2)";
   };
 
-  const routePoints = (twin.robot.route_history || [])
+  const routePoints = (twin.robot?.route_history || [])
+    .filter((p: any) => isCoord(p?.x) && isCoord(p?.y))
     .map((p: any) => `${sx(p.x)},${sy(p.y)}`)
     .join(" ");
 
@@ -143,8 +153,8 @@ export default function DigitalTwinPage() {
             )}
 
             {/* Soil Sample Markers */}
-            {twin.soil_markers.map((m: any) =>
-              m.local_x_m !== null && m.local_y_m !== null ? (
+            {(twin.soil_markers || []).map((m: any) =>
+              isCoord(m.local_x_m) && isCoord(m.local_y_m) ? (
                 <circle
                   key={m.sample_id}
                   cx={sx(m.local_x_m)}
@@ -160,8 +170,8 @@ export default function DigitalTwinPage() {
             )}
 
             {/* Plant Inspection Markers */}
-            {twin.plant_markers.map((p: any) =>
-              p.local_x_m !== null && p.local_y_m !== null ? (
+            {(twin.plant_markers || []).map((p: any) =>
+              isCoord(p.local_x_m) && isCoord(p.local_y_m) ? (
                 <rect
                   key={p.inspection_id}
                   x={sx(p.local_x_m) - 5}
@@ -179,7 +189,7 @@ export default function DigitalTwinPage() {
             )}
 
             {/* Live Robot Marker */}
-            {twin.robot.connected && twin.robot.local_x_m !== null && (
+            {twin.robot?.connected && isCoord(twin.robot?.local_x_m) && isCoord(twin.robot?.local_y_m) && (
               <g transform={`translate(${sx(twin.robot.local_x_m)}, ${sy(twin.robot.local_y_m)})`}>
                 <circle r={11} fill="#143326" stroke="#f7f3eb" strokeWidth={2.5} />
                 <text y={4} textAnchor="middle" fill="#f7f3eb" fontSize="9" fontWeight="bold">
