@@ -329,7 +329,7 @@ def run_counterfactual_irrigation_comparison(
                     applied_l = 0.0  # Safe gate blocks autonomous action; human inspection required
                 elif evidence_state == "INSUFFICIENT_EVIDENCE":
                     # Conservative protective maintenance pulse only if approaching stress floor
-                    if h % 24 == 6:
+                    if h % 24 == 6 and m < (CRITICAL_STRESS_FLOOR_PCT + 6.0):
                         applied_l = min(220.0, max(0.0, daily_water_budget_l - daily_used))
                 else:
                     # Evidence-aware predictive pulse keeping moisture safely above target_min without overshoot
