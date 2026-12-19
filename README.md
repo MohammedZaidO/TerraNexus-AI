@@ -1,145 +1,101 @@
-# TerraNexus AI
+# TerraNexus AI — Evidence-Aware Agricultural Intelligence
 
-**Stationary Multimodal Agricultural Intelligence Platform** for arid-zone precision farming in **Al Dhafra, UAE**, built by **Team The Elites** for **Tatweer Hackathon Edition 2 — Environment Track**.
+> **Knowing how much water to use. Knowing when not to act.**  
+> *Every drop matters. Every plant understood.*
 
-![TerraNexus AI System Architecture](docs/TerraNexus_AI_Architecture.svg)
-
----
-
-## Official Live Public Demo & Demonstration Video
-
-> **[Launch TerraNexus AI 2.0 Live Public Demo (Vercel)](https://terra-nexus-ai.vercel.app/)** — zero login, zero paid APIs, real browser ONNX WASM inference, client-side FAO-56 LP irrigation & recorded `COM6` evidence.
->
-> **[Watch the TerraNexus AI Milestone 3 Demonstration on YouTube](https://youtu.be/XFVKTUw3sGo)**
->
-> **Direct URLs:** https://terra-nexus-ai.vercel.app/ | https://youtu.be/XFVKTUw3sGo
-
-- **Repository 1080p MP4**: [`docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4`](docs/video/TerraNexus_AI_Milestone3_Demo_1080p.mp4) (`1920x1080`, `30 fps`, H.264 + AAC, burned-in English subtitles)
-- **English Subtitles (`.srt`)**: [`docs/video/TerraNexus_AI_Demo_Subtitles.srt`](docs/video/TerraNexus_AI_Demo_Subtitles.srt)
-- **Voiceover Script**: [`docs/video/TerraNexus_AI_Voiceover_Script.md`](docs/video/TerraNexus_AI_Voiceover_Script.md)
-- **Reproducible Video Builder & Physical Clip Splice**: [`scripts/video/build_demo_video.py`](scripts/video/build_demo_video.py) and [`scripts/video/append_physical_footage.py`](scripts/video/append_physical_footage.py)
+**Interactive MVP:** [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/) · **Product Showcase Video:** [https://youtu.be/XFVKTUw3sGo](https://youtu.be/XFVKTUw3sGo) · **Final Release:** [`v2.1.0-final-competition-verified`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.1.0-final-competition-verified)
 
 ---
 
-## Milestone 3 Stationary Working Core
+## 1. Product Identity & Value Proposition
 
-Following technical feedback from our university professor, Milestone 3 focuses on a **reliable, stationary, USB-connected multimodal core** that operates 100% locally on a Windows 11 CPU laptop without requiring ESP32 radios, Bluetooth, MQTT brokers, paid cloud APIs, or robotics assembly — while preserving all **TerraScout X1** robotics work for the December 19 final submission.
+TerraNexus AI is a working agricultural intelligence platform engineered for small and medium greenhouse and open-field farms in Al Dhafra, UAE (Tatweer Hackathon Edition 2, Environment Track — Team **The Elites**). Unlike static monitoring dashboards or generic AI chatbots, TerraNexus AI evaluates whether available agricultural evidence is sufficient to support an irrigation decision, compares constrained irrigation strategies on a fair physics-guided water balance, and blocks unsupported automated actions while guiding safe human inspection.
 
-### Core Subsystems
-1. **TerraNode UNO Hardware & USB Serial Gateway** (`firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino` + `backend/app/hal/serial_gateway.py`):
-   - Arduino Uno (`115200 baud`, NDJSON schema `2.0-uno`), DHT11/DHT22 air temperature & humidity (`D2`), 8-sample averaged soil moisture ADC (`A0`), EEPROM-backed two-point dry/wet calibration (`CAL_DRY` / `CAL_WET`), sequence deduplication, reboot detection, and strict `null` reporting for unmeasured channels.
-2. **Real CPU ONNX Tomato Disease Vision + CAM Explainability** (`backend/ml/models/tomato_mobilenetv2.onnx`):
-   - Exported dual-output MobileNetV2 ONNX (`neghani/plantvillage-mobilenetv2`, Apache-2.0) running locally via ONNX Runtime CPU (`~2–3 ms` p50) with Class Activation Map (CAM) heatmaps and confidence/entropy rejection thresholds (`< 0.55` confidence or `> 0.72` normalized entropy).
-3. **Environmental Intelligence & Multimodal Fusion**:
-   - Tetens Vapor Pressure Deficit (VPD, kPa), OLS soil drying slope, and explainable multimodal conflict detection combining live Arduino readings with tomato leaf vision screening for **Plant T-01, Zone B**.
-4. **SciPy HiGHS Multi-Zone Irrigation Optimizer**:
-   - Constrained linear programming (`scipy.optimize.linprog(..., method="highs")`) aligned methodologically with **FAO Irrigation and Drainage Paper 56** and the **UAE National Guideline for Efficient Irrigation**, with explicit human operator approval gates.
-5. **Bilingual (English / Arabic RTL) Agronomist & Dual Farmer/Expert UI**:
-   - Runs 100% offline by default grounded in live sensor readings, with optional local Ollama or OpenAI-compatible LLM integration.
+## 2. The Agricultural Resource-Management Challenge
 
----
+Protected and open-field farms across Al Dhafra operate under extreme summer heat (`> 40°C`), high vapor pressure deficit (VPD), and finite irrigation water budgets. Fixed timed schedules routinely over-irrigate during mild periods and under-irrigate during heatwaves, while blind sensor automation risks silent crop damage when low-cost soil probes drift, disconnect, or remain uncalibrated.
 
-## Verified Physical Hardware Session (`COM6`)
+## 3. Working Product Capabilities
 
-Captured on the team leader's Windows 11 laptop with a physical Arduino Uno running `TerraNode_UNO.ino`:
+TerraNexus AI organizes its working software and hardware capabilities into four coherent operational workflows, accessible offline locally on Windows 11 or online via the zero-login Evaluation Workspace in English (LTR) and Arabic (RTL):
 
-| Metric | Verified Physical Value |
+1. **Agricultural Command Center (`/`, `/twin`, `/hardware-setup`, `/soil`, `/crops`):** Real-time/recorded sensor telemetry, Agricultural Digital Twin, environmental VPD/heat stress indicators, and explicit provenance badges distinguishing live hardware, recorded replay, and simulated scenarios.
+2. **Evidence-Aware Water Intelligence (`/irrigation`):** Decision evidence scoring, physics-guided root-zone water balance, SciPy HiGHS constrained allocation, 8-scenario fair counterfactual benchmark, 5-case uncertainty robustness evaluation, sensitivity-based measurement prioritization, and 6 explicit agricultural safety states.
+3. **AI Agronomist & Experimental Crop Screening (`/assistant`, `/plant-health`):** Bilingual 6-part evidence-grounded agronomy assistant with printable/exportable reports, paired with in-browser ONNX MobileNetV2 tomato leaf screening with uncertainty abstention.
+4. **Research & Commercial Intelligence (`/research`, `/analytics`):** Audited model and irrigation evaluation metrics, AED hardware economics, illustrative total cost of ownership, and a 30/60/90-day shadow-mode pilot adoption roadmap.
+
+## 4. Physical Hardware Integration
+
+TerraNexus AI integrates directly with an **Arduino Uno USB sensor node (`TerraNode UNO`, `COM6`, `115,200 baud`)** via local Windows launchers (`SETUP_WINDOWS.bat`, `START_TERRANEXUS.bat`, `LAUNCH_CALIBRATION_WIZARD.bat`).
+
+- **Verified Recorded Physical Capture:** `34` genuine NDJSON telemetry packets, `0` duplicates, `0` parse errors, `0` reconnects (`26.7°C`, `64% RH`, Air VPD `1.261 kPa`, raw soil ADC `613`).
+- **Provenance Honesty:** Raw ADC `613` is explicitly flagged `UNCALIBRATED` and is never converted into fabricated volumetric water content (`% VWC`). Recorded COM6 replay is always distinguished from currently connected live hardware.
+
+## 5. Evidence-Aware Water Intelligence
+
+The flagship decision workflow follows nine deterministic steps:
+1. Observe environmental conditions → 2. Verify measurement provenance → 3. Assess evidence sufficiency → 4. Estimate crop-water requirements → 5. Compare constrained irrigation strategies → 6. Evaluate water availability and crop stress → 7. Assess uncertainty robustness → 8. Rank missing measurements → 9. Generate a human-approved decision proposal.
+
+## 6. Scientific Evaluation
+
+- **Constrained 72-Hour Irrigation Benchmark** ([Full Benchmark Report](docs/IRRIGATION_BENCHMARK_REPORT.md), simulated — not measured field savings; mass-balance residual `0.000 L` across all policies):
+  - **Normal Conditions (`750 L/day` cap):** Fixed `2,250.0 L` (`0h` stress), Threshold `2,250.0 L` (`0h` stress), **TerraNexus Evidence-Aware `2,131.5 L` (`0h` stress; `-118.5 L` / `-5.27%`)**, Robust `2,250.0 L` (`100%` across 5 uncertainty scenarios).
+  - **Extreme Heat `43°C` (`2,400 L/day` cap):** Fixed `2,520.0 L` (`61h` crop stress), Threshold `7,200.0 L` (`0h` stress), **TerraNexus Evidence-Aware `7,051.3 L` (`0h` stress; `-148.7 L` / `-2.07%` vs Threshold)**, Robust `7,152.5 L` (`100%` across 5 uncertainty scenarios).
+  - **Limited Water (`450 L/day` cap):** All constrained strategies obey `1,350.0 L`; Fixed suffers `51h` stress, Threshold & TerraNexus both incur `46h` stress (`0%` robust feasibility because `450 L/day` cannot eliminate crop stress). Unconstrained demand (`5,012.5 L`) is reported separately.
+- **Experimental Crop Health Screening** ([Scientific Validation](docs/SCIENTIFIC_VALIDATION.md)): Deployed validation-selected **Candidate C** on `n=145` untouched deduplicated PlantDoc tomato images achieves **`41.38%` overall field accuracy**, **`37.22%` balanced accuracy**, **`72.73%` selective accuracy** among accepted predictions, and **`30.34%` prediction coverage** (positioned strictly as supplementary experimental screening, not standalone diagnosis; Candidate D remains an unselected benchmark comparison).
+- **Automated Verification:** `34/34` backend pytest tests passing, `12/12` public routes verified, `8/8` ONNX/WASM/evidence/benchmark assets verified, and `84/84` EN/AR responsive checks (`320px–1440px`, `0px` horizontal overflow).
+
+## 7. Agricultural Safety Architecture
+
+TerraNexus AI implements six explicit agricultural safety states: `SAFE_RECOMMENDATION`, `HUMAN_APPROVED_MANUAL_PLAN`, `INSUFFICIENT_EVIDENCE`, `AUTOMATED_EXECUTION_BLOCKED`, `MANUAL_INSPECTION_REQUIRED`, and `CONSERVATIVE_FALLBACK_GUIDANCE`.
+
+- Blocking unsafe automation **never** implies a recommendation for zero irrigation (`zero_irrigation_recommended = False` on sensor faults).
+- No unsupported fixed volume is prescribed as universally safe: the `180 L` (`2.25 mm` gross) protective check pulse is strictly scoped to the `80 m²` simulated reference zone; without verified zone parameters, manual inspection guidance is issued instead.
+- Human operator approval alone does not override insufficient evidence, and no physical pump/valve actuation is claimed without verified hardware.
+
+## 8. Genuine Stakeholder Consultation
+
+Two UAE agricultural stakeholders provided verbatim written feedback with explicit publication consent ([Stakeholder Acknowledgements](docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md)):
+- **Abdullah bin Khalid** (Abu Dhabi farmer, ~8 yrs self-reported): highlighted irrigation management, soil/water visibility, and consolidated farm records.
+- **Ubaid ur Rahman** (Al Dhafra/Liwa producer & local market operator, ~7 yrs self-reported): highlighted everyday simplicity, practical decision support, and bilingual accessibility.
+
+*Note: Stakeholder roles/locations are self-reported, feedback is qualitative (not a measured field trial), and no formal commercial partnership or MOU is claimed.*
+
+## 9. Commercial Feasibility
+
+Estimated starter hardware kit is approximately **155 AED** (Arduino Uno + soil/air sensors + enclosure, planning estimate only; see [Commercial Feasibility](docs/COMMERCIAL_FEASIBILITY.md)). Local offline operation avoids recurring cloud/LLM subscription fees for small farms.
+
+## 10. Pilot Adoption Strategy
+
+A structured **30/60/90-day shadow-mode pilot roadmap** ([Pilot Adoption Plan](docs/PILOT_ADOPTION_PLAN.md)) begins with a single calibrated greenhouse zone running parallel to the farmer's existing schedule, requiring human-approved irrigation decisions and measured flow-meter verification before any multi-zone expansion.
+
+## 11. Public Product Access & Local Windows Execution
+
+- **Public Evaluation Workspace (No Login Required):** [https://terra-nexus-ai.vercel.app/](https://terra-nexus-ai.vercel.app/)
+- **Local Windows 11 + Arduino Uno (`COM6`):** Run `SETUP_WINDOWS.bat` once, then `START_TERRANEXUS.bat` and `LAUNCH_CALIBRATION_WIZARD.bat` (zero paid API keys required).
+
+## 12. Technical Documentation
+
+| Document | Link |
 |---|---|
-| Device ID & Port | `terranode-uno-01` on `COM6` @ `115200 baud` |
-| Serial Reliability | `34` packets received, `0` duplicates, `0` parse errors, `0` reconnects |
-| Air Temperature & Humidity | `26.7 °C`, `64.0% RH` |
-| Air VPD (Tetens) | `1.261 kPa` |
-| Soil Moisture Raw ADC | `613` (`UNCALIBRATED` — relative % honestly withheld until 2-point calibration) |
-| Live Freshness | `1 s` |
+| Scientific Validation Report | [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md) |
+| Fair Constrained Irrigation Benchmark | [docs/IRRIGATION_BENCHMARK_REPORT.md](docs/IRRIGATION_BENCHMARK_REPORT.md) |
+| Stakeholder Acknowledgements | [docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md](docs/STAKEHOLDER_ACKNOWLEDGEMENTS.md) |
+| Stakeholder Requirements Traceability | [docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md](docs/STAKEHOLDER_REQUIREMENTS_TRACEABILITY.md) |
+| Evidence Register | [docs/EVIDENCE_REGISTER.md](docs/EVIDENCE_REGISTER.md) |
+| Commercial Feasibility (AED) | [docs/COMMERCIAL_FEASIBILITY.md](docs/COMMERCIAL_FEASIBILITY.md) |
+| 30/60/90-Day Pilot Adoption Plan | [docs/PILOT_ADOPTION_PLAN.md](docs/PILOT_ADOPTION_PLAN.md) |
+| Final Competition Submission Package | [FINAL_SUBMISSION.md](FINAL_SUBMISSION.md) |
 
-- **Reproducible Evidence Replay**: Click **Load Recorded COM6 Replay** on `/hardware-setup` (or `POST /api/serial/replay/load`) to load [`evidence/TerraNexus_AI_Physical_Evidence.json`](evidence/TerraNexus_AI_Physical_Evidence.json) under the explicit banner **`RECORDED PHYSICAL HARDWARE SESSION — COM6`** (`is_replay: true`, `connected: false` — never labeled as currently connected live hardware).
+## 13. Scientific & Operational Limitations
 
----
+The following physical validations remain transparently pending and are not claimed as completed:
+1. Physical two-point dry/wet soil calibration on local `COM6` hardware.
+2. Continuous 30–60 minute Arduino Uno soak test.
+3. Measured physical `mL` / flow-meter irrigation trial (all reported water savings are simulated counterfactual benchmarks).
+4. Structured timed external-user usability sessions ([EXTERNAL_USER_TESTING.md](EXTERNAL_USER_TESTING.md)).
 
-## Audited Tomato Disease Model Evaluation
+## 14. Team
 
-| Evaluation Dataset | Samples | Mapped Classes | Accuracy | Macro F1 | Weighted F1 | CPU p50 Latency |
-|---|---:|---:|---:|---:|---:|---:|
-| **PlantVillage Held-Out** (dHash deduplicated) | 200 | 10 | **99.00%** | **0.9900** | **0.9900** | 2.04 ms |
-| **PlantDoc Field Subset** (`Project-AgML/plant_doc_classification`, full `train` split) | 744 | 9 | **30.11%** | **0.2109** | **0.2512** | 2.69 ms |
-
-### TerraNexus AI 2.0 Audited Field CV Benchmark (`n=145` Fixed Deduplicated PlantDoc Test Split)
-Perceptual dHash deduplication removed `18` exact + `5` near-duplicate pairs (`744` → `721` unique clusters: `469` train / `107` val / `145` untouched test). Hyperparameter `C`, temperature scaling, and candidate winner (`Candidate C`, val Macro F1 `0.3992` vs. `D` `0.3933`, `A` `0.2157`) were selected **strictly on train/validation data**; rejection thresholds (`confidence < 0.55` or `normalized_entropy > 0.72`) were fixed a priori from Milestone 3:
-
-| Model (`n=145` Fixed Untouched PlantDoc Test Set) | Status | Overall Field Accuracy | Macro F1 | ECE (↓) | Prediction Coverage | Selective Accuracy (Accepted Only) |
-|---|---|---:|---:|---:|---:|---:|
-| **A. Preserved Baseline MobileNetV2 ONNX** | Baseline | `36.55%` | `0.2713` | `0.4100` | `77.24%` | `34.82%` |
-| **C. Field Transfer Head + Temp (`T=0.663`)** | **Deployed (Val-Selected)** | **`41.38%`** | **`0.3432`** | **`0.1198`** | **`30.34%`** | **`72.73%`** |
-| **D. 2-View (Full+ExG) Transfer + Temp (`T=0.659`)** | Unselected Comparison | `42.07%` | `0.3536` | `0.1197` | `30.34%` | `75.00%` |
-
-*Transparency note*: Predictions are **suspected screening classifications**, not definitive agronomic diagnoses. **Candidate C (`field_adapted_head.npz` / `field_adapted_head.json`, `T=0.663`, `use_exg_2view=false`) is the deployed production model** selected strictly on validation Macro F1 (`0.3992` vs. Candidate D `0.3933`); its held-out metrics are **`41.38%` overall field accuracy, `72.73%` selective accuracy (accepted predictions only), and `30.34%` prediction coverage**. Candidate D (`42.07%` overall / `75.00%` selective / `30.34%` coverage) is reported strictly as an unselected benchmark comparison and was never selected using the held-out test set. See [`docs/TERRANEXUS_2_0_EVIDENCE_HUB.md`](docs/TERRANEXUS_2_0_EVIDENCE_HUB.md) for the full audit.
-
----
-
-## Quick Start (Windows 11 — No Docker or MQTT Required)
-
-1. Install **Python 3.10+** and **Node.js 18+**.
-2. Double-click **`SETUP_WINDOWS.bat`** (one-time: creates `backend\.venv`, installs FastAPI/PySerial/ONNX Runtime/SciPy, builds Next.js, generates local `.env` files).
-3. Double-click **`START_TERRANEXUS.bat`** (launches Backend `:8000` and Frontend `:3000` and opens `http://localhost:3000`), or double-click **`LAUNCH_CALIBRATION_WIZARD.bat`** to jump straight to `http://localhost:3000/hardware-setup#wizard`.
-4. Double-click **`STOP_TERRANEXUS.bat`** when finished to stop both servers and release the COM port.
-
-### Safe Arduino Uno Firmware Update (Without Damaging Your Working `COM6` Setup)
-- **Works Immediately Without Reflashing**: The TerraNexus 2.0 Calibration Wizard and reliability logger work with your **existing Milestone 3 `COM6` Arduino Uno firmware** immediately (via backend software calibration fallback and packet monitoring).
-- **Optional Safe Update to Trimmed-Median ADC Firmware** (`firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino` — same pinout `A0` soil, `D2` DHT, `115200 baud`, zero wiring changes):
-  1. Run **`STOP_TERRANEXUS.bat`** so `COM6` is completely released.
-  2. Do **not** touch any wiring (`A0`, `D2`, `5V`, `GND` remain identical) and do **not** flash anything from `firmware/terrascout-*`.
-  3. Open **Arduino IDE** → open `firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino` → verify **Board: Arduino Uno** and **Port: COM6**.
-  4. Click **Verify** (must compile cleanly: `~8072 B / 25%` flash, `~323 B / 15%` SRAM), then click **Upload**.
-  5. **Close Arduino IDE Serial Monitor** completely.
-  6. Run **`LAUNCH_CALIBRATION_WIZARD.bat`** and verify `COM6` packets arrive with `0` parse errors.
-- **Recoverable Fallback**: The verified Milestone 3 firmware and full working stack remain frozen on Git tag [`v1.0.0-milestone3`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v1.0.0-milestone3).
-
-### Vercel Hobby Public Demonstration Mode (Frontend-Only, Zero Paid APIs)
-Deploy `MohammedZaidO/TerraNexus-AI` directly on Vercel Hobby with **Root Directory: `frontend`**, **Framework: Next.js**, **Node.js: `20.x`**, and **`NEXT_PUBLIC_DEMO_MODE=vercel_static`**. Runs real browser ONNX WASM inference, client-side FAO-56 / VPD / LP math, and recorded `COM6` evidence without requiring a backend server or API keys. See [`docs/VERCEL_DEPLOYMENT_GUIDE.md`](docs/VERCEL_DEPLOYMENT_GUIDE.md).
-
-### Linux / macOS Development
-```bash
-# Backend
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-
-# Frontend (separate terminal)
-cd frontend
-npm install
-npm run dev
-```
-- **Local Sign-In**: Credentials are configured via local `.env` or auto-generated in `.terranexus-lab-secrets.env` (never committed).
-- **Arduino Uno Setup**: Flash [`firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino`](firmware/arduino-uno/TerraNode_UNO/TerraNode_UNO.ino) at `115200 baud`, **close Arduino IDE Serial Monitor**, then connect on `http://localhost:3000/hardware-setup`.
-
-### Automated Tests
-```bash
-cd backend && .venv/bin/pytest -v
-cd frontend && npm run build
-```
-
----
-
-## Preserved Robotics Roadmap (December 19 Final Submission)
-
-All prior **TerraScout X1** mobile rover work — ESP32 / ESP32-CAM firmware (`firmware/`), parametric OpenSCAD CAD & printable STLs (`mechanical/`), native Kotlin/Compose BLE Android app (`android/`), shared Robot Protocol v1.0 (`contracts/robot-protocol-v1.json`), and the legacy Hardware Integration Wizard — is preserved intact under **`/robot` (TerraScout Robotics — Future)** for the December 19 final submission.
-
----
-
-## Evidence & Documentation
-
-- **Milestone 3 Evidence Index**: [`MILESTONE_3_EVIDENCE.md`](MILESTONE_3_EVIDENCE.md)
-- **Technical Validation Report**: [`docs/TerraNexus_AI_Validation_Report.md`](docs/TerraNexus_AI_Validation_Report.md)
-- **Physical COM6 Evidence Dataset**: [`evidence/TerraNexus_AI_Physical_Evidence.json`](evidence/TerraNexus_AI_Physical_Evidence.json)
-- **External-User Testing Protocol (Template)**: [`EXTERNAL_USER_TESTING.md`](EXTERNAL_USER_TESTING.md)
-- **System Architecture Diagram**: [`docs/TerraNexus_AI_Architecture.svg`](docs/TerraNexus_AI_Architecture.svg)
-- **API & Protocol Reference**: [`docs/API.md`](docs/API.md), [`docs/ROBOT_PROTOCOL.md`](docs/ROBOT_PROTOCOL.md)
-- **Hardware & Deployment Guides**: [`docs/HARDWARE_INTEGRATION.md`](docs/HARDWARE_INTEGRATION.md), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
-
----
-
-## Licensing & Third-Party Attribution
-
-- **TerraNexus AI Source Code**: Released under the **MIT License** ([`LICENSE`](LICENSE)).
-- **Third-Party Models, Datasets & Libraries**: See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) for full attribution, including `neghani/plantvillage-mobilenetv2` (**Apache-2.0**), PlantVillage / PlantDoc datasets, ONNX Runtime (**MIT**), SciPy (**BSD-3-Clause**), FastAPI (**MIT**), Next.js (**MIT**), and Adafruit DHT / Unified Sensor libraries (**MIT / Apache-2.0**).
+**Team The Elites** — Tatweer Hackathon Edition 2, Environment Track, Al Dhafra, UAE.  
+Preserved fallback releases: [`v2.0.0-software`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v2.0.0-software) · [`v1.0.0-milestone3`](https://github.com/MohammedZaidO/TerraNexus-AI/releases/tag/v1.0.0-milestone3).

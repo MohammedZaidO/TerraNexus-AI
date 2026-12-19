@@ -376,7 +376,7 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
     return { authenticated: true, username: "public-demo-viewer", role: "operator", demo_mode: "vercel_static" } as T;
   }
   if (clean === "/api/serial/ports") {
-    return { ports: [], count: 0, note: "Public Vercel Demo Mode — connect local Windows laptop for live USB COM ports." } as T;
+    return { ports: [], count: 0, note: "Evaluation Workspace — connect local Windows gateway for live USB COM ports." } as T;
   }
   if (clean === "/api/serial/status" || clean === "/api/serial/replay/load") {
     return {
@@ -472,8 +472,8 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
   }
   if (clean === "/api/twin/state") {
     return {
-      farm_name_en: "Al Dhafra Liwa Greenhouse Demo Twin (Simulated + Recorded COM6)",
-      farm_name_ar: "التوأم الرقمي لبيت محمي في ليوا الظفرة (محاكاة + COM6 مسجل)",
+      farm_name_en: "Al Dhafra Liwa Reference Farm — Agricultural Digital Twin (Simulated + Recorded COM6)",
+      farm_name_ar: "مزرعة ليوا المرجعية بالظفرة — التوأم الرقمي الزراعي (محاكاة + COM6 مسجل)",
       coordinate_system: { width_m: 48, height_m: 45, origin_lat: 23.133, origin_lon: 53.767, is_simulated_positioning: true },
       zones: [
         { ...DEMO_ZONES[0], condition: "OPTIMAL", polygon_local: [[2, 2], [22, 2], [22, 20], [2, 20]] },
@@ -516,7 +516,7 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
   if (clean === "/api/crops/suitability") {
     return {
       zone_id: "zone-b",
-      methodology: "FAO-56 & ICBA Al Dhafra arid-zone heuristic screening (client-side Vercel demo)",
+      methodology: "FAO-56 & ICBA Al Dhafra arid-zone heuristic screening (Evaluation Workspace)",
       missing_inputs: ["Soil EC (dS/m)", "Soil pH", "Soil NPK", "Solar radiation & wind speed"],
       limitations: [
         "Suitability scores are heuristic decision-support indices grounded in FAO-56 and ICBA guidelines, not laboratory agronomy certification.",
@@ -531,7 +531,7 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
   }
   if (clean === "/api/plant-health/inspections" || clean === "/api/vision/history") return [] as unknown as T;
   if (clean === "/api/treatments/missions") return [] as unknown as T;
-  if (clean === "/api/robot/status") return { connected: false, mode: "physical", estop_active: false, note: "TerraScout X1 robotics preserved for Dec 19; public Vercel demo is stationary read-only." } as T;
+  if (clean === "/api/robot/status") return { connected: false, mode: "physical", estop_active: false, note: "TerraScout X1 robotics architecture preserved; web Evaluation Workspace operates in stationary read-only mode." } as T;
   if (clean === "/api/robot/telemetry/latest") return { telemetry: null, connected: false } as T;
   if (clean === "/api/robot/commands/history") return [] as unknown as T;
   if (clean === "/api/irrigation/optimize" && method === "POST") {

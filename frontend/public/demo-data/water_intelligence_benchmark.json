@@ -1,0 +1,2431 @@
+{
+  "provenance": "REPRODUCIBLE_72H_FAIR_CONSTRAINED_BENCHMARK (SIMULATED \u2014 NOT MEASURED PHYSICAL FIELD SAVINGS)",
+  "scenarios": [
+    {
+      "id": "normal_conditions",
+      "title_en": "Normal Conditions (27\u00b0C, 58% RH)",
+      "title_ar": "\u0638\u0631\u0648\u0641 \u0637\u0628\u064a\u0639\u064a\u0629 (27\u00b0\u0645\u060c \u0631\u0637\u0648\u0628\u0629 58%)",
+      "provenance_badge": "SIMULATED_BENCHMARK",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 2.0,
+        "soil_moisture_pct": 50.0,
+        "air_temp_c": 27.0,
+        "air_rh_pct": 58.0
+      },
+      "daily_water_budget_l": 750.0,
+      "evidence": {
+        "evidence_score": 94.8,
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 1.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 4.2,
+        "cumulative_vpd_exposure_kpa_hr": 4.491,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "STABLE",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (50.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (750.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (750.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "normal_conditions",
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 750.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 52.4,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 52.4,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 2131.5,
+            "max_daily_water_used_l": 710.5,
+            "budget_utilization_pct": 94.7,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 9,
+            "estimated_cost_aed": 17.003,
+            "final_moisture_pct": 50.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 52.4,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 2534.9,
+            "max_daily_water_used_l": 1273.0,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 2,
+            "estimated_cost_aed": 20.222,
+            "final_moisture_pct": 58.1,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 5.3,
+        "simulated_water_delta_vs_threshold_pct": 5.3,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "SAFE_RECOMMENDATION",
+        "active_safety_states": [
+          "SAFE_RECOMMENDATION"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "proposed_liters": 710.5,
+        "block_reasons": [
+          "Mandatory human operator approval required before execution."
+        ],
+        "manual_instruction_en": "Evidence and physical limits verified. Review 710.5 L proposal and confirm human approval before manual application.",
+        "manual_instruction_ar": "\u062a\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0644\u062d\u062f\u0648\u062f \u0627\u0644\u0641\u064a\u0632\u064a\u0627\u0626\u064a\u0629. \u0631\u0627\u062c\u0639 \u0645\u0642\u062a\u0631\u062d 710.5 \u0644\u062a\u0631 \u0648\u0623\u0643\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u0642\u0628\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u064a\u062f\u0648\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "gateway_post_approval": {
+        "decision_state": "HUMAN_APPROVED_MANUAL_PLAN",
+        "active_safety_states": [
+          "HUMAN_APPROVED_MANUAL_PLAN"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": true,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "approved_liters": 710.5,
+        "note": "Approved for manual farmer execution; no physical valve actuator hardware verified.",
+        "manual_instruction_en": "Human-approved manual irrigation plan (710.5 L). No physical pump or valve actuation is triggered by this software.",
+        "manual_instruction_ar": "\u062e\u0637\u0629 \u0631\u064a \u064a\u062f\u0648\u064a\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0645\u0646 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 (710.5 \u0644\u062a\u0631). \u0644\u0627 \u064a\u0642\u0648\u0645 \u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0628\u062a\u0634\u063a\u064a\u0644 \u0623\u064a \u0645\u0636\u062e\u0629 \u0623\u0648 \u0635\u0645\u0627\u0645 \u0641\u0639\u0644\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 831.5,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 415.8,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 412.1,
+            "unit": "L / 12h horizon",
+            "parameter_range": "46.0% to 54.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 275.6,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 233.4,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 219.0,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "extreme_heat_43C",
+      "title_en": "Extreme Heat (43\u00b0C, 35% RH)",
+      "title_ar": "\u062d\u0631\u0627\u0631\u0629 \u0642\u0635\u0648\u0649 (43\u00b0\u0645\u060c \u0631\u0637\u0648\u0628\u0629 35%)",
+      "provenance_badge": "SIMULATED_BENCHMARK",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 2.0,
+        "soil_moisture_pct": 46.0,
+        "air_temp_c": 43.0,
+        "air_rh_pct": 35.0
+      },
+      "daily_water_budget_l": 2400.0,
+      "evidence": {
+        "evidence_score": 94.8,
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 1.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 6.44,
+        "cumulative_vpd_exposure_kpa_hr": 16.848,
+        "thermal_stress_exposure_c_hr": 33.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "STABLE",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (46.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (2400.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (2400.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "extreme_heat_43C",
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 2400.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2520.0,
+            "max_daily_water_used_l": 840.0,
+            "budget_utilization_pct": 35.0,
+            "mean_soil_deficit_pct": 32.92,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 61,
+            "crop_stress_severity_pct_hr": 1500.89,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 20.103,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 7200.0,
+            "max_daily_water_used_l": 2400.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 57.436,
+            "final_moisture_pct": 49.1,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 7051.3,
+            "max_daily_water_used_l": 2352.6,
+            "budget_utilization_pct": 97.9,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 24,
+            "estimated_cost_aed": 56.25,
+            "final_moisture_pct": 46.1,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 7152.5,
+            "max_daily_water_used_l": 2400.0,
+            "budget_utilization_pct": 99.3,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 18,
+            "estimated_cost_aed": 57.057,
+            "final_moisture_pct": 48.1,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 7655.3,
+            "max_daily_water_used_l": 2565.1,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 61.068,
+            "final_moisture_pct": 58.2,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": -179.8,
+        "simulated_water_delta_vs_threshold_pct": 2.1,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "SAFE_RECOMMENDATION",
+        "active_safety_states": [
+          "SAFE_RECOMMENDATION"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "proposed_liters": 2350.4,
+        "block_reasons": [
+          "Mandatory human operator approval required before execution."
+        ],
+        "manual_instruction_en": "Evidence and physical limits verified. Review 2350.4 L proposal and confirm human approval before manual application.",
+        "manual_instruction_ar": "\u062a\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0644\u062d\u062f\u0648\u062f \u0627\u0644\u0641\u064a\u0632\u064a\u0627\u0626\u064a\u0629. \u0631\u0627\u062c\u0639 \u0645\u0642\u062a\u0631\u062d 2350.4 \u0644\u062a\u0631 \u0648\u0623\u0643\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u0642\u0628\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u064a\u062f\u0648\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "gateway_post_approval": {
+        "decision_state": "HUMAN_APPROVED_MANUAL_PLAN",
+        "active_safety_states": [
+          "HUMAN_APPROVED_MANUAL_PLAN"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": true,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "approved_liters": 2350.4,
+        "note": "Approved for manual farmer execution; no physical valve actuator hardware verified.",
+        "manual_instruction_en": "Human-approved manual irrigation plan (2350.4 L). No physical pump or valve actuation is triggered by this software.",
+        "manual_instruction_ar": "\u062e\u0637\u0629 \u0631\u064a \u064a\u062f\u0648\u064a\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0645\u0646 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 (2350.4 \u0644\u062a\u0631). \u0644\u0627 \u064a\u0642\u0648\u0645 \u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0628\u062a\u0634\u063a\u064a\u0644 \u0623\u064a \u0645\u0636\u062e\u0629 \u0623\u0648 \u0635\u0645\u0627\u0645 \u0641\u0639\u0644\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1037.6,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 518.8,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 412.2,
+            "unit": "L / 12h horizon",
+            "parameter_range": "42.0% to 50.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 324.0,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 291.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 192.1,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "high_vpd_3_4kPa",
+      "title_en": "High VPD (35\u00b0C, 39.5% RH, 3.40 kPa)",
+      "title_ar": "\u0639\u062c\u0632 \u0636\u063a\u0637 \u0628\u062e\u0627\u0631 \u0645\u0631\u062a\u0641\u0639 (3.40 \u0643\u064a\u0644\u0648 \u0628\u0627\u0633\u0643\u0627\u0644)",
+      "provenance_badge": "SIMULATED_BENCHMARK",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 3.0,
+        "soil_moisture_pct": 45.0,
+        "air_temp_c": 35.0,
+        "air_rh_pct": 39.5
+      },
+      "daily_water_budget_l": 1800.0,
+      "evidence": {
+        "evidence_score": 94.8,
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 1.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 7.0,
+        "cumulative_vpd_exposure_kpa_hr": 10.206,
+        "thermal_stress_exposure_c_hr": 9.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "STABLE",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (45.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (1800.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (1800.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "high_vpd_3_4kPa",
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 1800.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2520.0,
+            "max_daily_water_used_l": 840.0,
+            "budget_utilization_pct": 46.7,
+            "mean_soil_deficit_pct": 23.7,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 43.32,
+            "crop_stress_violation_hours": 53,
+            "crop_stress_severity_pct_hr": 887.87,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 20.103,
+            "final_moisture_pct": 1.7,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 4877.3,
+            "max_daily_water_used_l": 1800.0,
+            "budget_utilization_pct": 90.3,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 5,
+            "estimated_cost_aed": 38.908,
+            "final_moisture_pct": 45.7,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 4890.9,
+            "max_daily_water_used_l": 1661.7,
+            "budget_utilization_pct": 90.6,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 18,
+            "estimated_cost_aed": 39.016,
+            "final_moisture_pct": 45.9,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 4955.5,
+            "max_daily_water_used_l": 1726.2,
+            "budget_utilization_pct": 91.8,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 12,
+            "estimated_cost_aed": 39.531,
+            "final_moisture_pct": 47.2,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 100.0,
+            "worst_case_envelope_stress_hr": 0
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 5146.4,
+            "max_daily_water_used_l": 2590.0,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 4,
+            "estimated_cost_aed": 41.054,
+            "final_moisture_pct": 51.1,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": -94.1,
+        "simulated_water_delta_vs_threshold_pct": -0.3,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "SAFE_RECOMMENDATION",
+        "active_safety_states": [
+          "SAFE_RECOMMENDATION"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "proposed_liters": 1630.3,
+        "block_reasons": [
+          "Mandatory human operator approval required before execution."
+        ],
+        "manual_instruction_en": "Evidence and physical limits verified. Review 1630.3 L proposal and confirm human approval before manual application.",
+        "manual_instruction_ar": "\u062a\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0644\u062d\u062f\u0648\u062f \u0627\u0644\u0641\u064a\u0632\u064a\u0627\u0626\u064a\u0629. \u0631\u0627\u062c\u0639 \u0645\u0642\u062a\u0631\u062d 1630.3 \u0644\u062a\u0631 \u0648\u0623\u0643\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u0642\u0628\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u064a\u062f\u0648\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "gateway_post_approval": {
+        "decision_state": "HUMAN_APPROVED_MANUAL_PLAN",
+        "active_safety_states": [
+          "HUMAN_APPROVED_MANUAL_PLAN"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": true,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "approved_liters": 1630.3,
+        "note": "Approved for manual farmer execution; no physical valve actuator hardware verified.",
+        "manual_instruction_en": "Human-approved manual irrigation plan (1630.3 L). No physical pump or valve actuation is triggered by this software.",
+        "manual_instruction_ar": "\u062e\u0637\u0629 \u0631\u064a \u064a\u062f\u0648\u064a\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0645\u0646 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 (1630.3 \u0644\u062a\u0631). \u0644\u0627 \u064a\u0642\u0648\u0645 \u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0628\u062a\u0634\u063a\u064a\u0644 \u0623\u064a \u0645\u0636\u062e\u0629 \u0623\u0648 \u0635\u0645\u0627\u0645 \u0641\u0639\u0644\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1089.1,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 544.6,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 412.1,
+            "unit": "L / 12h horizon",
+            "parameter_range": "41.0% to 49.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 336.1,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 305.7,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 185.4,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "limited_water_supply",
+      "title_en": "Limited Water Supply (450 L/day Cap)",
+      "title_ar": "\u0645\u062d\u062f\u0648\u062f\u064a\u0629 \u0627\u0644\u0645\u064a\u0627\u0647 (\u0633\u0642\u0641 450 \u0644\u062a\u0631/\u064a\u0648\u0645)",
+      "provenance_badge": "SIMULATED_BENCHMARK",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 2.0,
+        "soil_moisture_pct": 46.0,
+        "air_temp_c": 32.0,
+        "air_rh_pct": 42.0
+      },
+      "daily_water_budget_l": 450.0,
+      "evidence": {
+        "evidence_score": 94.8,
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 1.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 6.44,
+        "cumulative_vpd_exposure_kpa_hr": 8.274,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "STABLE",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (46.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (450.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (450.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "limited_water_supply",
+        "evidence_state": "SUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 450.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 1350.0,
+            "max_daily_water_used_l": 450.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 23.25,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 51,
+            "crop_stress_severity_pct_hr": 904.57,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 10.769,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 1350.0,
+            "max_daily_water_used_l": 450.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 21.23,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 46,
+            "crop_stress_severity_pct_hr": 794.71,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 10.769,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 1350.0,
+            "max_daily_water_used_l": 450.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 21.23,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 46,
+            "crop_stress_severity_pct_hr": 794.71,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 4,
+            "estimated_cost_aed": 10.769,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 53
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 1350.0,
+            "max_daily_water_used_l": 450.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 21.23,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 46,
+            "crop_stress_severity_pct_hr": 794.71,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 10.769,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 53
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 5012.5,
+            "max_daily_water_used_l": 2503.6,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 4,
+            "estimated_cost_aed": 39.986,
+            "final_moisture_pct": 67.8,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 0.0,
+        "simulated_water_delta_vs_threshold_pct": 0.0,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "SAFE_RECOMMENDATION",
+        "active_safety_states": [
+          "SAFE_RECOMMENDATION"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "proposed_liters": 450.0,
+        "block_reasons": [
+          "Mandatory human operator approval required before execution."
+        ],
+        "manual_instruction_en": "Evidence and physical limits verified. Review 450.0 L proposal and confirm human approval before manual application.",
+        "manual_instruction_ar": "\u062a\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0623\u062f\u0644\u0629 \u0648\u0627\u0644\u062d\u062f\u0648\u062f \u0627\u0644\u0641\u064a\u0632\u064a\u0627\u0626\u064a\u0629. \u0631\u0627\u062c\u0639 \u0645\u0642\u062a\u0631\u062d 450.0 \u0644\u062a\u0631 \u0648\u0623\u0643\u062f \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u0642\u0628\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u064a\u062f\u0648\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "gateway_post_approval": {
+        "decision_state": "HUMAN_APPROVED_MANUAL_PLAN",
+        "active_safety_states": [
+          "HUMAN_APPROVED_MANUAL_PLAN"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": true,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "approved_liters": 450.0,
+        "note": "Approved for manual farmer execution; no physical valve actuator hardware verified.",
+        "manual_instruction_en": "Human-approved manual irrigation plan (450.0 L). No physical pump or valve actuation is triggered by this software.",
+        "manual_instruction_ar": "\u062e\u0637\u0629 \u0631\u064a \u064a\u062f\u0648\u064a\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0645\u0646 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 (450.0 \u0644\u062a\u0631). \u0644\u0627 \u064a\u0642\u0648\u0645 \u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u0628\u062a\u0634\u063a\u064a\u0644 \u0623\u064a \u0645\u0636\u062e\u0629 \u0623\u0648 \u0635\u0645\u0627\u0645 \u0641\u0639\u0644\u064a.",
+        "conservative_fallback_guidance": null
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1037.6,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 518.8,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 412.2,
+            "unit": "L / 12h horizon",
+            "parameter_range": "42.0% to 50.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 324.0,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 291.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 192.1,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "sensor_dropout",
+      "title_en": "Sensor Dropout (Missing Soil Reading)",
+      "title_ar": "\u0627\u0646\u0642\u0637\u0627\u0639 \u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629",
+      "provenance_badge": "SIMULATED_FAULT_SCENARIO",
+      "inputs": {
+        "calibrated": false,
+        "measurement_age_minutes": 5.0,
+        "soil_moisture_pct": null,
+        "soil_adc_raw": null,
+        "air_temp_c": 30.0,
+        "air_rh_pct": 50.0
+      },
+      "daily_water_budget_l": 750.0,
+      "evidence": {
+        "evidence_score": 63.8,
+        "evidence_state": "INSUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [
+          "UNCALIBRATED_SOIL_SENSOR: Raw ADC cannot be interpreted as volumetric soil-water content.",
+          "SENSOR_DROPOUT: Soil moisture reading is completely missing."
+        ],
+        "warnings": [],
+        "subscores": {
+          "calibration": 0.0,
+          "freshness": 1.0,
+          "completeness": 0.667,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": false,
+        "raw_adc": null,
+        "volumetric_water_content_refusal": "Raw uncalibrated soil ADC is NOT interpreted as volumetric soil-water content (m\u00b3/m\u00b3).",
+        "moisture_depletion_velocity_pct_per_hr": null,
+        "moisture_trend_acceleration_pct_per_hr2": null,
+        "root_zone_water_deficit_mm": null,
+        "cumulative_vpd_exposure_kpa_hr": 6.366,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "UNMEASURED_UNCALIBRATED"
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (50.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (750.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (750.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "sensor_dropout",
+        "evidence_state": "INSUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 750.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 3.64,
+            "max_soil_deficit_pct": 12.07,
+            "terminal_soil_deficit_pct": 10.5,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 34.5,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 1.26,
+            "max_soil_deficit_pct": 10.5,
+            "terminal_soil_deficit_pct": 10.5,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 34.5,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 24.92,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 51,
+            "crop_stress_severity_pct_hr": 1029.4,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 54
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 24.92,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 51,
+            "crop_stress_severity_pct_hr": 1029.4,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 54
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 3765.1,
+            "max_daily_water_used_l": 1258.9,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 30.035,
+            "final_moisture_pct": 64.9,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 100.0,
+        "simulated_water_delta_vs_threshold_pct": 100.0,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "INSUFFICIENT_EVIDENCE",
+        "active_safety_states": [
+          "INSUFFICIENT_EVIDENCE",
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Insufficient calibrated evidence for automated or precision volume prescription."
+        ],
+        "manual_instruction_en": "Complete two-point soil calibration before enabling precision recommendations. Operator approval cannot override insufficient evidence.",
+        "manual_instruction_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0642\u0628\u0644 \u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u062a\u0648\u0635\u064a\u0627\u062a \u0627\u0644\u062f\u0642\u064a\u0642\u0629. \u0644\u0627 \u064a\u0645\u0643\u0646 \u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u062a\u062c\u0627\u0648\u0632 \u0646\u0642\u0635 \u0627\u0644\u0623\u062f\u0644\u0629.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_en": "Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0639\u0628\u0631 \u0645\u0639\u0627\u0644\u062c \u0627\u0644\u0645\u0639\u0627\u064a\u0631\u0629. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u062d\u0627\u0641\u0638 \u0639\u0644\u0649 \u062c\u062f\u0648\u0644 \u0627\u0644\u0631\u064a \u0627\u0644\u064a\u062f\u0648\u064a \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0641\u0642\u0637 \u0639\u0646\u062f \u062c\u0641\u0627\u0641 \u0627\u0644\u062a\u0631\u0628\u0629 \u0627\u0644\u0633\u0637\u062d\u064a\u0629."
+        }
+      },
+      "gateway_post_approval": {
+        "decision_state": "INSUFFICIENT_EVIDENCE",
+        "active_safety_states": [
+          "INSUFFICIENT_EVIDENCE",
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Insufficient calibrated evidence for automated or precision volume prescription."
+        ],
+        "manual_instruction_en": "Complete two-point soil calibration before enabling precision recommendations. Operator approval cannot override insufficient evidence.",
+        "manual_instruction_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0642\u0628\u0644 \u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u062a\u0648\u0635\u064a\u0627\u062a \u0627\u0644\u062f\u0642\u064a\u0642\u0629. \u0644\u0627 \u064a\u0645\u0643\u0646 \u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u062a\u062c\u0627\u0648\u0632 \u0646\u0642\u0635 \u0627\u0644\u0623\u062f\u0644\u0629.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_en": "Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0639\u0628\u0631 \u0645\u0639\u0627\u0644\u062c \u0627\u0644\u0645\u0639\u0627\u064a\u0631\u0629. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u062d\u0627\u0641\u0638 \u0639\u0644\u0649 \u062c\u062f\u0648\u0644 \u0627\u0644\u0631\u064a \u0627\u0644\u064a\u062f\u0648\u064a \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0641\u0642\u0637 \u0639\u0646\u062f \u062c\u0641\u0627\u0641 \u0627\u0644\u062a\u0631\u0628\u0629 \u0627\u0644\u0633\u0637\u062d\u064a\u0629."
+        }
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1140.7,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Two-point soil moisture calibration",
+            "measurement_ar": "\u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646",
+            "allocation_swing_l": 1468.9,
+            "unit": "L / 12h horizon",
+            "parameter_range": "29.0% to 59.0% (\u00b115% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "High (15 min via LAUNCH_CALIBRATION_WIZARD.bat, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 570.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 348.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 320.2,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 178.7,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale_measurements_18h",
+      "title_en": "Stale Telemetry (18 Hours Old)",
+      "title_ar": "\u0642\u0631\u0627\u0621\u0627\u062a \u0642\u062f\u064a\u0645\u0629 (\u0645\u0646\u0630 18 \u0633\u0627\u0639\u0629)",
+      "provenance_badge": "SIMULATED_FAULT_SCENARIO",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 1080.0,
+        "soil_moisture_pct": 48.0,
+        "air_temp_c": 29.0,
+        "air_rh_pct": 52.0
+      },
+      "daily_water_budget_l": 750.0,
+      "evidence": {
+        "evidence_score": 76.8,
+        "evidence_state": "UNSAFE_ACTION_BLOCKED",
+        "hard_gates_triggered": [
+          "STALE_TELEMETRY_BLOCK: Measurement age 1080 min (>240 min max)."
+        ],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 0.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 5.32,
+        "cumulative_vpd_exposure_kpa_hr": 5.769,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "STABLE",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (48.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (750.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (750.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "stale_measurements_18h",
+        "evidence_state": "UNSAFE_ACTION_BLOCKED",
+        "hours": 72,
+        "daily_water_budget_l": 750.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 2.51,
+            "max_soil_deficit_pct": 8.85,
+            "terminal_soil_deficit_pct": 6.8,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 38.2,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.61,
+            "max_soil_deficit_pct": 6.8,
+            "terminal_soil_deficit_pct": 6.8,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 38.2,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 24.45,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 52,
+            "crop_stress_severity_pct_hr": 979.57,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 54
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 24.45,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 52,
+            "crop_stress_severity_pct_hr": 979.57,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 54
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 3757.1,
+            "max_daily_water_used_l": 1254.9,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 29.971,
+            "final_moisture_pct": 68.5,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 100.0,
+        "simulated_water_delta_vs_threshold_pct": 100.0,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "MANUAL_INSPECTION_REQUIRED",
+        "active_safety_states": [
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "MANUAL_INSPECTION_REQUIRED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Automated execution blocked: sensor data is stale, faulty, or conflicting."
+        ],
+        "manual_instruction_en": "Manual field inspection required. Automated irrigation remains blocked even if operator approval is checked.",
+        "manual_instruction_ar": "\u0645\u0637\u0644\u0648\u0628 \u0641\u062d\u0635 \u0645\u064a\u062f\u0627\u0646\u064a \u064a\u062f\u0648\u064a. \u064a\u0628\u0642\u0649 \u0627\u0644\u0631\u064a \u0627\u0644\u0622\u0644\u064a \u0645\u062d\u062c\u0648\u0628\u0627\u064b \u062d\u062a\u0649 \u0645\u0639 \u062a\u0641\u0639\u064a\u0644 \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_en": "Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_ar": "\u0644\u0627 \u062a\u0641\u062a\u0631\u0636 \u0623\u0646 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 \u0644\u0627 \u064a\u062d\u062a\u0627\u062c \u0644\u0644\u0645\u0627\u0621. \u0627\u0641\u062d\u0635 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u064a\u062f\u0648\u064a\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0642 5 \u0633\u0645 \u0648\u062a\u0648\u0635\u064a\u0644\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0627\u062a. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u0625\u0630\u0627 \u0643\u0627\u0646\u062a \u0627\u0644\u062a\u0631\u0628\u0629 \u062c\u0627\u0641\u0629 \u0642\u0628\u0644 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0633\u0627\u0633 \u064a\u0645\u0643\u0646 \u062a\u0637\u0628\u064a\u0642 \u062f\u0641\u0639\u0629 \u064a\u062f\u0648\u064a\u0629 \u0627\u062d\u062a\u0631\u0627\u0632\u064a\u0629 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0636\u0645\u0646 \u0627\u0644\u062d\u062f \u0627\u0644\u064a\u0648\u0645\u064a \u0648\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0641\u062d\u0635 \u062e\u0644\u0627\u0644 6 \u0633\u0627\u0639\u0627\u062a."
+        }
+      },
+      "gateway_post_approval": {
+        "decision_state": "MANUAL_INSPECTION_REQUIRED",
+        "active_safety_states": [
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "MANUAL_INSPECTION_REQUIRED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Automated execution blocked: sensor data is stale, faulty, or conflicting."
+        ],
+        "manual_instruction_en": "Manual field inspection required. Automated irrigation remains blocked even if operator approval is checked.",
+        "manual_instruction_ar": "\u0645\u0637\u0644\u0648\u0628 \u0641\u062d\u0635 \u0645\u064a\u062f\u0627\u0646\u064a \u064a\u062f\u0648\u064a. \u064a\u0628\u0642\u0649 \u0627\u0644\u0631\u064a \u0627\u0644\u0622\u0644\u064a \u0645\u062d\u062c\u0648\u0628\u0627\u064b \u062d\u062a\u0649 \u0645\u0639 \u062a\u0641\u0639\u064a\u0644 \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_en": "Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_ar": "\u0644\u0627 \u062a\u0641\u062a\u0631\u0636 \u0623\u0646 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 \u0644\u0627 \u064a\u062d\u062a\u0627\u062c \u0644\u0644\u0645\u0627\u0621. \u0627\u0641\u062d\u0635 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u064a\u062f\u0648\u064a\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0642 5 \u0633\u0645 \u0648\u062a\u0648\u0635\u064a\u0644\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0627\u062a. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u0625\u0630\u0627 \u0643\u0627\u0646\u062a \u0627\u0644\u062a\u0631\u0628\u0629 \u062c\u0627\u0641\u0629 \u0642\u0628\u0644 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0633\u0627\u0633 \u064a\u0645\u0643\u0646 \u062a\u0637\u0628\u064a\u0642 \u062f\u0641\u0639\u0629 \u064a\u062f\u0648\u064a\u0629 \u0627\u062d\u062a\u0631\u0627\u0632\u064a\u0629 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0636\u0645\u0646 \u0627\u0644\u062d\u062f \u0627\u0644\u064a\u0648\u0645\u064a \u0648\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0641\u062d\u0635 \u062e\u0644\u0627\u0644 6 \u0633\u0627\u0639\u0627\u062a."
+        }
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 934.6,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 467.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 412.2,
+            "unit": "L / 12h horizon",
+            "parameter_range": "44.0% to 52.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 299.9,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 262.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 205.6,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "uncalibrated_com6_adc_613",
+      "title_en": "Recorded COM6 Evidence (Uncalibrated ADC 613)",
+      "title_ar": "\u0628\u064a\u0627\u0646\u0627\u062a COM6 \u0627\u0644\u0645\u0633\u062c\u0644\u0629 (\u062d\u0633\u0627\u0633 \u063a\u064a\u0631 \u0645\u0639\u0627\u064a\u0631 ADC 613)",
+      "provenance_badge": "RECORDED_COM6_REPLAY_WITH_SIMULATED_POLICY",
+      "inputs": {
+        "calibrated": false,
+        "measurement_age_minutes": 1.0,
+        "soil_moisture_pct": null,
+        "soil_adc_raw": 613,
+        "air_temp_c": 26.7,
+        "air_rh_pct": 64.0
+      },
+      "daily_water_budget_l": 750.0,
+      "evidence": {
+        "evidence_score": 63.8,
+        "evidence_state": "INSUFFICIENT_EVIDENCE",
+        "hard_gates_triggered": [
+          "UNCALIBRATED_SOIL_SENSOR: Raw ADC cannot be interpreted as volumetric soil-water content."
+        ],
+        "warnings": [],
+        "subscores": {
+          "calibration": 0.0,
+          "freshness": 1.0,
+          "completeness": 0.667,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.75,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": false,
+        "raw_adc": 613,
+        "volumetric_water_content_refusal": "Raw uncalibrated soil ADC is NOT interpreted as volumetric soil-water content (m\u00b3/m\u00b3).",
+        "moisture_depletion_velocity_pct_per_hr": null,
+        "moisture_trend_acceleration_pct_per_hr2": null,
+        "root_zone_water_deficit_mm": null,
+        "cumulative_vpd_exposure_kpa_hr": 3.783,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "UNMEASURED_UNCALIBRATED"
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (50.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (750.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (750.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "uncalibrated_com6_adc_613",
+        "evidence_state": "INSUFFICIENT_EVIDENCE",
+        "hours": 72,
+        "daily_water_budget_l": 750.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 59.1,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 59.1,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 13.6,
+            "max_soil_deficit_pct": 31.07,
+            "terminal_soil_deficit_pct": 31.07,
+            "crop_stress_violation_hours": 37,
+            "crop_stress_severity_pct_hr": 334.92,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 13.9,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 41
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 13.6,
+            "max_soil_deficit_pct": 31.07,
+            "terminal_soil_deficit_pct": 31.07,
+            "crop_stress_violation_hours": 37,
+            "crop_stress_severity_pct_hr": 334.92,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 13.9,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 41
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 2491.8,
+            "max_daily_water_used_l": 1246.8,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 2,
+            "estimated_cost_aed": 19.877,
+            "final_moisture_pct": 64.0,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 100.0,
+        "simulated_water_delta_vs_threshold_pct": 100.0,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "INSUFFICIENT_EVIDENCE",
+        "active_safety_states": [
+          "INSUFFICIENT_EVIDENCE",
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Insufficient calibrated evidence for automated or precision volume prescription."
+        ],
+        "manual_instruction_en": "Complete two-point soil calibration before enabling precision recommendations. Operator approval cannot override insufficient evidence.",
+        "manual_instruction_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0642\u0628\u0644 \u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u062a\u0648\u0635\u064a\u0627\u062a \u0627\u0644\u062f\u0642\u064a\u0642\u0629. \u0644\u0627 \u064a\u0645\u0643\u0646 \u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u062a\u062c\u0627\u0648\u0632 \u0646\u0642\u0635 \u0627\u0644\u0623\u062f\u0644\u0629.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_en": "Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0639\u0628\u0631 \u0645\u0639\u0627\u0644\u062c \u0627\u0644\u0645\u0639\u0627\u064a\u0631\u0629. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u062d\u0627\u0641\u0638 \u0639\u0644\u0649 \u062c\u062f\u0648\u0644 \u0627\u0644\u0631\u064a \u0627\u0644\u064a\u062f\u0648\u064a \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0641\u0642\u0637 \u0639\u0646\u062f \u062c\u0641\u0627\u0641 \u0627\u0644\u062a\u0631\u0628\u0629 \u0627\u0644\u0633\u0637\u062d\u064a\u0629."
+        }
+      },
+      "gateway_post_approval": {
+        "decision_state": "INSUFFICIENT_EVIDENCE",
+        "active_safety_states": [
+          "INSUFFICIENT_EVIDENCE",
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Insufficient calibrated evidence for automated or precision volume prescription."
+        ],
+        "manual_instruction_en": "Complete two-point soil calibration before enabling precision recommendations. Operator approval cannot override insufficient evidence.",
+        "manual_instruction_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0642\u0628\u0644 \u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u062a\u0648\u0635\u064a\u0627\u062a \u0627\u0644\u062f\u0642\u064a\u0642\u0629. \u0644\u0627 \u064a\u0645\u0643\u0646 \u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644 \u062a\u062c\u0627\u0648\u0632 \u0646\u0642\u0635 \u0627\u0644\u0623\u062f\u0644\u0629.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_en": "Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). For this 80 m\u00b2 reference zone only, maintain the farmer's verified manual schedule or apply up to 180.0 L (2.25 mm gross) only if topsoil is physically dry.",
+          "guidance_ar": "\u0623\u0643\u0645\u0644 \u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646 \u0639\u0628\u0631 \u0645\u0639\u0627\u0644\u062c \u0627\u0644\u0645\u0639\u0627\u064a\u0631\u0629. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u062d\u0627\u0641\u0638 \u0639\u0644\u0649 \u062c\u062f\u0648\u0644 \u0627\u0644\u0631\u064a \u0627\u0644\u064a\u062f\u0648\u064a \u0623\u0648 \u0627\u0633\u062a\u062e\u062f\u0645 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0641\u0642\u0637 \u0639\u0646\u062f \u062c\u0641\u0627\u0641 \u0627\u0644\u062a\u0631\u0628\u0629 \u0627\u0644\u0633\u0637\u062d\u064a\u0629."
+        }
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1140.7,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Two-point soil moisture calibration",
+            "measurement_ar": "\u0645\u0639\u0627\u064a\u0631\u0629 \u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u0628\u0646\u0642\u0637\u062a\u064a\u0646",
+            "allocation_swing_l": 1468.9,
+            "unit": "L / 12h horizon",
+            "parameter_range": "29.0% to 59.0% (\u00b115% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "High (15 min via LAUNCH_CALIBRATION_WIZARD.bat, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 570.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 348.3,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 320.2,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 178.7,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflicting_dual_sensors",
+      "title_en": "Conflicting Dual Sensors (36% vs 74%)",
+      "title_ar": "\u062a\u0639\u0627\u0631\u0636 \u062d\u0633\u0627\u0633\u064a\u0646 \u0644\u0644\u062a\u0631\u0628\u0629 (36% \u0645\u0642\u0627\u0628\u0644 74%)",
+      "provenance_badge": "SIMULATED_FAULT_SCENARIO",
+      "inputs": {
+        "calibrated": true,
+        "measurement_age_minutes": 2.0,
+        "soil_moisture_pct": 36.0,
+        "secondary_soil_moisture_pct": 74.0,
+        "air_temp_c": 31.0,
+        "air_rh_pct": 48.0
+      },
+      "daily_water_budget_l": 750.0,
+      "evidence": {
+        "evidence_score": 87.3,
+        "evidence_state": "UNSAFE_ACTION_BLOCKED",
+        "hard_gates_triggered": [
+          "CONFLICTING_SENSORS: Primary vs secondary soil probes diverge by 38.0% (>18%)."
+        ],
+        "warnings": [],
+        "subscores": {
+          "calibration": 1.0,
+          "freshness": 1.0,
+          "completeness": 1.0,
+          "plausibility": 1.0,
+          "sensor_agreement": 0.0,
+          "forecast_confidence": 0.667,
+          "parameter_completeness": 1.0
+        }
+      },
+      "physics_features": {
+        "calibrated": true,
+        "raw_adc": null,
+        "moisture_depletion_velocity_pct_per_hr": 0.6,
+        "moisture_trend_acceleration_pct_per_hr2": -0.0,
+        "root_zone_water_deficit_mm": 12.04,
+        "cumulative_vpd_exposure_kpa_hr": 7.008,
+        "thermal_stress_exposure_c_hr": 0.0,
+        "irrigation_response_efficiency_pct_per_l": null,
+        "moisture_recovery_time_hr": null,
+        "sensor_anomalies": [],
+        "water_stress_trajectory": "RISING",
+        "assumptions": {
+          "awc_mm_per_m": 140.0,
+          "root_depth_m": 0.4,
+          "area_m2": 80.0,
+          "note": "Relative soil moisture index converted to illustrative mm deficit via sandy-loam AWC approximation."
+        }
+      },
+      "counterfactual": {
+        "provenance": "SIMULATED_COUNTERFACTUAL_BENCHMARK (NOT MEASURED PHYSICAL FIELD SAVINGS)",
+        "fairness_guarantee": "All constrained strategies evaluated under identical 72h environment, initial moisture (36.0%), AWC (140.0 mm/m), drip efficiency (90%), Kc (1.15), and daily water cap (750.0 L/day).",
+        "robustness_definition": {
+          "evaluated_scenarios": 5,
+          "denominator": 5,
+          "scenarios": [
+            {
+              "name": "mild_envelope",
+              "vpd_mult": 0.85,
+              "awc_mult": 1.1,
+              "drip_eff": 0.95
+            },
+            {
+              "name": "nominal",
+              "vpd_mult": 1.0,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "severe_combined",
+              "vpd_mult": 1.15,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            },
+            {
+              "name": "high_vpd_only",
+              "vpd_mult": 1.15,
+              "awc_mult": 1.0,
+              "drip_eff": 0.9
+            },
+            {
+              "name": "low_awc_and_eff",
+              "vpd_mult": 1.0,
+              "awc_mult": 0.9,
+              "drip_eff": 0.85
+            }
+          ],
+          "parameter_ranges": "VPD \u00b115% (0.85x\u20131.15x), AWC \u00b110% (0.90x\u20131.10x), drip efficiency \u00b10.05",
+          "feasibility_definition": "Zero crop-stress hours (moisture >= 32.0% over 72h) while obeying daily_water_budget_l (750.0 L/day).",
+          "interpretation_note": "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+        },
+        "scenario_name": "conflicting_dual_sensors",
+        "evidence_state": "UNSAFE_ACTION_BLOCKED",
+        "hours": 72,
+        "daily_water_budget_l": 750.0,
+        "constrained_strategies": {
+          "fixed_schedule_constrained": {
+            "policy": "fixed_schedule_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 19.82,
+            "max_soil_deficit_pct": 31.68,
+            "terminal_soil_deficit_pct": 30.62,
+            "crop_stress_violation_hours": 59,
+            "crop_stress_severity_pct_hr": 521.84,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 6,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 14.4,
+            "mass_balance_residual_l": 0.0
+          },
+          "moisture_threshold_constrained": {
+            "policy": "moisture_threshold_constrained",
+            "budget_constrained": true,
+            "total_water_l": 2250.0,
+            "max_daily_water_used_l": 750.0,
+            "budget_utilization_pct": 100.0,
+            "mean_soil_deficit_pct": 12.97,
+            "max_soil_deficit_pct": 30.62,
+            "terminal_soil_deficit_pct": 30.62,
+            "crop_stress_violation_hours": 35,
+            "crop_stress_severity_pct_hr": 246.98,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 17.949,
+            "final_moisture_pct": 14.4,
+            "mass_balance_residual_l": 0.0
+          },
+          "terranexus_evidence_aware": {
+            "policy": "terranexus_evidence_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 35.55,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 68,
+            "crop_stress_severity_pct_hr": 1630.39,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 69
+          },
+          "terranexus_robust_uncertainty_aware": {
+            "policy": "terranexus_robust_uncertainty_aware",
+            "budget_constrained": true,
+            "total_water_l": 0.0,
+            "max_daily_water_used_l": 0.0,
+            "budget_utilization_pct": 0.0,
+            "mean_soil_deficit_pct": 35.55,
+            "max_soil_deficit_pct": 45.0,
+            "terminal_soil_deficit_pct": 45.0,
+            "crop_stress_violation_hours": 68,
+            "crop_stress_severity_pct_hr": 1630.39,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 0,
+            "estimated_cost_aed": 0.0,
+            "final_moisture_pct": 0.0,
+            "mass_balance_residual_l": 0.0,
+            "robustness_zero_stress_rate_pct": 0.0,
+            "worst_case_envelope_stress_hr": 69
+          }
+        },
+        "unconstrained_reference": {
+          "moisture_threshold_unconstrained": {
+            "policy": "unconstrained_threshold_reference",
+            "budget_constrained": false,
+            "total_water_l": 4233.2,
+            "max_daily_water_used_l": 1738.6,
+            "budget_utilization_pct": null,
+            "mean_soil_deficit_pct": 0.0,
+            "max_soil_deficit_pct": 0.0,
+            "terminal_soil_deficit_pct": 0.0,
+            "crop_stress_violation_hours": 0,
+            "crop_stress_severity_pct_hr": 0.0,
+            "overwatering_hypoxia_hours": 0,
+            "irrigation_frequency_events": 3,
+            "estimated_cost_aed": 33.769,
+            "final_moisture_pct": 54.2,
+            "mass_balance_residual_l": 0.0
+          },
+          "note": "Reported separately for physical demand reference; NOT part of the fair budget-constrained comparison."
+        },
+        "simulated_water_delta_vs_fixed_pct": 100.0,
+        "simulated_water_delta_vs_threshold_pct": 100.0,
+        "equations": {
+          "et_depletion_pct_per_hr": "0.38 * Kc * clamp(VPD / 1.1, 0.45, 4.5)",
+          "liters_per_pct": "area_m2 * root_depth_m * (awc_mm_per_m / 100)",
+          "mass_balance": "S_final = S_init + (L_applied * drip_efficiency) - L_ET - L_drainage",
+          "stress_definition": "moisture < 32.0% (duration in hr; severity in %-hr below floor)"
+        }
+      },
+      "gateway_pre_approval": {
+        "decision_state": "MANUAL_INSPECTION_REQUIRED",
+        "active_safety_states": [
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "MANUAL_INSPECTION_REQUIRED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Automated execution blocked: sensor data is stale, faulty, or conflicting."
+        ],
+        "manual_instruction_en": "Manual field inspection required. Automated irrigation remains blocked even if operator approval is checked.",
+        "manual_instruction_ar": "\u0645\u0637\u0644\u0648\u0628 \u0641\u062d\u0635 \u0645\u064a\u062f\u0627\u0646\u064a \u064a\u062f\u0648\u064a. \u064a\u0628\u0642\u0649 \u0627\u0644\u0631\u064a \u0627\u0644\u0622\u0644\u064a \u0645\u062d\u062c\u0648\u0628\u0627\u064b \u062d\u062a\u0649 \u0645\u0639 \u062a\u0641\u0639\u064a\u0644 \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_en": "Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_ar": "\u0644\u0627 \u062a\u0641\u062a\u0631\u0636 \u0623\u0646 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 \u0644\u0627 \u064a\u062d\u062a\u0627\u062c \u0644\u0644\u0645\u0627\u0621. \u0627\u0641\u062d\u0635 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u064a\u062f\u0648\u064a\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0642 5 \u0633\u0645 \u0648\u062a\u0648\u0635\u064a\u0644\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0627\u062a. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u0625\u0630\u0627 \u0643\u0627\u0646\u062a \u0627\u0644\u062a\u0631\u0628\u0629 \u062c\u0627\u0641\u0629 \u0642\u0628\u0644 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0633\u0627\u0633 \u064a\u0645\u0643\u0646 \u062a\u0637\u0628\u064a\u0642 \u062f\u0641\u0639\u0629 \u064a\u062f\u0648\u064a\u0629 \u0627\u062d\u062a\u0631\u0627\u0632\u064a\u0629 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0636\u0645\u0646 \u0627\u0644\u062d\u062f \u0627\u0644\u064a\u0648\u0645\u064a \u0648\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0641\u062d\u0635 \u062e\u0644\u0627\u0644 6 \u0633\u0627\u0639\u0627\u062a."
+        }
+      },
+      "gateway_post_approval": {
+        "decision_state": "MANUAL_INSPECTION_REQUIRED",
+        "active_safety_states": [
+          "AUTOMATED_EXECUTION_BLOCKED",
+          "MANUAL_INSPECTION_REQUIRED",
+          "CONSERVATIVE_FALLBACK_GUIDANCE"
+        ],
+        "automated_execution_allowed": false,
+        "action_allowed": false,
+        "zero_irrigation_recommended": false,
+        "physical_actuation_claimed": false,
+        "universally_safe_fallback_claimed": false,
+        "block_reasons": [
+          "Automated execution blocked: sensor data is stale, faulty, or conflicting."
+        ],
+        "manual_instruction_en": "Manual field inspection required. Automated irrigation remains blocked even if operator approval is checked.",
+        "manual_instruction_ar": "\u0645\u0637\u0644\u0648\u0628 \u0641\u062d\u0635 \u0645\u064a\u062f\u0627\u0646\u064a \u064a\u062f\u0648\u064a. \u064a\u0628\u0642\u0649 \u0627\u0644\u0631\u064a \u0627\u0644\u0622\u0644\u064a \u0645\u062d\u062c\u0648\u0628\u0627\u064b \u062d\u062a\u0649 \u0645\u0639 \u062a\u0641\u0639\u064a\u0644 \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0645\u0634\u063a\u0651\u0644.",
+        "conservative_fallback_guidance": {
+          "recommended_manual_check_first": true,
+          "interim_protective_pulse_l": 180.0,
+          "fallback_scope": "REFERENCE_SCENARIO_ONLY (80 m\u00b2 zone \u00d7 2.25 mm gross protective depth, bounded by 750.0 L remaining cap; NOT a universal volume recommendation)",
+          "note": "For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_en": "Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. For this 80 m\u00b2 reference zone only, if topsoil feels dry before sensors are restored, apply a conservative manual check pulse of up to 180.0 L (2.25 mm gross, within daily cap) and re-check within 6 hours.",
+          "guidance_ar": "\u0644\u0627 \u062a\u0641\u062a\u0631\u0636 \u0623\u0646 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 \u0644\u0627 \u064a\u062d\u062a\u0627\u062c \u0644\u0644\u0645\u0627\u0621. \u0627\u0641\u062d\u0635 \u0631\u0637\u0648\u0628\u0629 \u0627\u0644\u062a\u0631\u0628\u0629 \u064a\u062f\u0648\u064a\u0627\u064b \u0639\u0644\u0649 \u0639\u0645\u0642 5 \u0633\u0645 \u0648\u062a\u0648\u0635\u064a\u0644\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0627\u062a. \u0644\u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u0645\u0631\u062c\u0639\u064a\u0629 (80 \u0645\u00b2) \u0641\u0642\u0637\u060c \u0625\u0630\u0627 \u0643\u0627\u0646\u062a \u0627\u0644\u062a\u0631\u0628\u0629 \u062c\u0627\u0641\u0629 \u0642\u0628\u0644 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0633\u0627\u0633 \u064a\u0645\u0643\u0646 \u062a\u0637\u0628\u064a\u0642 \u062f\u0641\u0639\u0629 \u064a\u062f\u0648\u064a\u0629 \u0627\u062d\u062a\u0631\u0627\u0632\u064a\u0629 \u062d\u062a\u0649 180.0 \u0644\u062a\u0631 \u0636\u0645\u0646 \u0627\u0644\u062d\u062f \u0627\u0644\u064a\u0648\u0645\u064a \u0648\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0641\u062d\u0635 \u062e\u0644\u0627\u0644 6 \u0633\u0627\u0639\u0627\u062a."
+        }
+      },
+      "measurement_priorities": {
+        "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
+        "method_disclaimer": "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range \u0394L span over 12h for an 80 m\u00b2 \u00d7 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation.",
+        "baseline_demand_l": 1523.2,
+        "assumptions": {
+          "area_m2": 80.0,
+          "root_depth_m": 0.4,
+          "horizon_hours": 12.0,
+          "awc_mm_per_m": 140.0
+        },
+        "priorities": [
+          {
+            "measurement": "Site soil texture & root-zone depth measurement",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0642\u0648\u0627\u0645 \u0627\u0644\u062a\u0631\u0628\u0629 \u0648\u0639\u0645\u0642 \u0627\u0644\u062c\u0630\u0648\u0631 \u0627\u0644\u0641\u0639\u0644\u064a",
+            "allocation_swing_l": 761.6,
+            "unit": "L / 12h horizon",
+            "parameter_range": "0.3 m to 0.5 m effective root depth (\u00b125%)",
+            "why_it_matters": "Scales total water storage capacity (liters per 1% moisture) linearly with root-zone volume.",
+            "feasibility": "Medium (manual soil jar & root check, 0 AED)",
+            "priority_rank": 1
+          },
+          {
+            "measurement": "Drip emitter flow-rate / catch-can uniformity check",
+            "measurement_ar": "\u0642\u064a\u0627\u0633 \u0645\u0639\u062f\u0644 \u062a\u062f\u0641\u0642 \u0627\u0644\u0646\u0642\u0627\u0637\u0627\u062a \u0648\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u062a\u0648\u0632\u064a\u0639",
+            "allocation_swing_l": 427.6,
+            "unit": "L / 12h horizon",
+            "parameter_range": "75% to 95% drip delivery efficiency",
+            "why_it_matters": "Determines gross pumped liters needed to deliver target net root-zone moisture.",
+            "feasibility": "High (graduated cylinder catch-can test, 0 AED)",
+            "priority_rank": 2
+          },
+          {
+            "measurement": "Verified crop growth stage (FAO-56 Kc)",
+            "measurement_ar": "\u062a\u0623\u0643\u064a\u062f \u0645\u0631\u062d\u0644\u0629 \u0646\u0645\u0648 \u0627\u0644\u0645\u062d\u0635\u0648\u0644 (\u0645\u0639\u0627\u0645\u0644 Kc)",
+            "allocation_swing_l": 415.4,
+            "unit": "L / 12h horizon",
+            "parameter_range": "Kc=0.88 (vegetative) vs Kc=1.15 (fruiting)",
+            "why_it_matters": "Changes both evapotranspiration drying speed and FAO-56 crop water multiplier.",
+            "feasibility": "High (visual farmer entry, 0 AED)",
+            "priority_rank": 3
+          },
+          {
+            "measurement": "Secondary soil probe redundancy",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u0631\u0637\u0648\u0628\u0629 \u062a\u0631\u0628\u0629 \u0625\u0636\u0627\u0641\u064a \u0644\u0644\u062a\u062d\u0642\u0642",
+            "allocation_swing_l": 358.4,
+            "unit": "L / 12h horizon",
+            "parameter_range": "32.0% to 40.0% (\u00b14% soil moisture uncertainty)",
+            "why_it_matters": "Directly shifts estimated root-zone deficit across 44.8 L per 1% soil moisture (80 m\u00b2 \u00d7 0.4 m root depth).",
+            "feasibility": "Medium (~18 AED probe)",
+            "priority_rank": 4
+          },
+          {
+            "measurement": "Calibrated air temp/RH (SHT31) & VPD logging",
+            "measurement_ar": "\u062d\u0633\u0627\u0633 \u062d\u0631\u0627\u0631\u0629 \u0648\u0631\u0637\u0648\u0628\u0629 \u0645\u0639\u0627\u064a\u0631 (SHT31) \u0644\u062d\u0633\u0627\u0628 VPD",
+            "allocation_swing_l": 124.9,
+            "unit": "L / 12h horizon",
+            "parameter_range": "VPD 0.91 kPa to 1.89 kPa (\u00b135%)",
+            "why_it_matters": "Drives atmospheric evaporative demand forecast across the 12-hour horizon.",
+            "feasibility": "High (~30 AED SHT31 sensor upgrade)",
+            "priority_rank": 5
+          }
+        ]
+      }
+    }
+  ]
+}

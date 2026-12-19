@@ -57,7 +57,7 @@ export function PlantTwinPanel() {
               Plant-Level Greenhouse Digital Twin (Manual Prototype Assignment)
             </h2>
             <p className="text-xs text-graphite-600 dark:text-sand-400">
-              Plant IDs and zone grid positions are manually assigned during prototype demos (explicitly distinguished from GPS/RTK coordinates).
+              Plant IDs and zone grid positions are manually assigned during field prototyping (explicitly distinguished from GPS/RTK coordinates).
             </p>
           </div>
         </div>
