@@ -115,8 +115,8 @@ export default function CommandCenterPage() {
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-sand-200">
               {lang === "ar"
-                ? "مزرعة الظفرة التجريبية — قياسات TerraNode UNO الحية عبر USB، تشخيص أمراض الطماطم بالذكاء الاصطناعي، وتوصيات الري المحدودة."
-                : "Al Dhafra Pilot Farm — live TerraNode UNO USB sensing, CPU ONNX tomato disease intelligence, and safety-gated irrigation proposals."}
+                ? "مزرعة الظفرة المرجعية — مركز القيادة الزراعية: قياسات TerraNode UNO، الذكاء المائي القائم على الأدلة، وتوصيات الري المقيّدة."
+                : "Al Dhafra Reference Farm — Agricultural Command Center: TerraNode UNO telemetry, Evidence-Aware Water Intelligence, and safety-gated irrigation proposals."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

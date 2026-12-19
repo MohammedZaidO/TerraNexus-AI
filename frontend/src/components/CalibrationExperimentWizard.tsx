@@ -213,7 +213,7 @@ export function CalibrationExperimentWizard() {
             <Sliders className="h-3.5 w-3.5" /> Step 1 — Dry Soil Reference
           </div>
           <p className="mt-1 text-[11px] text-graphite-600 dark:text-sand-400">
-            Insert probe into air-dry demonstration soil, wait 10 s for median ADC to stabilize, then click Capture.
+            Insert probe into air-dry reference soil, wait 10 s for median ADC to stabilize, then click Capture.
           </p>
           <div className="mt-2 flex gap-2">
             <input

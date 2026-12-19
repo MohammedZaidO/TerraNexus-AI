@@ -351,9 +351,13 @@ export function EvidenceWaterIntelligencePanel() {
                   : "Conservative Fallback Guidance — Blocking Automation Does NOT Recommend Zero Irrigation"}
               </div>
               <p className="mt-1">
-                {isAr
-                  ? `نبضة وقائية مقترحة بعد الفحص اليدوي للتربة: ${gw.conservative_fallback_guidance.interim_protective_pulse_l} لتر (ضمن السقف اليومي). ${gw.conservative_fallback_guidance.note}`
-                  : `Suggested manual interim protective pulse after physical soil check: ${gw.conservative_fallback_guidance.interim_protective_pulse_l} L (within daily budget). ${gw.conservative_fallback_guidance.note}`}
+                {gw.conservative_fallback_guidance.interim_protective_pulse_l !== null
+                  ? isAr
+                    ? `نبضة وقائية احترازية للمنطقة المرجعية (80 م²) فقط بعد الفحص اليدوي للتربة: حتى ${gw.conservative_fallback_guidance.interim_protective_pulse_l} لتر (ليست توصية عامة لكل المزارع). ${gw.conservative_fallback_guidance.guidance_ar}`
+                    : `Reference-zone-only protective pulse (80 m² × 2.25 mm gross; NOT a universal volume): up to ${gw.conservative_fallback_guidance.interim_protective_pulse_l} L after physical soil check. ${gw.conservative_fallback_guidance.note}`
+                  : isAr
+                  ? gw.conservative_fallback_guidance.guidance_ar
+                  : gw.conservative_fallback_guidance.guidance_en}
               </p>
               {ev.hard_gate_reasons?.length > 0 && (
                 <ul className="mt-1.5 list-disc ps-4 text-[11px] opacity-90">
@@ -433,12 +437,20 @@ export function EvidenceWaterIntelligencePanel() {
           </table>
         </div>
 
-        {/* Visually Separated Unconstrained Reference */}
-        <div className="mt-2 rounded-lg border border-dashed border-sand-300 bg-sand-50/60 px-3 py-2 text-[11px] text-graphite-700 dark:border-graphite-700 dark:bg-graphite-900/40 dark:text-sand-300">
-          <strong>{isAr ? "مرجع غير مقيّد (منفصل عن المقارنة العادلة):" : "Unconstrained Reference (Reported Separately — Not a Fair Constrained Comparison):"}</strong>{" "}
-          {isAr
-            ? `عتبة الرطوبة بدون سقف مائي يومي تستهلك ${uncon.total_water_l.toFixed(1)} لتر (${uncon.crop_stress_violation_hours} ساعة إجهاد، ${uncon.estimated_cost_aed.toFixed(2)} درهم).`
-            : `Unconstrained Moisture Threshold (ignoring the ${scenario.counterfactual.daily_water_budget_l} L/day cap) consumes ${uncon.total_water_l.toFixed(1)} L (${uncon.crop_stress_violation_hours} h stress, ${uncon.estimated_cost_aed.toFixed(2)} AED).`}
+        {/* Visually Separated Unconstrained Reference & Robustness Definition */}
+        <div className="mt-2 space-y-1.5">
+          <div className="rounded-lg border border-dashed border-sand-300 bg-sand-50/60 px-3 py-2 text-[11px] text-graphite-700 dark:border-graphite-700 dark:bg-graphite-900/40 dark:text-sand-300">
+            <strong>{isAr ? "مرجع غير مقيّد (منفصل عن المقارنة العادلة):" : "Unconstrained Reference (Reported Separately — Not a Fair Constrained Comparison):"}</strong>{" "}
+            {isAr
+              ? `عتبة الرطوبة بدون سقف مائي يومي تستهلك ${uncon.total_water_l.toFixed(1)} لتر (${uncon.crop_stress_violation_hours} ساعة إجهاد، ${uncon.estimated_cost_aed.toFixed(2)} درهم).`
+              : `Unconstrained Moisture Threshold (ignoring the ${scenario.counterfactual.daily_water_budget_l} L/day cap) consumes ${uncon.total_water_l.toFixed(1)} L (${uncon.crop_stress_violation_hours} h stress, ${uncon.estimated_cost_aed.toFixed(2)} AED).`}
+          </div>
+          <div className="rounded-lg border border-sand-200 bg-white px-3 py-1.5 text-[11px] text-graphite-600 dark:border-graphite-800 dark:bg-graphite-950 dark:text-sand-400">
+            <strong>{isAr ? "تعريف المتانة (5 سيناريوهات عدم يقين):" : "Robustness Definition (5 Uncertainty Scenarios):"}</strong>{" "}
+            {isAr
+              ? "نسبة السيناريوهات الخمسة (VPD ±15%، السعة المائية ±10%، كفاءة التنقيط ±0.05) ذات 0 ساعة إجهاد ضمن السقف اليومي؛ 100% تنطبق على هذه السيناريوهات الخمسة فقط وليست موثوقية ميدانية شاملة."
+              : "Share of 5 evaluated perturbations (VPD ±15%, AWC ±10%, drip efficiency ±0.05) achieving 0 crop-stress hours within the daily cap; 100% applies to these 5 scenarios only, not universal field reliability."}
+          </div>
         </div>
       </div>
 
@@ -460,7 +472,7 @@ export function EvidenceWaterIntelligencePanel() {
                   #{p.rank}
                 </span>
                 <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                  ±{p.allocation_swing_l} {p.unit}
+                  {p.allocation_swing_l} {p.unit} ({isAr ? "نطاق كامل" : "full span"})
                 </span>
               </div>
               <div className="mt-1 font-bold text-forest-900 dark:text-sand-50">

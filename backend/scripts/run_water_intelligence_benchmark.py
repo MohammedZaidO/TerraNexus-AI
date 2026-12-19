@@ -114,6 +114,7 @@ def run_all_scenarios() -> dict:
             current_moisture_pct=init_m,
             human_approved=False,
             actuator_hardware_verified=False,
+            zone_area_m2=80.0,
         )
         gw_approved = evaluate_safe_action_gateway(
             proposed_liters=proposed_daily,
@@ -123,6 +124,7 @@ def run_all_scenarios() -> dict:
             current_moisture_pct=init_m,
             human_approved=True,
             actuator_hardware_verified=False,
+            zone_area_m2=80.0,
         )
         phys = compute_physics_guided_features(
             moisture_history_pct=[init_m + 1.2, init_m + 0.6, init_m] if init_m is not None else [],

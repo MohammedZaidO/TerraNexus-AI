@@ -127,6 +127,23 @@ def test_missing_stale_and_conflicting_sensors_never_recommend_zero_irrigation_s
         evaluate_decision_evidence(calibrated=True, measurement_age_minutes=2.0, soil_moisture_pct=36.0, secondary_soil_moisture_pct=74.0, air_temp_c=31.0, air_rh_pct=48.0),
     ]
     for ev in cases:
+        # Without verified zone area, NO unsupported fixed volume is prescribed
+        gw_unscoped = evaluate_safe_action_gateway(
+            proposed_liters=180.0,
+            evidence_state=ev["evidence_state"],
+            daily_water_limit_l=750.0,
+            already_used_today_l=0.0,
+            current_moisture_pct=None,
+            human_approved=True,
+            actuator_hardware_verified=False,
+            zone_area_m2=None,
+        )
+        assert gw_unscoped["automated_execution_allowed"] is False
+        assert gw_unscoped["zero_irrigation_recommended"] is False
+        assert gw_unscoped["universally_safe_fallback_claimed"] is False
+        assert gw_unscoped["conservative_fallback_guidance"]["interim_protective_pulse_l"] is None
+
+        # With explicit 80 m2 reference zone, fallback pulse is scoped strictly to that reference scenario
         gw = evaluate_safe_action_gateway(
             proposed_liters=180.0,
             evidence_state=ev["evidence_state"],
@@ -135,11 +152,13 @@ def test_missing_stale_and_conflicting_sensors_never_recommend_zero_irrigation_s
             current_moisture_pct=None,
             human_approved=True,
             actuator_hardware_verified=False,
+            zone_area_m2=80.0,
         )
         assert gw["automated_execution_allowed"] is False
         assert gw["zero_irrigation_recommended"] is False
         assert gw["conservative_fallback_guidance"] is not None
-        assert gw["conservative_fallback_guidance"]["interim_protective_pulse_l"] > 0
+        assert gw["conservative_fallback_guidance"]["interim_protective_pulse_l"] == 180.0
+        assert "REFERENCE_SCENARIO_ONLY" in gw["conservative_fallback_guidance"]["fallback_scope"]
         assert "CONSERVATIVE_FALLBACK_GUIDANCE" in gw["active_safety_states"]
         for st in gw["active_safety_states"]:
             assert st in SAFETY_STATES

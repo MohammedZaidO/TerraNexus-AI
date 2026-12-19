@@ -548,6 +548,23 @@ def run_counterfactual_irrigation_comparison(
             f"({initial_moisture_pct}%), AWC ({awc_mm_per_m} mm/m), drip efficiency ({drip_efficiency:.0%}), "
             f"Kc ({kc}), and daily water cap ({daily_water_budget_l} L/day)."
         ),
+        "robustness_definition": {
+            "evaluated_scenarios": len(envelope_cases),
+            "denominator": len(envelope_cases),
+            "scenarios": [
+                {"name": "mild_envelope", "vpd_mult": 0.85, "awc_mult": 1.10, "drip_eff": round(min(1.0, drip_efficiency + 0.05), 2)},
+                {"name": "nominal", "vpd_mult": 1.00, "awc_mult": 1.00, "drip_eff": round(drip_efficiency, 2)},
+                {"name": "severe_combined", "vpd_mult": 1.15, "awc_mult": 0.90, "drip_eff": round(max(0.5, drip_efficiency - 0.05), 2)},
+                {"name": "high_vpd_only", "vpd_mult": 1.15, "awc_mult": 1.00, "drip_eff": round(drip_efficiency, 2)},
+                {"name": "low_awc_and_eff", "vpd_mult": 1.00, "awc_mult": 0.90, "drip_eff": round(max(0.5, drip_efficiency - 0.05), 2)},
+            ],
+            "parameter_ranges": "VPD ±15% (0.85x–1.15x), AWC ±10% (0.90x–1.10x), drip efficiency ±0.05",
+            "feasibility_definition": f"Zero crop-stress hours (moisture >= {CRITICAL_STRESS_FLOOR_PCT}% over {hours}h) while obeying daily_water_budget_l ({daily_water_budget_l} L/day).",
+            "interpretation_note": (
+                "100% indicates zero-stress feasibility across these 5 evaluated uncertainty scenarios only, not universal "
+                "real-world reliability. 0% under limited water indicates that the daily cap cannot prevent stress in any scenario."
+            ),
+        },
         "scenario_name": scenario_name,
         "evidence_state": evidence_state,
         "hours": hours,
@@ -708,9 +725,10 @@ def rank_measurement_value_priorities(
 
     return {
         "method": "sensitivity_based_measurement_prioritization",
+        "swing_definition": "full_range_span (|demand_at_upper_bound - demand_at_lower_bound|; half-range is swing / 2)",
         "method_disclaimer": (
-            "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (ΔL over 12h "
-            "for an 80 m² × 0.4 m fruiting tomato zone). Not a formally validated Bayesian EVPI calculation."
+            "Sensitivity-based measurement prioritization using one-at-a-time parameter perturbations (full-range ΔL span "
+            "over 12h for an 80 m² × 0.4 m fruiting tomato reference zone). Not a formally validated Bayesian EVPI calculation."
         ),
         "baseline_demand_l": base,
         "assumptions": {
@@ -732,20 +750,36 @@ def evaluate_safe_action_gateway(
     current_moisture_pct: float | None,
     human_approved: bool,
     actuator_hardware_verified: bool = False,
-    fallback_pulse_liters: float = 180.0,
+    zone_area_m2: float | None = None,
+    fallback_depth_mm: float = 2.25,
 ) -> dict[str, Any]:
     """
     E. Six-State Agricultural Safe Action Gateway.
 
-    CRITICAL SAFETY INVARIANT:
-    Blocking an unsafe automated action MUST NEVER be interpreted as recommending
-    zero irrigation. When sensors are stale, conflicting, or uncalibrated, the gateway
-    explicitly blocks automation while providing conservative manual fallback guidance
-    and safe escalation instructions so crops cannot silently suffer prolonged water denial.
+    CRITICAL SAFETY INVARIANTS:
+    1. Blocking an unsafe automated action MUST NEVER be interpreted as recommending
+       zero irrigation.
+    2. A fixed fallback volume (e.g., 180 L = 2.25 mm on an 80 m² reference zone) is
+       NEVER presented as universally safe. When verified zone area is unavailable,
+       `interim_protective_pulse_l` is `None` and qualified manual inspection guidance
+       is returned instead of an unsupported volume.
+    3. Human operator approval alone does NOT establish agricultural safety; evidence
+       and physical limit gates must pass first.
     """
     block_reasons: list[str] = []
     remaining_budget = max(0.0, daily_water_limit_l - already_used_today_l)
-    safe_fallback_l = round(min(fallback_pulse_liters, remaining_budget), 1)
+    if zone_area_m2 is not None and zone_area_m2 > 0 and remaining_budget > 0:
+        safe_fallback_l: float | None = round(min(zone_area_m2 * fallback_depth_mm, remaining_budget), 1)
+        fallback_scope = (
+            f"REFERENCE_SCENARIO_ONLY ({zone_area_m2:.0f} m² zone × {fallback_depth_mm:.2f} mm gross protective depth, "
+            f"bounded by {remaining_budget:.1f} L remaining cap; NOT a universal volume recommendation)"
+        )
+    else:
+        safe_fallback_l = None
+        fallback_scope = (
+            "NO_FIXED_VOLUME_PRESCRIBED (verified zone area / emitter capacity unavailable; "
+            "perform physical soil inspection and follow verified local manual schedule)"
+        )
 
     if proposed_liters < 0:
         block_reasons.append("Proposed irrigation volume cannot be negative.")
@@ -761,6 +795,17 @@ def evaluate_safe_action_gateway(
     # Case 1: Sensor fault, staleness, or conflict -> Automated Execution Blocked + Manual Inspection + Conservative Fallback
     if evidence_state == "UNSAFE_ACTION_BLOCKED":
         block_reasons.insert(0, "Automated execution blocked: sensor data is stale, faulty, or conflicting.")
+        vol_en = (
+            f"For this {zone_area_m2:.0f} m² reference zone only, if topsoil feels dry before sensors are restored, "
+            f"apply a conservative manual check pulse of up to {safe_fallback_l} L ({fallback_depth_mm:.2f} mm gross, within daily cap) and re-check within 6 hours."
+            if safe_fallback_l is not None
+            else "Without verified zone area and emitter capacity, follow the farm's verified local manual watering schedule after physical soil inspection."
+        )
+        vol_ar = (
+            f"لهذه المنطقة المرجعية ({zone_area_m2:.0f} م²) فقط، إذا كانت التربة جافة قبل إصلاح الحساس يمكن تطبيق دفعة يدوية احترازية حتى {safe_fallback_l} لتر ضمن الحد اليومي وإعادة الفحص خلال 6 ساعات."
+            if safe_fallback_l is not None
+            else "مع عدم توفر مساحة المنطقة الموثقة ومعدل التدفق، اتبع جدول الري اليدوي المعتمد في المزرعة بعد فحص التربة."
+        )
         return {
             "decision_state": "MANUAL_INSPECTION_REQUIRED",
             "active_safety_states": [
@@ -772,25 +817,34 @@ def evaluate_safe_action_gateway(
             "action_allowed": False,
             "zero_irrigation_recommended": False,
             "physical_actuation_claimed": False,
+            "universally_safe_fallback_claimed": False,
             "block_reasons": block_reasons,
+            "manual_instruction_en": "Manual field inspection required. Automated irrigation remains blocked even if operator approval is checked.",
+            "manual_instruction_ar": "مطلوب فحص ميداني يدوي. يبقى الري الآلي محجوباً حتى مع تفعيل موافقة المشغّل.",
             "conservative_fallback_guidance": {
                 "recommended_manual_check_first": True,
                 "interim_protective_pulse_l": safe_fallback_l,
-                "guidance_en": (
-                    f"Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. "
-                    f"If soil feels dry before sensors are restored, apply a conservative manual maintenance pulse of "
-                    f"up to {safe_fallback_l} L (respecting daily cap) and re-check within 6 hours."
-                ),
-                "guidance_ar": (
-                    f"لا تفترض أن المحصول لا يحتاج للماء. افحص رطوبة التربة يدويًا على عمق 5 سم وتوصيلات الحساسات. "
-                    f"إذا كانت التربة جافة قبل إصلاح الحساس، أضف دفعة ري يدوية احترازية حتى {safe_fallback_l} لتر ضمن الحد اليومي وأعد الفحص خلال 6 ساعات."
-                ),
+                "fallback_scope": fallback_scope,
+                "note": vol_en,
+                "guidance_en": f"Do NOT assume zero water is needed. Physically check topsoil feel (5 cm depth) and sensor wiring. {vol_en}",
+                "guidance_ar": f"لا تفترض أن المحصول لا يحتاج للماء. افحص رطوبة التربة يدوياً على عمق 5 سم وتوصيلات الحساسات. {vol_ar}",
             },
         }
 
     # Case 2: Uncalibrated or missing sensor -> Insufficient Evidence + Conservative Fallback
     if evidence_state == "INSUFFICIENT_EVIDENCE":
         block_reasons.insert(0, "Insufficient calibrated evidence for automated or precision volume prescription.")
+        vol_en = (
+            f"For this {zone_area_m2:.0f} m² reference zone only, maintain the farmer's verified manual schedule or apply up to "
+            f"{safe_fallback_l} L ({fallback_depth_mm:.2f} mm gross) only if topsoil is physically dry."
+            if safe_fallback_l is not None
+            else "Maintain the farmer's verified local manual schedule after checking topsoil moisture by hand — no fixed volume is prescribed without verified zone parameters."
+        )
+        vol_ar = (
+            f"لهذه المنطقة المرجعية ({zone_area_m2:.0f} م²) فقط، حافظ على جدول الري اليدوي أو استخدم حتى {safe_fallback_l} لتر فقط عند جفاف التربة السطحية."
+            if safe_fallback_l is not None
+            else "حافظ على جدول الري اليدوي المعتمد بعد فحص التربة باليد — لا تُوصف كمية ثابتة دون التحقق من مساحة المنطقة."
+        )
         return {
             "decision_state": "INSUFFICIENT_EVIDENCE",
             "active_safety_states": [
@@ -802,19 +856,17 @@ def evaluate_safe_action_gateway(
             "action_allowed": False,
             "zero_irrigation_recommended": False,
             "physical_actuation_claimed": False,
+            "universally_safe_fallback_claimed": False,
             "block_reasons": block_reasons,
+            "manual_instruction_en": "Complete two-point soil calibration before enabling precision recommendations. Operator approval cannot override insufficient evidence.",
+            "manual_instruction_ar": "أكمل معايرة حساس التربة بنقطتين قبل تفعيل التوصيات الدقيقة. لا يمكن لموافقة المشغّل تجاوز نقص الأدلة.",
             "conservative_fallback_guidance": {
                 "recommended_manual_check_first": True,
                 "interim_protective_pulse_l": safe_fallback_l,
-                "guidance_en": (
-                    f"Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). Until calibrated, "
-                    f"maintain farmer's verified manual schedule or apply a conservative protective check pulse "
-                    f"(up to {safe_fallback_l} L if topsoil is dry) so crops never experience silent water denial."
-                ),
-                "guidance_ar": (
-                    f"أكمل معايرة حساس التربة بنقطتين عبر معالج المعايرة. حتى إتمام المعايرة، حافظ على جدول الري اليدوي "
-                    f"أو استخدم دفعة احترازية حتى {safe_fallback_l} لتر عند جفاف التربة السطحية لتجنب العطش الصامت للمحصول."
-                ),
+                "fallback_scope": fallback_scope,
+                "note": vol_en,
+                "guidance_en": f"Complete two-point soil calibration (LAUNCH_CALIBRATION_WIZARD.bat). {vol_en}",
+                "guidance_ar": f"أكمل معايرة حساس التربة بنقطتين عبر معالج المعايرة. {vol_ar}",
             },
         }
 
@@ -828,10 +880,15 @@ def evaluate_safe_action_gateway(
             "action_allowed": False,
             "zero_irrigation_recommended": is_hypoxia,
             "physical_actuation_claimed": False,
+            "universally_safe_fallback_claimed": False,
             "block_reasons": block_reasons,
+            "manual_instruction_en": "Pause irrigation to prevent root hypoxia." if is_hypoxia else f"Adjust proposal within remaining daily cap ({remaining_budget:.1f} L).",
+            "manual_instruction_ar": "أوقف الري مؤقتاً لتجنب اختناق الجذور." if is_hypoxia else f"عدّل الكمية لتبقى ضمن المتبقي من الميزانية اليومية ({remaining_budget:.1f} لتر).",
             "conservative_fallback_guidance": {
                 "recommended_manual_check_first": True,
                 "interim_protective_pulse_l": 0.0 if is_hypoxia else safe_fallback_l,
+                "fallback_scope": "HYPOXIA_PAUSE" if is_hypoxia else fallback_scope,
+                "note": "Pause irrigation to prevent root hypoxia." if is_hypoxia else f"Adjust proposal within remaining daily cap ({remaining_budget:.1f} L).",
                 "guidance_en": (
                     "Pause irrigation to prevent root hypoxia." if is_hypoxia
                     else f"Adjust proposal to remain within remaining daily cap ({remaining_budget:.1f} L)."
@@ -854,6 +911,8 @@ def evaluate_safe_action_gateway(
             "physical_actuation_claimed": False,
             "proposed_liters": round(proposed_liters, 1),
             "block_reasons": ["Mandatory human operator approval required before execution."],
+            "manual_instruction_en": f"Evidence and physical limits verified. Review {round(proposed_liters, 1)} L proposal and confirm human approval before manual application.",
+            "manual_instruction_ar": f"تم التحقق من الأدلة والحدود الفيزيائية. راجع مقترح {round(proposed_liters, 1)} لتر وأكد موافقة المشغّل قبل التطبيق اليدوي.",
             "conservative_fallback_guidance": None,
         }
 
@@ -868,6 +927,8 @@ def evaluate_safe_action_gateway(
             "physical_actuation_claimed": False,
             "approved_liters": round(proposed_liters, 1),
             "note": "Approved for manual farmer execution; no physical valve actuator hardware verified.",
+            "manual_instruction_en": f"Human-approved manual irrigation plan ({round(proposed_liters, 1)} L). No physical pump or valve actuation is triggered by this software.",
+            "manual_instruction_ar": f"خطة ري يدوية معتمدة من المشغّل ({round(proposed_liters, 1)} لتر). لا يقوم هذا البرنامج بتشغيل أي مضخة أو صمام فعلي.",
             "conservative_fallback_guidance": None,
         }
 
@@ -880,5 +941,7 @@ def evaluate_safe_action_gateway(
         "zero_irrigation_recommended": proposed_liters == 0,
         "physical_actuation_claimed": True,
         "approved_liters": round(proposed_liters, 1),
+        "manual_instruction_en": f"Approved for verified hardware actuator ({round(proposed_liters, 1)} L).",
+        "manual_instruction_ar": f"معتمد للتشغيل عبر مشغّل عتادي موثّق ({round(proposed_liters, 1)} لتر).",
         "conservative_fallback_guidance": None,
     }

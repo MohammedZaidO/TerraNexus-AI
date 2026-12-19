@@ -1,43 +1,35 @@
 1
-00:00:00,000 --> 00:00:10,000
-TerraNexus AI: Evidence-Aware Water Intelligence for Al Dhafra greenhouse and open-field farms in the UAE.
+00:00:00,000 --> 00:00:15,000
+TerraNexus AI is a working agricultural intelligence MVP combining recorded physical sensor measurements with scientific irrigation calculations and reproducible environmental scenarios for Al Dhafra, UAE.
 
 2
-00:00:10,000 --> 00:00:28,000
-Starting with genuine hardware evidence: our Arduino Uno USB node on COM6 recorded 34 packets with zero parse errors, honestly flagging raw soil ADC 613 as uncalibrated.
+00:00:15,000 --> 00:00:40,000
+Our Arduino Uno sensor prototype on COM6 recorded 34 telemetry packets with zero parse errors, honestly flagging raw soil ADC 613 as uncalibrated and separating recorded replay from simulated digital-twin zones.
 
 3
-00:00:28,000 --> 00:00:44,000
-The Farm Digital Twin visualizes zone moisture, heat, and vapor pressure deficit while strictly separating recorded telemetry from simulated scenarios.
+00:00:40,000 --> 00:01:10,000
+Evidence-Aware Water Intelligence verifies measurement provenance, assesses evidence sufficiency, solves physics-guided constrained water allocation, and requires explicit human approval before any manual plan.
 
 4
-00:00:44,000 --> 00:01:04,000
-Under normal conditions with an identical 750 L/day cap, TerraNexus Evidence-Aware uses 2,131.5 L with zero crop stress and 0.000 L mass-balance error.
+00:01:10,000 --> 00:01:35,000
+Under an identical 750 L/day cap, TerraNexus uses 2,131.5 L—a 118.5 L or 5.27% simulated reduction with zero crop stress. In 43°C extreme heat, fixed schedules cause 61 stress hours while TerraNexus protects the crop at 7,051.3 L with zero stress.
 
 5
-00:01:04,000 --> 00:01:24,000
-In 43°C extreme heat, fixed schedules cause 61 hours of crop stress, while TerraNexus protects the crop with zero stress and 100% uncertainty-envelope robustness.
+00:01:35,000 --> 00:01:55,000
+Under a 450 L/day limit, all constrained policies obey 1,350 L. When probes are uncalibrated or conflicting, automation is blocked without recommending zero water, issuing manual inspection guidance and ranking soil calibration #1.
 
 6
-00:01:24,000 --> 00:01:44,000
-Under a fair 450 L/day limited-water cap, every constrained policy obeys 1,350 L over 72 hours, with the unconstrained 5,012.5 L reference reported separately.
+00:01:55,000 --> 00:02:10,000
+The bilingual English and Arabic AI Agronomist generates evidence-grounded reports, paired with supplementary in-browser experimental tomato leaf screening with uncertainty abstention.
 
 7
-00:01:44,000 --> 00:02:06,000
-When sensors are uncalibrated, automation is blocked, yet TerraNexus never silently recommends zero water—providing conservative manual fallback guidance and ranking calibration #1.
+00:02:10,000 --> 00:02:25,000
+Verified engineering evidence: 34 of 34 backend tests passing, 12 of 12 public routes, 84 of 84 English and Arabic responsive checks with zero overflow, and reproducible constrained benchmarks.
 
 8
-00:02:06,000 --> 00:02:22,000
-When dual probes conflict at 36% versus 74%, the hard safety gate requires manual inspection before irrigation.
+00:02:25,000 --> 00:02:45,000
+Two UAE stakeholders—Abdullah bin Khalid in Abu Dhabi and Ubaid ur Rahman in Al Dhafra and Liwa—shared written feedback with consent highlighting irrigation management, soil visibility, and everyday simplicity.
 
 9
-00:02:22,000 --> 00:02:34,000
-The full interface supports English LTR and Arabic RTL across 84 of 84 responsive mobile-to-desktop checks with zero overflow.
-
-10
-00:02:34,000 --> 00:02:48,000
-Two UAE stakeholders—Abdullah bin Khalid and Ubaid ur Rahman—provided written feedback with consent highlighting irrigation control, clarity, and simplicity.
-
-11
-00:02:48,000 --> 00:03:00,000
-With an estimated 155 AED starter kit and 30/60/90-day shadow-mode pilot roadmap, physical soil calibration and measured mL trials remain transparently next.
+00:02:45,000 --> 00:03:00,000
+With an estimated 155 AED starter kit and a 30/60/90-day shadow-mode pilot roadmap, physical calibration and measured trials come next. TerraNexus AI. Evidence-Aware Agricultural Intelligence. Every drop matters. Every plant understood.

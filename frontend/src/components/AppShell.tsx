@@ -262,13 +262,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Public Vercel Demo Mode Banner */}
+        {/* Discreet Evaluation Workspace Indicator */}
         {isVercelDemoMode() && (
           <div
             data-testid="vercel-demo-banner"
-            className="border-b border-emerald-400 bg-emerald-800 px-4 py-1.5 text-center text-xs font-bold text-white"
+            className="border-b border-forest-700/40 bg-forest-900 px-4 py-1 text-center text-[11px] font-medium text-sand-100"
           >
-            PUBLIC VERCEL DEMO MODE • Recorded COM6 Physical Evidence + Live Browser ONNX &amp; FAO-56 Computation (Connect Local Windows Laptop for Live USB COM6)
+            {lang === "ar"
+              ? "مساحة التقييم التفاعلية • قياسات COM6 المسجّلة ونماذج الري العلمية (وصّل جهاز ويندوز محلياً للقراءة المباشرة عبر USB)"
+              : "Evaluation Workspace • Recorded COM6 Telemetry & Scientific Irrigation Models (Connect local Windows gateway for live USB hardware)"}
           </div>
         )}
 
