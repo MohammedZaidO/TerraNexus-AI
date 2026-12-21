@@ -1,0 +1,529 @@
+{
+  "provenance": "72-HOUR SIMULATION — DOCUMENTED 1D GRID SWEEP (EXISTING EVIDENCE-AWARE ENGINE)",
+  "sweeps": [
+    {
+      "scenario_id": "normal_conditions",
+      "title_en": "Normal Conditions (27°C, 58% RH, 50% initial soil moisture)",
+      "title_ar": "ظروف طبيعية (27°م، رطوبة 58%، رطوبة تربة ابتدائية 50%)",
+      "held_fixed": {
+        "crop": "Tomato (mid-season fruiting, Kc=1.15, 80 m², 0.4 m root depth)",
+        "horizon_hours": 72,
+        "initial_moisture_pct": 50.0,
+        "soil_adc_raw": null,
+        "air_temp_c": 27.0,
+        "air_rh_pct": 58.0,
+        "calibrated": true
+      },
+      "varied_input": "daily_water_budget_l",
+      "grid_resolution_l": 50,
+      "tested_caps_l": [
+        300,
+        350,
+        400,
+        450,
+        500,
+        550,
+        600,
+        650,
+        700,
+        750,
+        800,
+        850,
+        900
+      ],
+      "points": [
+        {
+          "daily_water_budget_l": 300,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 900.0,
+          "threshold_stress_hours": 12,
+          "terranexus_water_l": 900.0,
+          "terranexus_stress_hours": 12,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 350,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1050.0,
+          "threshold_stress_hours": 7,
+          "terranexus_water_l": 1050.0,
+          "terranexus_stress_hours": 7,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 400,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1200.0,
+          "threshold_stress_hours": 2,
+          "terranexus_water_l": 1200.0,
+          "terranexus_stress_hours": 2,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 450,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1350.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 1350.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 500,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1500.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 1500.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 550,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1650.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 1650.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 600,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1800.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 1800.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 650,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1950.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 1950.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 700,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2100.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 2100.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 750,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2250.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 2131.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 118.5,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        },
+        {
+          "daily_water_budget_l": 800,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2400.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 2131.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 268.5,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        },
+        {
+          "daily_water_budget_l": 850,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2550.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 2131.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 418.5,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        },
+        {
+          "daily_water_budget_l": 900,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2700.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 2131.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 568.5,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        }
+      ],
+      "transitions": [
+        {
+          "from_cap_l": 400,
+          "to_cap_l": 450,
+          "from_outcome": "CROP_STRESS_INCURRED",
+          "to_outcome": "ZERO_STRESS_EQUAL_WATER",
+          "from_point": {
+            "daily_water_budget_l": 400,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 1200.0,
+            "threshold_stress_hours": 2,
+            "terranexus_water_l": 1200.0,
+            "terranexus_stress_hours": 2,
+            "water_diff_l": 0.0,
+            "outcome_band": "CROP_STRESS_INCURRED"
+          },
+          "to_point": {
+            "daily_water_budget_l": 450,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 1350.0,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 1350.0,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": 0.0,
+            "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+          }
+        },
+        {
+          "from_cap_l": 700,
+          "to_cap_l": 750,
+          "from_outcome": "ZERO_STRESS_EQUAL_WATER",
+          "to_outcome": "ZERO_STRESS_WATER_SAVED",
+          "from_point": {
+            "daily_water_budget_l": 700,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 2100.0,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 2100.0,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": 0.0,
+            "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+          },
+          "to_point": {
+            "daily_water_budget_l": 750,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 2250.0,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 2131.5,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": 118.5,
+            "outcome_band": "ZERO_STRESS_WATER_SAVED"
+          }
+        }
+      ],
+      "no_interpolation_note": "Only tested grid points are reported. No exact threshold is inferred between adjacent tested values."
+    },
+    {
+      "scenario_id": "limited_water_supply",
+      "title_en": "Tight Budget Weather (32°C, 42% RH, 46% initial soil moisture)",
+      "title_ar": "طقس الميزانية المحدودة (32°م، رطوبة 42%، رطوبة تربة ابتدائية 46%)",
+      "held_fixed": {
+        "crop": "Tomato (mid-season fruiting, Kc=1.15, 80 m², 0.4 m root depth)",
+        "horizon_hours": 72,
+        "initial_moisture_pct": 46.0,
+        "soil_adc_raw": null,
+        "air_temp_c": 32.0,
+        "air_rh_pct": 42.0,
+        "calibrated": true
+      },
+      "varied_input": "daily_water_budget_l",
+      "grid_resolution_l": 100,
+      "tested_caps_l": [
+        350,
+        450,
+        550,
+        650,
+        750,
+        850,
+        950,
+        1050,
+        1150,
+        1250,
+        1350,
+        1450,
+        1550,
+        1650
+      ],
+      "points": [
+        {
+          "daily_water_budget_l": 350,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1050.0,
+          "threshold_stress_hours": 52,
+          "terranexus_water_l": 1050.0,
+          "terranexus_stress_hours": 52,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 450,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1350.0,
+          "threshold_stress_hours": 46,
+          "terranexus_water_l": 1350.0,
+          "terranexus_stress_hours": 46,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 550,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1650.0,
+          "threshold_stress_hours": 42,
+          "terranexus_water_l": 1650.0,
+          "terranexus_stress_hours": 42,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 650,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1950.0,
+          "threshold_stress_hours": 36,
+          "terranexus_water_l": 1950.0,
+          "terranexus_stress_hours": 36,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 750,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2250.0,
+          "threshold_stress_hours": 26,
+          "terranexus_water_l": 2250.0,
+          "terranexus_stress_hours": 26,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 850,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2550.0,
+          "threshold_stress_hours": 18,
+          "terranexus_water_l": 2550.0,
+          "terranexus_stress_hours": 18,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 950,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2850.0,
+          "threshold_stress_hours": 8,
+          "terranexus_water_l": 2850.0,
+          "terranexus_stress_hours": 8,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 1050,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 3150.0,
+          "threshold_stress_hours": 2,
+          "terranexus_water_l": 3150.0,
+          "terranexus_stress_hours": 2,
+          "water_diff_l": 0.0,
+          "outcome_band": "CROP_STRESS_INCURRED"
+        },
+        {
+          "daily_water_budget_l": 1150,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 3450.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 3450.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 1250,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 3750.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 3750.0,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 0.0,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 1350,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 3962.7,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 4016.9,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": -54.2,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 1450,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 3976.2,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 4071.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": -95.3,
+          "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+        },
+        {
+          "daily_water_budget_l": 1550,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 4085.3,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 4071.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 13.8,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        },
+        {
+          "daily_water_budget_l": 1650,
+          "evidence_state": "SUFFICIENT_EVIDENCE",
+          "threshold_water_l": 4194.4,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 4071.5,
+          "terranexus_stress_hours": 0,
+          "water_diff_l": 122.9,
+          "outcome_band": "ZERO_STRESS_WATER_SAVED"
+        }
+      ],
+      "transitions": [
+        {
+          "from_cap_l": 1050,
+          "to_cap_l": 1150,
+          "from_outcome": "CROP_STRESS_INCURRED",
+          "to_outcome": "ZERO_STRESS_EQUAL_WATER",
+          "from_point": {
+            "daily_water_budget_l": 1050,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 3150.0,
+            "threshold_stress_hours": 2,
+            "terranexus_water_l": 3150.0,
+            "terranexus_stress_hours": 2,
+            "water_diff_l": 0.0,
+            "outcome_band": "CROP_STRESS_INCURRED"
+          },
+          "to_point": {
+            "daily_water_budget_l": 1150,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 3450.0,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 3450.0,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": 0.0,
+            "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+          }
+        },
+        {
+          "from_cap_l": 1450,
+          "to_cap_l": 1550,
+          "from_outcome": "ZERO_STRESS_EQUAL_WATER",
+          "to_outcome": "ZERO_STRESS_WATER_SAVED",
+          "from_point": {
+            "daily_water_budget_l": 1450,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 3976.2,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 4071.5,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": -95.3,
+            "outcome_band": "ZERO_STRESS_EQUAL_WATER"
+          },
+          "to_point": {
+            "daily_water_budget_l": 1550,
+            "evidence_state": "SUFFICIENT_EVIDENCE",
+            "threshold_water_l": 4085.3,
+            "threshold_stress_hours": 0,
+            "terranexus_water_l": 4071.5,
+            "terranexus_stress_hours": 0,
+            "water_diff_l": 13.8,
+            "outcome_band": "ZERO_STRESS_WATER_SAVED"
+          }
+        }
+      ],
+      "no_interpolation_note": "Only tested grid points are reported. No exact threshold is inferred between adjacent tested values."
+    },
+    {
+      "scenario_id": "uncalibrated_com6_adc_613",
+      "title_en": "Recorded COM6 Probe (Uncalibrated ADC 613 — Automation Held)",
+      "title_ar": "حساس COM6 المسجل (ADC 613 غير معاير — التشغيل الآلي متوقف)",
+      "held_fixed": {
+        "crop": "Tomato (mid-season fruiting, Kc=1.15, 80 m², 0.4 m root depth)",
+        "horizon_hours": 72,
+        "initial_moisture_pct": null,
+        "soil_adc_raw": 613,
+        "air_temp_c": 26.7,
+        "air_rh_pct": 64.0,
+        "calibrated": false
+      },
+      "varied_input": "daily_water_budget_l",
+      "grid_resolution_l": 150,
+      "tested_caps_l": [
+        300,
+        450,
+        600,
+        750,
+        900
+      ],
+      "points": [
+        {
+          "daily_water_budget_l": 300,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "threshold_water_l": 900.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 0.0,
+          "terranexus_stress_hours": 37,
+          "water_diff_l": 900.0,
+          "outcome_band": "AUTOMATION_BLOCKED_UNCALIBRATED"
+        },
+        {
+          "daily_water_budget_l": 450,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1350.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 0.0,
+          "terranexus_stress_hours": 37,
+          "water_diff_l": 1350.0,
+          "outcome_band": "AUTOMATION_BLOCKED_UNCALIBRATED"
+        },
+        {
+          "daily_water_budget_l": 600,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1800.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 0.0,
+          "terranexus_stress_hours": 37,
+          "water_diff_l": 1800.0,
+          "outcome_band": "AUTOMATION_BLOCKED_UNCALIBRATED"
+        },
+        {
+          "daily_water_budget_l": 750,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "threshold_water_l": 2250.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 0.0,
+          "terranexus_stress_hours": 37,
+          "water_diff_l": 2250.0,
+          "outcome_band": "AUTOMATION_BLOCKED_UNCALIBRATED"
+        },
+        {
+          "daily_water_budget_l": 900,
+          "evidence_state": "INSUFFICIENT_EVIDENCE",
+          "threshold_water_l": 1800.0,
+          "threshold_stress_hours": 0,
+          "terranexus_water_l": 0.0,
+          "terranexus_stress_hours": 37,
+          "water_diff_l": 1800.0,
+          "outcome_band": "AUTOMATION_BLOCKED_UNCALIBRATED"
+        }
+      ],
+      "transitions": [],
+      "no_interpolation_note": "Only tested grid points are reported. No exact threshold is inferred between adjacent tested values."
+    }
+  ]
+}

@@ -359,10 +359,10 @@ async function runBrowserOnnxTomatoInference(file: File, plantId: string, zoneId
 }
 
 const DEMO_ZONES = [
-  { id: "zone-a", name_en: "Zone A — Date Palms", name_ar: "المنطقة أ — نخيل التمر", crop_type: "date_palm", area_m2: 180, root_depth_m: 0.9, target_moisture_min: 35, target_moisture_max: 55, pump_flow_lpm: 22, current_moisture_pct: 42, soil_moisture_percent: 42, air_temperature_c: 28.4, air_humidity_percent: 58, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
-  { id: "zone-b", name_en: "Zone B — Greenhouse Tomatoes", name_ar: "المنطقة ب — طماطم البيت المحمي", crop_type: "tomato", area_m2: 80, root_depth_m: 0.4, target_moisture_min: 45, target_moisture_max: 70, pump_flow_lpm: 16, current_moisture_pct: 42, soil_moisture_percent: null, soil_moisture_raw: 613, air_temperature_c: 26.7, air_humidity_percent: 64, air_vpd_kpa: 1.261, ec_ms_cm: null, ph: null, data_source: "recorded_physical_hardware_com6" },
-  { id: "zone-c", name_en: "Zone C — Cucumbers", name_ar: "المنطقة ج — الخيار", crop_type: "cucumber", area_m2: 65, root_depth_m: 0.35, target_moisture_min: 50, target_moisture_max: 75, pump_flow_lpm: 14, current_moisture_pct: 44, soil_moisture_percent: 44, air_temperature_c: 27.1, air_humidity_percent: 62, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
-  { id: "zone-d", name_en: "Zone D — Alfalfa Forage", name_ar: "المنطقة د — البرسيم", crop_type: "alfalfa", area_m2: 140, root_depth_m: 0.6, target_moisture_min: 40, target_moisture_max: 65, pump_flow_lpm: 20, current_moisture_pct: 46, soil_moisture_percent: 46, air_temperature_c: 29.0, air_humidity_percent: 55, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
+  { id: "zone-a", name_en: "Zone A — Date Palms", name_ar: "المنطقة أ — نخيل التمر", crop_type: "date_palm", area_m2: 180, root_depth_m: 0.9, target_moisture_min: 35, target_moisture_max: 55, pump_flow_lpm: 22, current_moisture_pct: 42, current_moisture_percent: 42, soil_moisture_percent: 42, current_ec_ms_cm: null, condition: "OPTIMAL", air_temperature_c: 28.4, air_humidity_percent: 58, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
+  { id: "zone-b", name_en: "Zone B — Greenhouse Tomatoes", name_ar: "المنطقة ب — طماطم البيت المحمي", crop_type: "tomato", area_m2: 80, root_depth_m: 0.4, target_moisture_min: 45, target_moisture_max: 70, pump_flow_lpm: 16, current_moisture_pct: null, current_moisture_percent: null, soil_moisture_percent: null, soil_moisture_raw: 613, current_ec_ms_cm: null, condition: "UNCALIBRATED", air_temperature_c: 26.7, air_humidity_percent: 64, air_vpd_kpa: 1.261, ec_ms_cm: null, ph: null, data_source: "recorded_physical_hardware_com6" },
+  { id: "zone-c", name_en: "Zone C — Cucumbers", name_ar: "المنطقة ج — الخيار", crop_type: "cucumber", area_m2: 65, root_depth_m: 0.35, target_moisture_min: 50, target_moisture_max: 75, pump_flow_lpm: 14, current_moisture_pct: 44, current_moisture_percent: 44, soil_moisture_percent: 44, current_ec_ms_cm: null, condition: "DRY", air_temperature_c: 27.1, air_humidity_percent: 62, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
+  { id: "zone-d", name_en: "Zone D — Alfalfa Forage", name_ar: "المنطقة د — البرسيم", crop_type: "alfalfa", area_m2: 140, root_depth_m: 0.6, target_moisture_min: 40, target_moisture_max: 65, pump_flow_lpm: 20, current_moisture_pct: 46, current_moisture_percent: 46, soil_moisture_percent: 46, current_ec_ms_cm: null, condition: "OPTIMAL", air_temperature_c: 29.0, air_humidity_percent: 55, ec_ms_cm: null, ph: null, data_source: "simulated_demo_zone" },
 ];
 
 export async function handleVercelDemoApi<T = any>(path: string, init?: RequestInit): Promise<T> {
@@ -436,38 +436,62 @@ export async function handleVercelDemoApi<T = any>(path: string, init?: RequestI
       alerts: [
         {
           id: "rec-com6-uncal",
-          severity: "medium",
+          severity: "WARNING",
           title_en: "Zone B Soil Probe Uncalibrated (Recorded COM6: ADC 613)",
           title_ar: "حساس رطوبة التربة في المنطقة ب غير معاير (COM6 المسجل: ADC 613)",
-          message_en: "Complete two-point dry/moist calibration on local Windows COM6 to unlock relative % moisture.",
-          message_ar: "أكمل معايرة النقطتين (جاف/رطب) عبر COM6 على ويندوز لتفعيل نسبة الرطوبة النسبية.",
+          detail_en: "Check the soil manually and complete two-point dry/wet calibration on COM6 before enabling automatic volume recommendations.",
+          detail_ar: "افحص التربة يدوياً وأكمل معايرة النقطتين (جاف/رطب) عبر COM6 قبل تفعيل توصيات الري الآلي.",
+          message_en: "Check the soil manually and complete two-point dry/wet calibration on COM6 before enabling automatic volume recommendations.",
+          message_ar: "افحص التربة يدوياً وأكمل معايرة النقطتين (جاف/رطب) عبر COM6 قبل تفعيل توصيات الري الآلي.",
         },
       ],
       recommendations: [
         {
+          action_type: "CALIBRATION",
+          zone_id: "zone-b",
           priority: "high",
-          title_en: "Complete Two-Point Soil Calibration (Local Windows COM6)",
-          title_ar: "إتمام معايرة رطوبة التربة بنقطتين",
+          title_en: "Check Soil Manually & Calibrate Probe (COM6 ADC 613)",
+          title_ar: "افحص التربة يدوياً وأكمل معايرة الحساس (COM6 ADC 613)",
+          reason_en: "Recorded COM6 session shows T=26.7°C, RH=64%, VPD=1.261 kPa, Soil Raw ADC=613 (0 errors across 34 packets). Automation is held — not a recommendation to withhold water.",
+          reason_ar: "تظهر جلسة COM6 المسجلة حرارة 26.7°م ورطوبة 64% وVPD 1.261 kPa وقراءة ADC خام 613 بدون أخطاء. تم إيقاف التشغيل الآلي — وليس ذلك توصية بترك المحصول دون ماء.",
           detail_en: "Recorded COM6 session shows T=26.7°C, RH=64%, VPD=1.261 kPa, Soil Raw ADC=613 (0 errors across 34 packets).",
           detail_ar: "تظهر جلسة COM6 المسجلة حرارة 26.7°م ورطوبة 64% وVPD 1.261 kPa وقراءة ADC خام 613 بدون أخطاء.",
         },
         {
+          action_type: "LEAF_SCREENING",
+          zone_id: "zone-b",
           priority: "medium",
           title_en: "Screen Tomato Leaves via Live Browser ONNX Vision",
           title_ar: "فحص أوراق الطماطم عبر نموذج ONNX المباشر في المتصفح",
+          reason_en: "Open Live AI Vision (/plant-health) to run experimental client-side ONNX WASM screening on a leaf photo.",
+          reason_ar: "افتح صفحة الرؤية الذكية (/plant-health) لتشغيل الفحص التجريبي لأوراق الطماطم مباشرة في المتصفح.",
           detail_en: "Open Live AI Vision (/plant-health) to run real client-side ONNX WASM inference on any leaf photo.",
           detail_ar: "افتح صفحة الرؤية الذكية لتشغيل نموذج ONNX مباشرة في المتصفح على أي صورة ورقة.",
         },
       ],
       recent_events: [
         {
+          event_id: "ev-com6-34",
           id: 1,
+          severity: "INFO",
           event_type: "RECORDED_HARDWARE_EVIDENCE",
           message: "Loaded verified Arduino Uno COM6 capture (34 packets, 0 duplicates, 0 parse errors, UNCALIBRATED).",
+          message_en: "Loaded verified Arduino Uno COM6 capture (34 packets, 0 duplicates, 0 parse errors, UNCALIBRATED).",
+          message_ar: "تم تحميل تسجيل Arduino Uno عبر COM6 الموثّق (34 حزمة، 0 تكرار، 0 أخطاء قراءة، غير معاير).",
+          timestamp: "2026-12-15T11:35:00Z",
           created_at: "2026-12-15T11:35:00Z",
         },
       ],
-      kpis: { active_zones: 4, uno_packets: 34, vpd_kpa: vpd, recorded_com6: true },
+      kpis: {
+        active_zones: 4,
+        uno_packets: 34,
+        vpd_kpa: vpd,
+        recorded_com6: true,
+        total_water_delivered_l: 0,
+        completed_irrigations_count: 0,
+        soil_samples_count: 0,
+        plant_inspections_count: 0,
+      },
     } as T;
   }
   if (clean === "/api/twin/state") {

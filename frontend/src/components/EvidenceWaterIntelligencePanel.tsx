@@ -272,7 +272,7 @@ export function EvidenceWaterIntelligencePanel() {
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-mono text-2xl font-extrabold text-forest-900 dark:text-sand-50">
-              {ev.decision_evidence_score}
+              {ev.decision_evidence_score ?? (ev as any).evidence_score ?? "—"}
             </span>
             <span className="text-xs text-graphite-700 dark:text-sand-400">/ 100</span>
           </div>

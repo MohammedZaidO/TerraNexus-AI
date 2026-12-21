@@ -92,13 +92,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const savedLang = (localStorage.getItem("tn_lang") as Lang) || "en";
     const savedMode = (localStorage.getItem("tn_ui_mode") as UiMode) || "farmer";
     const savedTheme = (localStorage.getItem("tn_theme") as "light" | "dark") || "light";
-    const seenOnboarding = localStorage.getItem("tn_onboarding_done");
     setLangState(savedLang);
     setUiModeState(savedMode);
     setTheme(savedTheme);
-    if (!seenOnboarding) {
-      setShowOnboarding(true);
-    }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
