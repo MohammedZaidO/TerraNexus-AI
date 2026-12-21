@@ -57,7 +57,32 @@ async function fetchJson(url: string): Promise<any> {
 }
 
 async function loadEvidence() {
-  if (!cachedEvidence) cachedEvidence = await fetchJson("/demo-data/TerraNexus_AI_Physical_Evidence.json");
+  if (!cachedEvidence) {
+    try {
+      cachedEvidence = await fetchJson("/demo-data/TerraNexus_AI_Physical_Evidence.json");
+    } catch {
+      return {
+        evidence_id: "unavailable",
+        label: "Recorded COM6 evidence unavailable",
+        verified_session_summary: {
+          received_packets: 0,
+          duplicate_packets: 0,
+          parse_errors: 0,
+          reconnects: 0,
+          soil_calibration_status: "UNAVAILABLE",
+          snapshot_reading: {
+            soil_moisture_raw: null,
+            soil_moisture_percent: null,
+            air_temperature_c: null,
+            air_humidity_percent: null,
+            air_vpd_kpa: null,
+          },
+        },
+        recorded_sequential_observations_session_a: [],
+        recorded_raw_ndjson_capture_session_b: { frames: [] },
+      };
+    }
+  }
   return cachedEvidence;
 }
 
